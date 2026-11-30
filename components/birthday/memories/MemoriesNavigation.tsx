@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, ChevronLeft, Volume2, VolumeX, Sparkles, Heart } from 'lucide-react';
-import { memoriesAudio } from '@/lib/memoriesAudio';
+import { ArrowRight, Volume2, VolumeX, Sparkles } from 'lucide-react';
 
 interface MemoriesNavigationProps {
   onContinue: () => void;
@@ -13,28 +12,13 @@ interface MemoriesNavigationProps {
 
 export function MemoriesNavigation({
   onContinue,
-  onBack,
   isMuted,
   onToggleMute,
 }: MemoriesNavigationProps) {
   return (
-    <div className="relative z-30 flex w-full max-w-4xl items-center justify-between gap-3 px-3 sm:px-6 py-2 select-none">
-      {/* Left: Minimal Back Button to Step 04 */}
-      <div className="flex-1 flex justify-start">
-        {onBack && (
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 shadow-sm transition-all cursor-pointer"
-            aria-label="Back to puzzle"
-          >
-            <ChevronLeft className="h-3.5 w-3.5 text-rose-400" />
-            <span className="hidden sm:inline">Back</span>
-          </button>
-        )}
-      </div>
-
-      {/* Center: Main "Continue Our Story 💕" Action Button */}
-      <div className="flex flex-col items-center gap-1">
+    <>
+      {/* Center: Main "Continue Our Story 💕" Action Button & Hint */}
+      <div className="relative z-30 flex flex-col items-center gap-1.5 select-none">
         <button
           onClick={onContinue}
           className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-xl hover:scale-103 transition-all cursor-pointer"
@@ -52,21 +36,21 @@ export function MemoriesNavigation({
         </span>
       </div>
 
-      {/* Right: Audio Mute/Unmute Control */}
-      <div className="flex-1 flex justify-end">
+      {/* Right Bottom Corner: Music Mute/Unmute Control */}
+      <div className="absolute right-4 sm:right-6 bottom-3 sm:bottom-4 z-40 select-none">
         <button
           onClick={onToggleMute}
           aria-label={isMuted ? 'Unmute music' : 'Mute music'}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 shadow-sm transition-all cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 shadow-md hover:shadow-rose-500/20 transition-all hover:scale-105 cursor-pointer backdrop-blur-md"
         >
           {isMuted ? (
             <VolumeX className="h-3.5 w-3.5 text-rose-400" />
           ) : (
             <Volume2 className="h-3.5 w-3.5 text-champagne-gold animate-pulse" />
           )}
-          <span className="hidden sm:inline text-[11px]">{isMuted ? 'Muted' : 'Music'}</span>
+          <span className="text-[11px] font-medium">{isMuted ? 'Muted' : 'Music'}</span>
         </button>
       </div>
-    </div>
+    </>
   );
 }

@@ -31,7 +31,7 @@ export function HangingPolaroid({
   const baseTilt = memory.rotation || 0;
 
   return (
-    <div className="relative flex flex-col items-center flex-shrink-0 select-none w-[170px] sm:w-[205px] md:w-[230px] lg:w-[250px] mx-1 sm:mx-2 md:mx-3">
+    <div className="relative flex flex-col items-center flex-shrink-0 select-none w-[215px] sm:w-[245px] md:w-[270px] lg:w-[290px] mx-1.5 sm:mx-2.5 md:mx-3.5">
       {/* --- Continuous Fairy Light Wire Segment & Bulbs above this Polaroid --- */}
       <div className="pointer-events-none relative w-full h-11 sm:h-12 overflow-visible">
         {/* Lead-in wire if first item */}
@@ -231,10 +231,10 @@ export function HangingPolaroid({
 
         {/* Polaroid Chin with Handwritten Caption & Date */}
         <div className="mt-2 text-center px-1">
-          <p className="font-playfair italic text-[11px] sm:text-[12px] md:text-[13px] font-bold text-neutral-800 truncate leading-snug">
+          <p className="font-playfair italic text-[12px] sm:text-[13px] md:text-[14px] font-bold text-neutral-800 truncate leading-snug">
             {memory.caption}
           </p>
-          <div className="mt-1 flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] md:text-[10.5px] font-sans text-rose-700 font-semibold">
+          <div className="mt-1 flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] md:text-[11.5px] font-sans text-rose-700 font-semibold">
             <span>{memory.date}</span>
           </div>
         </div>

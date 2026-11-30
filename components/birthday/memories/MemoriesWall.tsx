@@ -193,14 +193,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
       </div>
 
       {/* Top Header: Memories With You ❤️ */}
-      <header className="relative z-20 flex flex-col items-center pt-2 sm:pt-3 pb-1 px-4 text-center flex-shrink-0">
-        {/* Chapter Pill Badge */}
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-champagne/30 bg-burgundy-deep/75 px-3.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-champagne shadow-inner mb-1">
-          <Sparkles className="h-2.5 w-2.5 text-champagne-gold animate-spin-slow" />
-          <span>Chapter 5 • Memory Wall</span>
-          <Heart className="h-2.5 w-2.5 text-rose-400 fill-current" />
-        </div>
-
+      <header className="relative z-20 flex flex-col items-center pt-11 sm:pt-13 pb-0 px-4 text-center flex-shrink-0">
         {/* Main Heading */}
         <h1 className="font-playfair italic text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-cream-50 leading-tight text-glow">
           Memories With You ❤️
@@ -213,7 +206,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
       </header>
 
       {/* Main Single-Row Memory Wall Slider Area */}
-      <main className="relative z-10 flex-1 w-full flex items-center justify-center min-h-0 overflow-hidden">
+      <main className="relative z-10 flex-1 w-full flex items-center justify-center min-h-0 overflow-hidden my-0 py-0">
         {/* Floating Left Arrow Button */}
         <button
           onClick={handleScrollLeft}
@@ -244,12 +237,12 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
           style={{ touchAction: 'pan-x' }}
-          className={`w-full h-full flex items-center overflow-x-auto overflow-y-hidden py-2 px-6 sm:px-12 md:px-16 scrollbar-none [&::-webkit-scrollbar]:hidden ${
+          className={`w-full h-full flex items-center overflow-x-auto overflow-y-hidden py-1 px-4 sm:px-10 md:px-14 scrollbar-none [&::-webkit-scrollbar]:hidden ${
             isGrabbing ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
           {/* Continuous Single Horizontal Row of all 12 Polaroids */}
-          <div className="relative flex flex-nowrap items-center min-w-max my-auto py-4">
+          <div className="relative flex flex-nowrap items-center min-w-max my-auto py-1">
             {MEMORIES_DATA.map((item, index) => (
               <HangingPolaroid
                 key={item.id}
