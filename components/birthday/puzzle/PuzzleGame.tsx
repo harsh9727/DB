@@ -224,7 +224,6 @@ export function PuzzleGame({
   };
 
   const handleUnlockMemories = () => {
-    setShowCompletionModal(false);
     if (onNext) {
       onNext();
     }

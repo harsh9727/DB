@@ -5,6 +5,7 @@ const nextConfig = {
     unoptimized: true, // ensures optimal local file display without external remote patterns
   },
   experimental: {
+    cpus: 1,
     webpackBuildWorker: false,
   },
 };

@@ -10,6 +10,8 @@ interface ProgressIndicatorProps {
   currentIndex: number;
   onBack?: () => void;
   canGoBack: boolean;
+  unlockedSteps?: number[];
+  onSelectStep?: (index: number) => void;
 }
 
 export function ProgressIndicator({
@@ -17,6 +19,8 @@ export function ProgressIndicator({
   currentIndex,
   onBack,
   canGoBack,
+  unlockedSteps,
+  onSelectStep,
 }: ProgressIndicatorProps) {
   return (
     <div className="fixed top-4 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-8 pointer-events-none">
@@ -46,10 +50,18 @@ export function ProgressIndicator({
           {steps.map((step, idx) => {
             const isActive = idx === currentIndex;
             const isCompleted = idx < currentIndex;
+            const isUnlocked = unlockedSteps ? unlockedSteps.includes(idx) : idx <= currentIndex;
 
             return (
-              <motion.div
+              <motion.button
                 key={step.id}
+                type="button"
+                onClick={() => {
+                  if (isUnlocked && onSelectStep && idx !== currentIndex) {
+                    onSelectStep(idx);
+                  }
+                }}
+                disabled={!isUnlocked}
                 initial={false}
                 animate={{
                   width: isActive ? 24 : 8,
@@ -59,8 +71,11 @@ export function ProgressIndicator({
                     ? '#fb7185'
                     : 'rgba(255, 255, 255, 0.25)',
                 }}
-                className="h-2 rounded-full transition-all duration-500 shadow-sm"
+                className={`h-2 rounded-full transition-all duration-500 shadow-sm p-0 border-0 ${
+                  isUnlocked ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
+                }`}
                 title={step.title}
+                aria-label={step.title}
               />
             );
           })}

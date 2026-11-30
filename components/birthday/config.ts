@@ -56,8 +56,15 @@ export const STEP_DEFINITIONS: StepDefinition[] = [
   {
     id: 'memories',
     index: 4,
-    title: 'Our Beautiful Memories',
-    subtitle: 'Captured moments of joy',
+    title: 'Memories With You',
+    subtitle: 'Every picture holds a little piece of my heart',
+    isUnlocked: false,
+  },
+  {
+    id: 'letter',
+    index: 5,
+    title: 'A Letter From My Heart',
+    subtitle: 'Words from my soul',
     isUnlocked: false,
   },
 ];

@@ -11,35 +11,29 @@ interface StepTransitionProps {
 
 const variants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? '60vw' : '-60vw',
+    x: direction > 0 ? '40vw' : '-40vw',
     opacity: 0,
-    scale: 0.95,
-    filter: 'blur(8px)',
+    scale: 0.98,
   }),
   center: {
     zIndex: 1,
     x: 0,
     opacity: 1,
     scale: 1,
-    filter: 'blur(0px)',
     transition: {
-      x: { type: 'spring', stiffness: 260, damping: 28 },
-      opacity: { duration: 0.5 },
-      scale: { duration: 0.5 },
-      filter: { duration: 0.4 },
+      x: { type: 'spring', stiffness: 280, damping: 30 },
+      opacity: { duration: 0.35, ease: 'easeOut' },
+      scale: { duration: 0.35, ease: 'easeOut' },
     },
   },
   exit: (direction: number) => ({
     zIndex: 0,
-    x: direction > 0 ? '-60vw' : '60vw',
+    x: direction > 0 ? '-40vw' : '40vw',
     opacity: 0,
-    scale: 0.95,
-    filter: 'blur(8px)',
+    scale: 0.98,
     transition: {
-      x: { type: 'spring', stiffness: 260, damping: 28 },
-      opacity: { duration: 0.4 },
-      scale: { duration: 0.4 },
-      filter: { duration: 0.3 },
+      duration: 0.25,
+      ease: 'easeIn',
     },
   }),
 };
@@ -47,7 +41,7 @@ const variants = {
 export function StepTransition({ stepKey, direction, children }: StepTransitionProps) {
   return (
     <div className="relative h-full w-full overflow-hidden">
-      <AnimatePresence initial={false} custom={direction} mode="wait">
+      <AnimatePresence initial={false} custom={direction}>
         <motion.div
           key={stepKey}
           custom={direction}

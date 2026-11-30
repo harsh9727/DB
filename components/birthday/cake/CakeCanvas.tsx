@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createCakeModel, CakeModelRefs } from './cakeModel';
 import { createCakeKnife } from './cakeKnifeMesh';
 import { cakeAudio } from './cakeAudio';
+import { Cupcake2DFallback } from './Cupcake2DFallback';
 
 export type CakeStage = 'UNLIT' | 'LIT' | 'BLOWN' | 'KNIFE_READY' | 'CUTTING' | 'CELEBRATION';
 
@@ -25,6 +26,7 @@ export function CakeCanvas({
   const cakeModelRef = useRef<CakeModelRefs | null>(null);
   const stageRef = useRef<CakeStage>(stage);
   const dragProgressRef = useRef<number>(0);
+  const [hasWebGLError, setHasWebGLError] = useState(false);
 
   // Keep stageRef updated with current stage
   useEffect(() => {
@@ -35,7 +37,28 @@ export function CakeCanvas({
     const container = containerRef.current;
     if (!container) return;
 
-    // 1. Scene, Camera, Renderer
+    // Safe WebGL environment check
+    const checkWebGLAvailable = (): boolean => {
+      try {
+        if (typeof window === 'undefined') return false;
+        const testCanvas = document.createElement('canvas');
+        return Boolean(
+          window.WebGLRenderingContext &&
+            (testCanvas.getContext('webgl2') ||
+              testCanvas.getContext('webgl') ||
+              testCanvas.getContext('experimental-webgl'))
+        );
+      } catch {
+        return false;
+      }
+    };
+
+    if (!checkWebGLAvailable()) {
+      setHasWebGLError(true);
+      return;
+    }
+
+    // 1. Scene, Camera, Renderer with Safe Fallback Handling
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x1b0307, 0.035);
 
@@ -49,11 +72,32 @@ export function CakeCanvas({
     camera.position.set(0, 1.10, 4.3);
     camera.lookAt(0, 0.74, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'default',
+        failIfMajorPerformanceCaveat: false,
+      });
+    } catch {
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          alpha: true,
+          powerPreference: 'default',
+        });
+      } catch {
+        setHasWebGLError(true);
+        return;
+      }
+    }
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setHasWebGLError(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -251,10 +295,14 @@ export function CakeCanvas({
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
-      cakeModel.dispose();
-      renderer.dispose();
-      if (container && renderer.domElement) {
-        container.removeChild(renderer.domElement);
+      if (cakeModel) cakeModel.dispose();
+      if (renderer) {
+        renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+        renderer.dispose();
+        renderer.forceContextLoss();
+        if (container && renderer.domElement && container.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
+        }
       }
     };
   }, [onCutComplete]);
@@ -280,6 +328,16 @@ export function CakeCanvas({
       model.setSliceProgress(1.0);
     }
   }, [stage]);
+
+  if (hasWebGLError) {
+    return (
+      <Cupcake2DFallback
+        stage={stage}
+        onCutComplete={onCutComplete}
+        onKnifePickedUp={onKnifePickedUp}
+      />
+    );
+  }
 
   return (
     <div className="relative h-full w-full select-none overflow-hidden touch-none">

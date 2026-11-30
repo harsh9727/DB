@@ -6,6 +6,9 @@ import * as THREE from 'three';
  * Generates an appetizing, realistic procedural Golden Vanilla Sponge & Strawberry Cream interior texture
  */
 export function createVanillaCakeInteriorTexture(): THREE.CanvasTexture {
+  if (typeof document === 'undefined') {
+    return new THREE.CanvasTexture({} as HTMLCanvasElement);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -99,6 +102,9 @@ export const createChocolateCakeInteriorTexture = createVanillaCakeInteriorTextu
  * Generates a procedural smooth buttercream swirl ripple bump map
  */
 export function createButtercreamBumpMap(): THREE.CanvasTexture {
+  if (typeof document === 'undefined') {
+    return new THREE.CanvasTexture({} as HTMLCanvasElement);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;

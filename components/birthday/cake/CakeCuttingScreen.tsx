@@ -4,32 +4,54 @@ import React, { useState, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import confetti from 'canvas-confetti';
-import { CakeStage } from './CakeCanvas';
+import type { CakeStage } from './CakeCanvas';
 import { CakeOverlayUI } from './CakeOverlayUI';
 import { cakeAudio } from './cakeAudio';
+import { Cupcake2DFallback } from './Cupcake2DFallback';
 
-// Dynamically import the 3D Canvas with ssr: false to prevent SSR hydration mismatches
+interface CanvasErrorBoundaryProps {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+}
+
+interface CanvasErrorBoundaryState {
+  hasError: boolean;
+}
+
+class CanvasErrorBoundary extends React.Component<CanvasErrorBoundaryProps, CanvasErrorBoundaryState> {
+  constructor(props: CanvasErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn('WebGL/Canvas error intercepted safely by boundary:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
+// Dynamically import the 3D Canvas with ssr: false and chunk failure recovery
 const CakeCanvas = dynamic(
-  () => import('./CakeCanvas').then((mod) => mod.CakeCanvas),
+  () =>
+    import('./CakeCanvas')
+      .then((mod) => mod.CakeCanvas)
+      .catch((err) => {
+        console.warn('ChunkLoadError intercepted safely for CakeCanvas, falling back to 2D Cupcake:', err);
+        return Cupcake2DFallback;
+      }),
   {
     ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full flex-col items-center justify-center text-center">
-        <div className="relative mb-4 flex h-20 w-20 items-center justify-center">
-          <div className="absolute h-full w-full rounded-full border-2 border-rose-400/30 border-t-rose-500 animate-spin" />
-          <Image
-            src="/images/cupcake-transparent.png"
-            alt="Cupcake"
-            width={46}
-            height={46}
-            className="object-contain"
-          />
-        </div>
-        <p className="font-serif text-sm italic text-rose-200/80 animate-pulse">
-          Baking your birthday cupcake with love... ✨
-        </p>
-      </div>
-    ),
+    loading: () => <Cupcake2DFallback stage="UNLIT" />,
   }
 );
 
@@ -99,14 +121,22 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
       {/* Cinematic ambient background glow */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
 
-      {/* 3D Cake Canvas */}
-      <Suspense fallback={null}>
+      {/* 3D Cake Canvas with Robust Fallback and Error Interception */}
+      <CanvasErrorBoundary
+        fallback={
+          <Cupcake2DFallback
+            stage={stage}
+            onCutComplete={handleCutComplete}
+            onKnifePickedUp={handlePickUpKnife}
+          />
+        }
+      >
         <CakeCanvas
           stage={stage}
           onCutComplete={handleCutComplete}
           onKnifePickedUp={handlePickUpKnife}
         />
-      </Suspense>
+      </CanvasErrorBoundary>
 
       {/* Interactive UI Overlays */}
       <CakeOverlayUI
