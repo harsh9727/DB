@@ -15,23 +15,31 @@ interface CakeCanvasProps {
   onCandlesBlown?: () => void;
   onCutComplete?: () => void;
   onKnifePickedUp?: () => void;
+  onReady?: () => void;
 }
 
 export function CakeCanvas({
   stage,
   onCutComplete,
   onKnifePickedUp,
+  onReady,
 }: CakeCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cakeModelRef = useRef<CakeModelRefs | null>(null);
   const stageRef = useRef<CakeStage>(stage);
+  const onReadyRef = useRef(onReady);
   const dragProgressRef = useRef<number>(0);
   const [hasWebGLError, setHasWebGLError] = useState(false);
+  const [isSceneReady, setIsSceneReady] = useState(false);
 
   // Keep stageRef updated with current stage
   useEffect(() => {
     stageRef.current = stage;
   }, [stage]);
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -126,15 +134,34 @@ export function CakeCanvas({
     rimLight.position.set(0, 6, -5);
     scene.add(rimLight);
 
-    // 3. Delicate Vanilla Cupcake with Sparkler Model (Decreased Size matching uploaded photo)
-    const cakeModel = createCakeModel();
+    // 3. Track texture readiness so loader remains visible until cupcake & knife textures finish loading
+    let isDisposed = false;
+    let readyNotified = false;
+    const notifyReady = () => {
+      if (isDisposed || readyNotified) return;
+      readyNotified = true;
+      requestAnimationFrame(() => {
+        if (isDisposed) return;
+        renderer.render(scene, camera);
+        setIsSceneReady(true);
+        onReadyRef.current?.();
+      });
+    };
+
+    const loadingManager = new THREE.LoadingManager();
+    loadingManager.onLoad = notifyReady;
+    loadingManager.onError = notifyReady;
+    const readyFallbackTimer = window.setTimeout(notifyReady, 6000);
+
+    // 4. Delicate Vanilla Cupcake with Sparkler Model (Decreased Size matching uploaded photo)
+    const cakeModel = createCakeModel(loadingManager);
     cakeModelRef.current = cakeModel;
     cakeModel.rootGroup.position.set(0, -0.14, 0);
     cakeModel.setSparklerVisible(stage === 'UNLIT' || stage === 'LIT');
     scene.add(cakeModel.rootGroup);
 
-    // 4. Authentic Cake Knife (Textured with user's knife image, only shown on "Pick Up the Cake Knife" screen)
-    const knife = createCakeKnife();
+    // 5. Authentic Cake Knife (Textured with user's knife image, only shown on "Pick Up the Cake Knife" screen)
+    const knife = createCakeKnife(loadingManager);
     // Positioned vertically above the pink dish
     const restingKnifePos = new THREE.Vector3(0.85, 0.58, 0.25);
     knife.position.copy(restingKnifePos);
@@ -290,6 +317,8 @@ export function CakeCanvas({
     animate();
 
     return () => {
+      isDisposed = true;
+      window.clearTimeout(readyFallbackTimer);
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
@@ -335,13 +364,19 @@ export function CakeCanvas({
         stage={stage}
         onCutComplete={onCutComplete}
         onKnifePickedUp={onKnifePickedUp}
+        onReady={onReady}
       />
     );
   }
 
   return (
     <div className="relative h-full w-full select-none overflow-hidden touch-none">
-      <div ref={containerRef} className="absolute inset-0 h-full w-full" />
+      <div
+        ref={containerRef}
+        className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${
+          isSceneReady ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
     </div>
   );
 }

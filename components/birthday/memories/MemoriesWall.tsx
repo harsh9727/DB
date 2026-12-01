@@ -193,7 +193,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
       </div>
 
       {/* Top Header: Memories With You ❤️ */}
-      <header className="relative z-20 flex flex-col items-center pt-11 sm:pt-13 pb-0 px-4 text-center flex-shrink-0">
+      <header className="relative z-20 flex flex-col items-center pt-16 sm:pt-20 pb-0 px-4 text-center flex-shrink-0">
         {/* Main Heading */}
         <h1 className="font-playfair italic text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-cream-50 leading-tight text-glow">
           Memories With You ❤️
@@ -259,7 +259,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
       </main>
 
       {/* Bottom Navigation Controls & Continue Button */}
-      <footer className="relative z-20 w-full flex justify-center pb-2 pt-1 flex-shrink-0">
+      <footer className="relative z-20 w-full flex justify-center pb-6 sm:pb-9 pt-1 flex-shrink-0">
         <MemoriesNavigation
           onContinue={onContinue}
           onBack={onBack}

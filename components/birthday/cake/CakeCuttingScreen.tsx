@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import confetti from 'canvas-confetti';
+import { AnimatePresence } from 'framer-motion';
 import type { CakeStage } from './CakeCanvas';
 import { CakeOverlayUI } from './CakeOverlayUI';
 import { cakeAudio } from './cakeAudio';
 import { Cupcake2DFallback } from './Cupcake2DFallback';
+import { CakeLoader } from './CakeLoader';
 
 interface CanvasErrorBoundaryProps {
   children: React.ReactNode;
@@ -40,7 +42,8 @@ class CanvasErrorBoundary extends React.Component<CanvasErrorBoundaryProps, Canv
   }
 }
 
-// Dynamically import the 3D Canvas with ssr: false and chunk failure recovery
+// Dynamically import the 3D Canvas with ssr: false and chunk failure recovery.
+// Loading UI is rendered continuously by CakeCuttingScreen until 3D textures finish loading.
 const CakeCanvas = dynamic(
   () =>
     import('./CakeCanvas')
@@ -51,7 +54,7 @@ const CakeCanvas = dynamic(
       }),
   {
     ssr: false,
-    loading: () => <Cupcake2DFallback stage="UNLIT" />,
+    loading: () => null,
   }
 );
 
@@ -62,7 +65,12 @@ interface CakeCuttingScreenProps {
 
 export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingScreenProps) {
   const [stage, setStage] = useState<CakeStage>('UNLIT');
+  const [isCakeReady, setIsCakeReady] = useState(false);
   const [showNextModal, setShowNextModal] = useState(false);
+
+  const handleCakeReady = useCallback(() => {
+    setIsCakeReady(true);
+  }, []);
 
   const handleLightCandles = () => {
     cakeAudio.playCandleLighting().catch(() => {});
@@ -128,6 +136,7 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
             stage={stage}
             onCutComplete={handleCutComplete}
             onKnifePickedUp={handlePickUpKnife}
+            onReady={handleCakeReady}
           />
         }
       >
@@ -135,19 +144,27 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
           stage={stage}
           onCutComplete={handleCutComplete}
           onKnifePickedUp={handlePickUpKnife}
+          onReady={handleCakeReady}
         />
       </CanvasErrorBoundary>
 
-      {/* Interactive UI Overlays */}
-      <CakeOverlayUI
-        stage={stage}
-        onLightCandles={handleLightCandles}
-        onBlowCandles={handleBlowCandles}
-        onPickUpKnife={handlePickUpKnife}
-        onCutCake={handleCutComplete}
-        onNextStep={handleNextStep}
-        hasNextStep={hasNextStep}
-      />
+      {/* Cake Loader shown with message text until cupcake scene & textures finish loading */}
+      <AnimatePresence>
+        {!isCakeReady && <CakeLoader key="cake-loader" />}
+      </AnimatePresence>
+
+      {/* Interactive UI Overlays (revealed once cupcake finishes loading) */}
+      {isCakeReady && (
+        <CakeOverlayUI
+          stage={stage}
+          onLightCandles={handleLightCandles}
+          onBlowCandles={handleBlowCandles}
+          onPickUpKnife={handlePickUpKnife}
+          onCutCake={handleCutComplete}
+          onNextStep={handleNextStep}
+          hasNextStep={hasNextStep}
+        />
+      )}
 
       {/* Celebration Modal if no further step is defined yet */}
       {showNextModal && (

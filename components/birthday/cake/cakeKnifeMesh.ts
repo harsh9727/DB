@@ -7,12 +7,12 @@ import * as THREE from 'three';
  * from public/images/knife, complete with double-sided photorealistic texturing,
  * metallic spine depth, and visibility control.
  */
-export function createCakeKnife(): THREE.Group {
+export function createCakeKnife(loadingManager?: THREE.LoadingManager): THREE.Group {
   const knifeGroup = new THREE.Group();
   knifeGroup.name = 'CakeKnife';
 
   // Load the user's authentic knife image
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new THREE.TextureLoader(loadingManager);
   const knifeTexture = textureLoader.load('/images/knife-trimmed.png');
   knifeTexture.colorSpace = THREE.SRGBColorSpace;
 

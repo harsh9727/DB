@@ -27,7 +27,6 @@ interface PuzzleGameProps {
 
 export function PuzzleGame({
   photoUrl = '/images/puzzle-photo.jpg',
-  backgroundUrl = '/images/puzzle-background.jpg',
   onNext,
 }: PuzzleGameProps) {
   const [status, setStatus] = useState<PuzzleGameStatus>('intro');
@@ -229,45 +228,21 @@ export function PuzzleGame({
     }
   };
 
-  // 1. Intro Screen
+  // 1. Intro Screen (inherits Screen 1 master burgundy background from BirthdayExperience)
   if (status === 'intro') {
     return (
-      <div className="relative h-full w-full overflow-hidden select-none">
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={backgroundUrl}
-            alt="Puzzle Background"
-            fill
-            priority
-            className="object-cover opacity-25"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />
-        </div>
-
+      <div className="relative h-full w-full overflow-hidden select-none bg-transparent">
         <PuzzleIntro photoUrl={photoUrl} onStartGame={() => setStatus('playing')} />
       </div>
     );
   }
 
-  // 2. Active Puzzle Game Screen
+  // 2. Active Puzzle Game Screen (inherits Screen 1 master burgundy background from BirthdayExperience)
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-3 py-3 sm:px-6 sm:py-5 select-none">
-      {/* Background with Ambient Romantic Glow */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <Image
-          src={backgroundUrl}
-          alt="Puzzle Background"
-          fill
-          priority
-          className="object-cover opacity-20"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
-      </div>
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-3 py-3 sm:px-6 sm:py-5 select-none bg-transparent">
 
       {/* Top Header Section */}
-      <div className="relative z-10 flex flex-col items-center pt-8 sm:pt-9 text-center">
+      <div className="relative z-10 flex flex-col items-center pt-8 sm:pt-16 text-center">
         <motion.h2
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

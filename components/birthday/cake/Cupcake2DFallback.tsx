@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import type { CakeStage } from './CakeCanvas';
@@ -9,6 +9,7 @@ interface Cupcake2DFallbackProps {
   stage?: CakeStage;
   onCutComplete?: () => void;
   onKnifePickedUp?: () => void;
+  onReady?: () => void;
 }
 
 /**
@@ -18,10 +19,23 @@ export function Cupcake2DFallback({
   stage = 'UNLIT',
   onCutComplete,
   onKnifePickedUp,
+  onReady,
 }: Cupcake2DFallbackProps) {
   const [dragProgress, setDragProgress] = useState(0);
   const isDraggingRef = useRef(false);
   const startYRef = useRef(0);
+  const readyNotifiedRef = useRef(false);
+
+  const notifyReady = useCallback(() => {
+    if (readyNotifiedRef.current) return;
+    readyNotifiedRef.current = true;
+    onReady?.();
+  }, [onReady]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(notifyReady, 3000);
+    return () => window.clearTimeout(timer);
+  }, [notifyReady]);
 
   const isCut = stage === 'CUTTING' || stage === 'CELEBRATION' || dragProgress >= 1;
   const showKnife = stage === 'KNIFE_READY' || stage === 'CUTTING';
@@ -77,6 +91,8 @@ export function Cupcake2DFallback({
                 alt="Birthday Cupcake"
                 fill
                 priority
+                onLoad={notifyReady}
+                onError={notifyReady}
                 className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
               />
             </motion.div>

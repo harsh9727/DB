@@ -23,7 +23,7 @@ export interface CakeModelRefs {
  * Creates the high-fidelity Birthday Cupcake Model using the user's uploaded cupcake image
  * featuring 3D curved geometry, dynamic slice separation, sparking candle/sparkler, and pink saucer.
  */
-export function createCakeModel(): CakeModelRefs {
+export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeModelRefs {
   const rootGroup = new THREE.Group();
   rootGroup.name = 'UserReferenceCupcake';
   // Scale down cupcake so sparkler and fireworks have generous top headroom
@@ -32,7 +32,7 @@ export function createCakeModel(): CakeModelRefs {
   const interiorTexture = createVanillaCakeInteriorTexture();
 
   // Load the user's isolated cupcake textures (main body and interactive cut slice)
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new THREE.TextureLoader(loadingManager);
   const mainTexture = textureLoader.load('/images/cupcake-main.png');
   const sliceTexture = textureLoader.load('/images/cupcake-slice.png');
 

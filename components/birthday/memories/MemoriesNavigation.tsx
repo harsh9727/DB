@@ -37,7 +37,7 @@ export function MemoriesNavigation({
       </div>
 
       {/* Right Bottom Corner: Music Mute/Unmute Control */}
-      <div className="absolute right-4 sm:right-6 bottom-3 sm:bottom-4 z-40 select-none">
+      <div className="absolute right-4 sm:right-6 bottom-5 sm:bottom-8 z-40 select-none">
         <button
           onClick={onToggleMute}
           aria-label={isMuted ? 'Unmute music' : 'Mute music'}

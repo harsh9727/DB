@@ -16,14 +16,18 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-burgundy-950/55 backdrop-blur-md"
     >
+      {/* Romantic burgundy theme overlays matching Screen 1 */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-burgundy-velvet/85 via-burgundy-900/70 to-burgundy-950/80" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.20)_0%,_transparent_70%)]" />
+
       <motion.div
         initial={{ opacity: 0, scale: 0.88, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-rose-400/40"
+        className="glass-romantic-card relative z-10 max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-rose-400/40"
       >
         {/* Soft decorative glow */}
         <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-rose-500/20 blur-2xl" />
