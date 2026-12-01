@@ -45,6 +45,8 @@ const config: Config = {
       },
       fontFamily: {
         romantic: ['"Great Vibes"', '"Dancing Script"', 'cursive', 'serif'],
+        handwriting: ['var(--font-handwriting)', '"Dancing Script"', 'cursive', 'serif'],
+        calligraphy: ['var(--font-calligraphy)', '"Great Vibes"', '"Playfair Display"', 'cursive', 'serif'],
         playfair: ['"Playfair Display"', 'Georgia', 'serif'],
         cormorant: ['"Cormorant Garamond"', 'Garamond', 'serif'],
         serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],

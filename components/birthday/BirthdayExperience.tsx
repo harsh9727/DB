@@ -11,7 +11,8 @@ import { WelcomeScreen } from './WelcomeScreen';
 import { CakeCuttingScreen } from './cake/CakeCuttingScreen';
 import { PuzzleGame } from './puzzle/PuzzleGame';
 import { MemoriesScreen } from './memories/MemoriesScreen';
-import { LetterGatewayScreen } from './letter/LetterGatewayScreen';
+import { VintageLetter } from './letter/VintageLetter';
+import { GiftGatewayScreen } from './gift/GiftGatewayScreen';
 import { BIRTHDAY_CONFIG } from './config';
 
 export function BirthdayExperience() {
@@ -149,7 +150,14 @@ export function BirthdayExperience() {
         )}
 
         {currentStep.id === 'letter' && (
-          <LetterGatewayScreen
+          <VintageLetter
+            onNext={handleNext}
+            onBack={handleBack}
+          />
+        )}
+
+        {currentStep.id === 'gift' && (
+          <GiftGatewayScreen
             onBack={handleBack}
           />
         )}

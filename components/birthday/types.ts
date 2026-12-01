@@ -6,6 +6,7 @@ export type StepId =
   | 'memories'
   | 'message' 
   | 'letter' 
+  | 'gift'
   | 'timeline' 
   | 'surprise';
 
