@@ -11,6 +11,7 @@ import { WelcomeScreen } from './WelcomeScreen';
 import { CakeCuttingScreen } from './cake/CakeCuttingScreen';
 import { PuzzleGame } from './puzzle/PuzzleGame';
 import { MemoriesScreen } from './memories/MemoriesScreen';
+import { FireworksCelebrationScreen } from './fireworks/FireworksCelebrationScreen';
 import { VintageLetter } from './letter/VintageLetter';
 import { OneSpecialGiftScreen } from './gift/OneSpecialGiftScreen';
 import { LoveQuizScreen } from './quiz/LoveQuizScreen';
@@ -160,6 +161,12 @@ export function BirthdayExperience() {
             onNext={handleNext}
             onBack={handleBack}
             hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
+          />
+        )}
+
+        {currentStep.id === 'fireworks' && (
+          <FireworksCelebrationScreen
+            onNext={handleNext}
           />
         )}
 

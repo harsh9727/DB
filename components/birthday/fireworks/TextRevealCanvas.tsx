@@ -1,0 +1,297 @@
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import { FIREWORKS_CONFIG, type FireworksStage } from '@/lib/fireworks-content';
+import { computeTextRect, pickRandom } from './fireworksLayout';
+
+interface TextRevealCanvasProps {
+  stage: FireworksStage;
+  reducedMotion?: boolean;
+}
+
+interface TextSparkleParticle {
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+  x: number;
+  y: number;
+  leftToRightProgress: number; // 0 (far left) -> 1 (far right)
+  color: string;
+  size: number;
+  twinklePhase: number;
+  twinkleSpeed: number;
+  arcOffset: number;
+  isStarFlare: boolean;
+}
+
+/**
+ * Stage 4 & 5 – "HAPPY BIRTHDAY" Firework Sparkle Text Reveal:
+ * Samples letter coordinates from an offscreen canvas (never plain HTML text),
+ * animates thousands of glowing golden/champagne/white/rose particles from scattered
+ * firework points into letter shapes progressively from left to right, and keeps them sparkling.
+ */
+export function TextRevealCanvas({
+  stage,
+  reducedMotion = false,
+}: TextRevealCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<FireworksStage>(stage);
+  const reducedMotionRef = useRef<boolean>(reducedMotion);
+  const revealStartAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    stageRef.current = stage;
+    if (stage === 'text-reveal' && revealStartAtRef.current === null) {
+      revealStartAtRef.current = performance.now();
+    }
+  }, [stage]);
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const particles: TextSparkleParticle[] = [];
+
+    const sampleTextParticles = () => {
+      particles.length = 0;
+      const textRect = computeTextRect(width, height);
+      const isCompact = width < 600;
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = Math.max(1, width);
+      offCanvas.height = Math.max(1, textRect.h + 40);
+      const oCtx = offCanvas.getContext('2d');
+      if (!oCtx) return;
+
+      const textColors = [
+        ...FIREWORKS_CONFIG.palette.gold,
+        ...FIREWORKS_CONFIG.palette.champagne,
+        ...FIREWORKS_CONFIG.palette.white,
+        ...FIREWORKS_CONFIG.palette.pink,
+      ];
+
+      // Fit typography with explicit letter tracking so every character stays crisp & well-separated
+      const maxTextW = width * (isCompact ? 0.86 : 0.88);
+      let fontSize = isCompact ? 50 : 68;
+      const fontFamily = '"Playfair Display", Georgia, serif';
+
+      const lines = isCompact ? ['HAPPY', 'BIRTHDAY'] : [FIREWORKS_CONFIG.celebrationText];
+      const longestLine = lines.reduce((a, b) => (a.length > b.length ? a : b), '');
+
+      const measureSpacedLine = (text: string, size: number): number => {
+        oCtx.font = `700 ${size}px ${fontFamily}`;
+        const tracking = size * 0.12;
+        let total = 0;
+        for (let c = 0; c < text.length; c++) {
+          total += oCtx.measureText(text[c]).width;
+          if (c < text.length - 1) total += tracking;
+        }
+        return total;
+      };
+
+      while (fontSize > 22) {
+        if (measureSpacedLine(longestLine, fontSize) <= maxTextW) {
+          break;
+        }
+        fontSize -= 2;
+      }
+
+      oCtx.font = `700 ${fontSize}px ${fontFamily}`;
+      oCtx.textAlign = 'left';
+      oCtx.textBaseline = 'middle';
+      oCtx.fillStyle = '#ffffff';
+
+      const drawSpacedLine = (text: string, centerY: number) => {
+        const tracking = fontSize * 0.12;
+        const lineW = measureSpacedLine(text, fontSize);
+        let cursorX = (offCanvas.width - lineW) / 2;
+        for (let c = 0; c < text.length; c++) {
+          const ch = text[c];
+          oCtx.fillText(ch, cursorX, centerY);
+          cursorX += oCtx.measureText(ch).width + tracking;
+        }
+      };
+
+      if (lines.length === 2) {
+        const lineGap = fontSize * 1.15;
+        const centerY = offCanvas.height / 2;
+        drawSpacedLine(lines[0], centerY - lineGap / 2);
+        drawSpacedLine(lines[1], centerY + lineGap / 2);
+      } else {
+        drawSpacedLine(lines[0], offCanvas.height / 2);
+      }
+
+      const imgData = oCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+      const step = isCompact
+        ? FIREWORKS_CONFIG.particles.mobileTextSampleStep
+        : FIREWORKS_CONFIG.particles.desktopTextSampleStep;
+
+      // Track horizontal min/max for exact left-to-right progressive ignition
+      let minX = offCanvas.width;
+      let maxX = 0;
+      const rawPoints: { x: number; y: number }[] = [];
+
+      for (let py = 0; py < offCanvas.height; py += step) {
+        for (let px = 0; px < offCanvas.width; px += step) {
+          const alpha = imgData[(py * offCanvas.width + px) * 4 + 3];
+          if (alpha > 110) {
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            rawPoints.push({ x: px, y: py + textRect.y - 20 });
+          }
+        }
+      }
+
+      const spanX = Math.max(1, maxX - minX);
+
+      for (let i = 0; i < rawPoints.length; i++) {
+        const pt = rawPoints[i];
+        const normX = (pt.x - minX) / spanX;
+
+        // Scatter starting positions outward like nearby firework sparks
+        const scatterAngle = Math.random() * Math.PI * 2;
+        const scatterDist = 80 + Math.random() * (isCompact ? 130 : 210);
+
+        particles.push({
+          startX: pt.x + Math.cos(scatterAngle) * scatterDist,
+          startY: pt.y + Math.sin(scatterAngle) * scatterDist - 25,
+          targetX: pt.x,
+          targetY: pt.y,
+          x: pt.x,
+          y: pt.y,
+          leftToRightProgress: Math.min(1, Math.max(0, normX + (Math.random() - 0.5) * 0.05)),
+          color: pickRandom(textColors),
+          size: isCompact ? Math.random() * 0.5 + 0.82 : Math.random() * 0.65 + 0.95,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: Math.random() * 3.8 + 2.2,
+          arcOffset: (Math.random() - 0.5) * 30,
+          isStarFlare: Math.random() < 0.035,
+        });
+      }
+    };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sampleTextParticles();
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    let rafId = 0;
+
+    const render = (now: number) => {
+      rafId = requestAnimationFrame(render);
+      ctx.clearRect(0, 0, width, height);
+
+      const s = stageRef.current;
+      if (s !== 'text-reveal' && s !== 'grand-finale') {
+        return;
+      }
+
+      const startAt = revealStartAtRef.current ?? now;
+      const duration = reducedMotionRef.current
+        ? 750
+        : FIREWORKS_CONFIG.timings.textRevealMs;
+
+      const rawProgress =
+        s === 'text-reveal' ? Math.min(1, (now - startAt) / duration) : 1;
+
+      const elapsedSec = now / 1000;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const activateAt = p.leftToRightProgress * 0.66;
+        if (rawProgress < activateAt) continue;
+
+        const localP = Math.min(1, (rawProgress - activateAt) / 0.34);
+        const ease = 1 - Math.pow(1 - localP, 3);
+
+        if (reducedMotionRef.current) {
+          p.x = p.targetX;
+          p.y = p.targetY;
+          ctx.globalAlpha = ease * 0.92;
+        } else {
+          const arcLift = Math.sin(localP * Math.PI) * p.arcOffset;
+          const idleDriftX =
+            localP >= 0.98 ? Math.sin(elapsedSec * 2.2 + p.twinklePhase) * 0.65 : 0;
+          const idleDriftY =
+            localP >= 0.98 ? Math.cos(elapsedSec * 1.9 + p.twinklePhase) * 0.65 : 0;
+
+          p.x = p.startX + (p.targetX - p.startX) * ease + idleDriftX;
+          p.y = p.startY + (p.targetY - p.startY) * ease - arcLift + idleDriftY;
+
+          const twinkle =
+            0.58 + 0.42 * Math.sin(elapsedSec * p.twinkleSpeed + p.twinklePhase);
+          ctx.globalAlpha = Math.min(1, localP * 1.4) * twinkle;
+        }
+
+        // Soft sparkle halo
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp bright star core so letters remain sharp & legible
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Occasional 4-point mini star glints across letters
+        if (p.isStarFlare && !reducedMotionRef.current && localP > 0.85) {
+          const glint = 0.5 + 0.5 * Math.sin(elapsedSec * 5.2 + p.twinklePhase);
+          if (glint > 0.65) {
+            const len = p.size * 4.2 * glint;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(p.x - len, p.y);
+            ctx.lineTo(p.x + len, p.y);
+            ctx.moveTo(p.x, p.y - len);
+            ctx.lineTo(p.x, p.y + len);
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore();
+    };
+
+    rafId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 z-20 h-full w-full pointer-events-none"
+      aria-label={FIREWORKS_CONFIG.celebrationText}
+    />
+  );
+}
