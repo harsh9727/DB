@@ -90,4 +90,27 @@ fs.writeFileSync(path.join(audioDir, 'knife-cutting.wav'), knifeCuttingWav);
 fs.writeFileSync(path.join(audioDir, 'celebration.mp3'), celebrationWav);
 fs.writeFileSync(path.join(audioDir, 'celebration.wav'), celebrationWav);
 
-console.log('Sparkler & cupcake audio updated successfully!');
+// 5. Gift Open (magical ribbon untie + shimmering chime)
+const giftOpenWav = createWavBuffer(sampleRate, 1.4, (t) => {
+  const arpeggio =
+    (t > 0.0 ? Math.sin(2 * Math.PI * 523.25 * t) * Math.exp(-t * 3.2) * 0.25 : 0) +
+    (t > 0.1 ? Math.sin(2 * Math.PI * 659.25 * (t - 0.1)) * Math.exp(-(t - 0.1) * 3.0) * 0.25 : 0) +
+    (t > 0.2 ? Math.sin(2 * Math.PI * 783.99 * (t - 0.2)) * Math.exp(-(t - 0.2) * 2.8) * 0.25 : 0) +
+    (t > 0.3 ? Math.sin(2 * Math.PI * 1046.5 * (t - 0.3)) * Math.exp(-(t - 0.3) * 2.5) * 0.22 : 0);
+  const silk = (Math.random() * 2 - 1) * Math.exp(-t * 6) * 0.08;
+  return arpeggio + silk;
+});
+
+fs.writeFileSync(path.join(audioDir, 'gift-open.mp3'), giftOpenWav);
+fs.writeFileSync(path.join(audioDir, 'gift-celebration.mp3'), celebrationWav);
+
+// 6. Quiz Success Chime (sweet two-note chime)
+const quizSuccessWav = createWavBuffer(sampleRate, 0.65, (t) => {
+  const n1 = Math.sin(2 * Math.PI * 587.33 * t) * Math.exp(-t * 5.0) * 0.28;
+  const n2 = t > 0.09 ? Math.sin(2 * Math.PI * 880.0 * (t - 0.09)) * Math.exp(-(t - 0.09) * 4.5) * 0.28 : 0;
+  return n1 + n2;
+});
+
+fs.writeFileSync(path.join(audioDir, 'quiz-success.mp3'), quizSuccessWav);
+
+console.log('Sparkler, cupcake, gift & quiz audio updated successfully!');

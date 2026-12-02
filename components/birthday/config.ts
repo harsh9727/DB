@@ -71,7 +71,21 @@ export const STEP_DEFINITIONS: StepDefinition[] = [
     id: 'gift',
     index: 6,
     title: 'One Special Gift',
-    subtitle: 'One last surprise awaits you',
+    subtitle: 'Unwrap your romantic surprise',
+    isUnlocked: false,
+  },
+  {
+    id: 'quiz',
+    index: 7,
+    title: 'How Well Do You Know Us?',
+    subtitle: 'A playful little love quiz',
+    isUnlocked: false,
+  },
+  {
+    id: 'wishes',
+    index: 8,
+    title: 'My Birthday Wishes',
+    subtitle: 'Heartfelt wishes for your special day',
     isUnlocked: false,
   },
 ];

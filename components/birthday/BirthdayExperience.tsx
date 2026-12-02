@@ -12,7 +12,9 @@ import { CakeCuttingScreen } from './cake/CakeCuttingScreen';
 import { PuzzleGame } from './puzzle/PuzzleGame';
 import { MemoriesScreen } from './memories/MemoriesScreen';
 import { VintageLetter } from './letter/VintageLetter';
-import { GiftGatewayScreen } from './gift/GiftGatewayScreen';
+import { OneSpecialGiftScreen } from './gift/OneSpecialGiftScreen';
+import { LoveQuizScreen } from './quiz/LoveQuizScreen';
+import { WishesGatewayScreen } from './wishes/WishesGatewayScreen';
 import { BIRTHDAY_CONFIG } from './config';
 
 export function BirthdayExperience() {
@@ -157,7 +159,20 @@ export function BirthdayExperience() {
         )}
 
         {currentStep.id === 'gift' && (
-          <GiftGatewayScreen
+          <OneSpecialGiftScreen
+            onNext={handleNext}
+            onBack={handleBack}
+          />
+        )}
+
+        {currentStep.id === 'quiz' && (
+          <LoveQuizScreen
+            onNext={handleNext}
+          />
+        )}
+
+        {currentStep.id === 'wishes' && (
+          <WishesGatewayScreen
             onBack={handleBack}
           />
         )}

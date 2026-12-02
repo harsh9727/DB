@@ -1,13 +1,15 @@
-export type StepId = 
-  | 'password' 
-  | 'welcome' 
+export type StepId =
+  | 'password'
+  | 'welcome'
   | 'cake'
   | 'puzzle'
   | 'memories'
-  | 'message' 
-  | 'letter' 
+  | 'message'
+  | 'letter'
   | 'gift'
-  | 'timeline' 
+  | 'quiz'
+  | 'wishes'
+  | 'timeline'
   | 'surprise';
 
 export interface StepDefinition {
