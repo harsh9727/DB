@@ -40,7 +40,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           transition={{ delay: 0.25, duration: 0.6 }}
           className="mb-2 font-playfair italic text-2xl sm:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow"
         >
-          A Little Puzzle Before Our Memories ❤️
+          A Little Memory Puzzle ❤️
         </motion.h1>
 
         {/* Subtitle */}

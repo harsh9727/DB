@@ -46,8 +46,8 @@ export const GIFT_CONTENT: GiftSurpriseContent = {
   celebrationHeading: 'Surprise! You Deserve All The Happiness ❤️',
   specialMessage:
     "The best gifts aren't always wrapped in boxes. Sometimes, the most beautiful gift is the happiness and memories we create together. ❤️",
-  continueButtonLabel: 'One More Surprise 💗',
-  backButtonLabel: 'Back to Letter',
+  continueButtonLabel: 'Unlock Our Beautiful Memories 💕',
+  backButtonLabel: 'Back to Love Quiz',
   media: {
     photoUrl: '/gifts/gift-surprise-photo.jpg',
     photoAlt: 'A cherished romantic memory keepsake',

@@ -113,4 +113,22 @@ const quizSuccessWav = createWavBuffer(sampleRate, 0.65, (t) => {
 
 fs.writeFileSync(path.join(audioDir, 'quiz-success.mp3'), quizSuccessWav);
 
-console.log('Sparkler, cupcake, gift & quiz audio updated successfully!');
+// 7. Firework Launch Whoosh
+const fireworkLaunchWav = createWavBuffer(sampleRate, 0.7, (t) => {
+  const whistle = Math.sin(2 * Math.PI * (340 + t * 920) * t) * Math.exp(-t * 2.8) * 0.14;
+  const air = (Math.random() * 2 - 1) * Math.exp(-t * 3.2) * 0.12;
+  return (whistle + air) * Math.min(1, t * 12);
+});
+
+// 8. Firework Explosion Burst & Crackle
+const fireworkExplosionWav = createWavBuffer(sampleRate, 1.3, (t) => {
+  const boom = Math.sin(2 * Math.PI * (95 - t * 45) * t) * Math.exp(-t * 6.5) * 0.48;
+  const burstNoise = (Math.random() * 2 - 1) * Math.exp(-t * 4.2) * 0.36;
+  const crackle = t > 0.15 && Math.random() < 0.04 ? (Math.random() * 2 - 1) * Math.exp(-t * 2.5) * 0.45 : 0;
+  return boom + burstNoise + crackle;
+});
+
+fs.writeFileSync(path.join(audioDir, 'firework-launch.mp3'), fireworkLaunchWav);
+fs.writeFileSync(path.join(audioDir, 'firework-explosion.mp3'), fireworkExplosionWav);
+
+console.log('Sparkler, cupcake, gift, quiz & fireworks audio updated successfully!');

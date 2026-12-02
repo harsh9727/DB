@@ -14,7 +14,6 @@ import { MemoriesScreen } from './memories/MemoriesScreen';
 import { VintageLetter } from './letter/VintageLetter';
 import { OneSpecialGiftScreen } from './gift/OneSpecialGiftScreen';
 import { LoveQuizScreen } from './quiz/LoveQuizScreen';
-import { WishesGatewayScreen } from './wishes/WishesGatewayScreen';
 import { BIRTHDAY_CONFIG } from './config';
 
 export function BirthdayExperience() {
@@ -143,6 +142,19 @@ export function BirthdayExperience() {
           />
         )}
 
+        {currentStep.id === 'quiz' && (
+          <LoveQuizScreen
+            onNext={handleNext}
+          />
+        )}
+
+        {currentStep.id === 'gift' && (
+          <OneSpecialGiftScreen
+            onNext={handleNext}
+            onBack={handleBack}
+          />
+        )}
+
         {currentStep.id === 'memories' && (
           <MemoriesScreen
             onNext={handleNext}
@@ -155,25 +167,7 @@ export function BirthdayExperience() {
           <VintageLetter
             onNext={handleNext}
             onBack={handleBack}
-          />
-        )}
-
-        {currentStep.id === 'gift' && (
-          <OneSpecialGiftScreen
-            onNext={handleNext}
-            onBack={handleBack}
-          />
-        )}
-
-        {currentStep.id === 'quiz' && (
-          <LoveQuizScreen
-            onNext={handleNext}
-          />
-        )}
-
-        {currentStep.id === 'wishes' && (
-          <WishesGatewayScreen
-            onBack={handleBack}
+            hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
           />
         )}
       </StepTransition>

@@ -2,10 +2,12 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import confetti from 'canvas-confetti';
+import { ArrowRight, Sparkles, Heart } from 'lucide-react';
 
 interface LetterNavigationProps {
   isComplete: boolean;
+  isFinalStep?: boolean;
   continueLabel: string;
   skipLabel: string;
   onContinue: () => void;
@@ -15,16 +17,24 @@ interface LetterNavigationProps {
 /**
  * Minimal bottom navigation beneath the vintage paper card:
  * - Shows subtle Skip button while letter is typing.
- * - Shows "One More Surprise ❤️" CTA only after completion or skip.
- * Back navigation lives at the top-left corner via ProgressIndicator (same as Step 03).
+ * - Shows Continue CTA if more steps exist, or celebratory Happy Birthday pill on Final Step 08.
  */
 export function LetterNavigation({
   isComplete,
+  isFinalStep = false,
   continueLabel,
   skipLabel,
   onContinue,
   onSkip,
 }: LetterNavigationProps) {
+  const handleFinalCelebrate = () => {
+    confetti({
+      particleCount: 70,
+      spread: 85,
+      origin: { y: 0.72 },
+      colors: ['#ffd6e0', '#fb7185', '#f43f5e', '#d4af37', '#fff8f0'],
+    });
+  };
   return (
     <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-1 min-h-[44px] select-none">
       <AnimatePresence mode="popLayout">
@@ -44,6 +54,28 @@ export function LetterNavigation({
             >
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
               <span>{skipLabel}</span>
+            </button>
+          </motion.div>
+        ) : isFinalStep ? (
+          <motion.div
+            key="completed-final"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="flex items-center justify-center"
+          >
+            <button
+              type="button"
+              onClick={handleFinalCelebrate}
+              className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current animate-heart-pulse" />
+                <span>Happy Birthday Forever ❤️</span>
+                <Sparkles className="h-3.5 w-3.5 text-champagne-light" />
+              </span>
+              <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
             </button>
           </motion.div>
         ) : (

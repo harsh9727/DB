@@ -46,7 +46,7 @@ export interface QuizContentConfig {
 
 export const QUIZ_CONTENT: QuizContentConfig = {
   title: 'How Well Do You Know Us? 💕',
-  introBadge: 'Memory Lane • Chapter 8',
+  introBadge: 'Memory Lane • Chapter 5',
   introDescription:
     "Let's take a little trip through our memories and see how much you remember about us!",
   startButtonLabel: 'Start Our Love Quiz ❤️',
@@ -198,7 +198,7 @@ export const QUIZ_CONTENT: QuizContentConfig = {
   ],
   finalMessage:
     "Every little memory with you is special to me. And I can't wait to create a thousand more memories together. ❤️",
-  continueButtonLabel: 'Continue to My Birthday Wishes ❤️',
+  continueButtonLabel: 'Unwrap Your Special Gift 🎁',
   audio: {
     successUrl: '/audio/quiz-success.mp3',
     celebrationUrl: '/audio/celebration.mp3',

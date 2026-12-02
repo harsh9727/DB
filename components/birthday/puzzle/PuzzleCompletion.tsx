@@ -99,7 +99,7 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
           className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-base font-semibold text-white shadow-xl cursor-pointer"
         >
           <span className="relative z-10 flex items-center gap-2">
-            Unlock Our Beautiful Memories 💕
+            Take Our Love Quiz 💕
             <ArrowRight className="h-4.5 w-4.5 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
           <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />

@@ -14,15 +14,16 @@ import { LetterNavigation } from './LetterNavigation';
 interface VintageLetterProps {
   onNext: () => void;
   onBack?: () => void;
+  hasNextStep?: boolean;
 }
 
 /**
- * STEP 06: A Letter From My Heart 💌
+ * STEP 08: A Letter From My Heart 💌
  * Wide widescreen vintage handmade paper letter card atop the Screen 1 burgundy
  * background, with automatic multi-page pagination when content exceeds a single
  * view, smooth per-page typing animation, Skip option, and corner botanical framing.
  */
-export function VintageLetter({ onNext }: VintageLetterProps) {
+export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps) {
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
   // Sync mobile vs desktop layout breakpoint for responsive pagination sizing
@@ -258,10 +259,11 @@ export function VintageLetter({ onNext }: VintageLetterProps) {
         </motion.div>
       </div>
 
-      {/* Bottom Navigation: Skip while typing, "One More Surprise ❤️" when letter finishes */}
+      {/* Bottom Navigation: Skip while typing, Continue or Final Celebration when letter finishes */}
       <div className="relative z-30 w-full flex justify-center flex-shrink-0 pt-1">
         <LetterNavigation
           isComplete={isAllComplete}
+          isFinalStep={!hasNextStep}
           continueLabel={LETTER_CONTENT.continueButtonLabel}
           skipLabel={LETTER_CONTENT.skipButtonLabel}
           onContinue={onNext}
