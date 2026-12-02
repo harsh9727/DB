@@ -193,13 +193,13 @@ export function HangingPolaroid({
         }}
         whileHover={{
           scale: 1.06,
-          zIndex: 40,
+          zIndex: 50,
           rotate: 0,
           transition: { duration: 0.22 },
         }}
         whileTap={{ scale: 0.98 }}
         onClick={() => onSelect(memory)}
-        className={`relative w-full rounded-xl bg-[#fefcf9] p-2 sm:p-2.5 pb-3 sm:pb-3.5 transition-shadow duration-300 cursor-pointer ${
+        className={`relative z-10 hover:z-50 w-full rounded-xl bg-[#fefcf9] p-2 sm:p-2.5 pb-3 sm:pb-3.5 transition-shadow duration-300 cursor-pointer ${
           isSelected
             ? 'ring-2 ring-amber-400 shadow-[0_0_28px_rgba(251,191,36,0.75)]'
             : 'shadow-[0_12px_28px_rgba(0,0,0,0.22),0_2px_8px_rgba(0,0,0,0.12)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.32),0_0_20px_rgba(253,224,71,0.5)]'
@@ -216,15 +216,24 @@ export function HangingPolaroid({
             draggable={false}
           />
 
-          {/* Hover Enlarge Icon Overlay */}
-          <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-            <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-white/95 flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+          {/* Hover Enlarge Icon Overlay & Interactive Button */}
+          <div className="absolute inset-0 z-20 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect(memory);
+              }}
+              aria-label={`View memory ${memory.id}: ${memory.title}`}
+              className="relative z-30 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 hover:scale-110 transition-all cursor-pointer"
+            >
               <Maximize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600" />
-            </div>
+            </button>
           </div>
 
           {/* Memory Number Badge */}
-          <div className="absolute top-1.5 left-1.5 z-10 rounded-full bg-black/40 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
+          <div className="pointer-events-none absolute top-1.5 left-1.5 z-10 rounded-full bg-black/40 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
             #{memory.id}
           </div>
         </div>

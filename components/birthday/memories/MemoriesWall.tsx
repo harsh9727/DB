@@ -31,6 +31,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
   // References for horizontal scrolling and drag interactions
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const isDraggingRef = useRef(false);
+  const hasCapturedPointerRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
   const dragDistanceRef = useRef(0);
@@ -84,16 +85,11 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
     if (!el) return;
 
     isDraggingRef.current = true;
+    hasCapturedPointerRef.current = false;
     dragDistanceRef.current = 0;
     startXRef.current = e.clientX;
     scrollLeftStartRef.current = el.scrollLeft;
     setIsGrabbing(true);
-
-    try {
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    } catch {
-      // Graceful fallback
-    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -103,6 +99,17 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
 
     const dx = e.clientX - startXRef.current;
     dragDistanceRef.current = Math.abs(dx);
+
+    // Only capture pointer once an intentional drag starts, so normal clicks reach child buttons/cards
+    if (!hasCapturedPointerRef.current && dragDistanceRef.current > 6) {
+      hasCapturedPointerRef.current = true;
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        // Graceful fallback
+      }
+    }
+
     el.scrollLeft = scrollLeftStartRef.current - dx;
   };
 
@@ -111,22 +118,37 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
     isDraggingRef.current = false;
     setIsGrabbing(false);
 
-    try {
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch {
-      // Graceful fallback
+    if (hasCapturedPointerRef.current) {
+      hasCapturedPointerRef.current = false;
+      try {
+        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      } catch {
+        // Graceful fallback
+      }
     }
+
+    // Reset dragDistance after click event has had a chance to check it
+    requestAnimationFrame(() => {
+      dragDistanceRef.current = 0;
+    });
   };
 
   const handlePointerCancel = (e: React.PointerEvent) => {
     isDraggingRef.current = false;
     setIsGrabbing(false);
 
-    try {
-      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch {
-      // Graceful fallback
+    if (hasCapturedPointerRef.current) {
+      hasCapturedPointerRef.current = false;
+      try {
+        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+      } catch {
+        // Graceful fallback
+      }
     }
+
+    requestAnimationFrame(() => {
+      dragDistanceRef.current = 0;
+    });
   };
 
   // Click on a photo: Only open lightbox if user did NOT drag

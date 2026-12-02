@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Heart, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
@@ -23,6 +24,12 @@ export function MemoryLightbox({
   hasPrev = false,
   hasNext = false,
 }: MemoryLightboxProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -42,7 +49,7 @@ export function MemoryLightbox({
     };
   }, [memory, onClose, onPrev, onNext, hasPrev, hasNext]);
 
-  return (
+  const lightboxContent = (
     <AnimatePresence>
       {memory && (
         <motion.div
@@ -140,4 +147,7 @@ export function MemoryLightbox({
       )}
     </AnimatePresence>
   );
+
+  if (!mounted) return null;
+  return createPortal(lightboxContent, document.body);
 }
