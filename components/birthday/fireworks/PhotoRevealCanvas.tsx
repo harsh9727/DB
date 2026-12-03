@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { FIREWORKS_CONFIG, type FireworksStage } from '@/lib/fireworks-content';
+import { useSiteContent } from '../SiteContentContext';
 import { computePhotoRect, pickRandom, type RectBounds } from './fireworksLayout';
 
 interface PhotoRevealCanvasProps {
@@ -43,6 +44,8 @@ export function PhotoRevealCanvas({
   stage,
   reducedMotion = false,
 }: PhotoRevealCanvasProps) {
+  const { fireworks } = useSiteContent();
+  const photoPath = fireworks.photoPath;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<FireworksStage>(stage);
   const reducedMotionRef = useRef<boolean>(reducedMotion);
@@ -183,7 +186,7 @@ export function PhotoRevealCanvas({
       drawFallbackArtwork();
       samplePhotoParticles();
     };
-    img.src = FIREWORKS_CONFIG.photoPath;
+    img.src = photoPath;
 
     const resize = () => {
       width = window.innerWidth;
@@ -437,7 +440,7 @@ export function PhotoRevealCanvas({
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [photoPath]);
 
   return (
     <canvas

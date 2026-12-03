@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, Check } from 'lucide-react';
-import { QUIZ_CONTENT, type QuizQuestion } from '@/lib/quiz-content';
+import type { QuizQuestion } from '@/lib/quiz-content';
+import { useSiteContent } from '../SiteContentContext';
 import { quizAudio } from '@/lib/quizAudio';
 
 interface QuizQuestionScreenProps {
@@ -27,6 +28,7 @@ export function QuizQuestionScreen({
   onQuestionCompleted,
   reducedMotion = false,
 }: QuizQuestionScreenProps) {
+  const { quiz } = useSiteContent();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [wrongAttempts, setWrongAttempts] = useState<number[]>([]);
   const [feedback, setFeedback] = useState<'idle' | 'selected' | 'correct' | 'incorrect'>('idle');
@@ -66,14 +68,14 @@ export function QuizQuestionScreen({
     setIsInteractionLocked(true);
 
     // Free-choice mode: accept any selection and show right/wrong counts in final result
-    if (QUIZ_CONTENT.revealAnswersAtEnd) {
+    if (quiz.revealAnswersAtEnd) {
       setFeedback('selected');
       quizAudio.playSuccess().catch(() => {});
 
       const isCorrect = optionIndex === question.correctIndex;
       timerRef.current = window.setTimeout(() => {
         onQuestionCompleted(isCorrect);
-      }, reducedMotion ? 280 : QUIZ_CONTENT.nextQuestionDelayMs);
+      }, reducedMotion ? 280 : quiz.nextQuestionDelayMs);
       return;
     }
 
@@ -85,7 +87,7 @@ export function QuizQuestionScreen({
       const firstTryMatch = !hadMistake;
       timerRef.current = window.setTimeout(() => {
         onQuestionCompleted(firstTryMatch);
-      }, reducedMotion ? 600 : QUIZ_CONTENT.nextQuestionDelayMs);
+      }, reducedMotion ? 600 : quiz.nextQuestionDelayMs);
     } else {
       // Incorrect Answer Flow (do not reveal correct answer, do not increase score)
       setFeedback('incorrect');
@@ -97,7 +99,7 @@ export function QuizQuestionScreen({
       quizAudio.playIncorrect();
 
       timerRef.current = window.setTimeout(() => {
-        if (!QUIZ_CONTENT.allowUnlimitedRetries) {
+        if (!quiz.allowUnlimitedRetries) {
           onQuestionCompleted(false);
           return;
         }
@@ -105,7 +107,7 @@ export function QuizQuestionScreen({
         setSelectedIndex(null);
         setFeedback('idle');
         setIsInteractionLocked(false);
-      }, reducedMotion ? 450 : QUIZ_CONTENT.retryResetDelayMs);
+      }, reducedMotion ? 450 : quiz.retryResetDelayMs);
     }
   };
 
@@ -255,8 +257,8 @@ export function QuizQuestionScreen({
               <Heart className="h-4 w-4 text-rose-300 fill-current animate-heart-pulse" />
               <span>
                 {feedback === 'selected'
-                  ? QUIZ_CONTENT.selectionSavedFeedback
-                  : QUIZ_CONTENT.correctFeedback}
+                  ? quiz.selectionSavedFeedback
+                  : quiz.correctFeedback}
               </span>
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
             </motion.div>
@@ -271,8 +273,8 @@ export function QuizQuestionScreen({
               transition={{ duration: 0.25 }}
               className="inline-flex items-center gap-2 rounded-full border border-rose-400/35 bg-burgundy-deep/85 px-5 py-1.5 text-xs sm:text-sm font-medium text-blush-200 shadow-md"
             >
-              <span>{QUIZ_CONTENT.incorrectFeedback}</span>
-              {QUIZ_CONTENT.allowUnlimitedRetries && (
+              <span>{quiz.incorrectFeedback}</span>
+              {quiz.allowUnlimitedRetries && (
                 <span className="text-[11px] text-rose-200/70">• Try another one</span>
               )}
             </motion.div>

@@ -1,5 +1,16 @@
 import { BirthdayExperience } from '@/components/birthday/BirthdayExperience';
+import { getSiteContent } from '@/lib/cms-server';
 
-export default function HomePage() {
-  return <BirthdayExperience />;
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const initialContent = await getSiteContent();
+  return (
+    <BirthdayExperience
+      initialContent={{
+        ...initialContent,
+        adminPasscode: '',
+      }}
+    />
+  );
 }

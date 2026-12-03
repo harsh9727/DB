@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { FIREWORKS_CONFIG, type FireworksStage } from '@/lib/fireworks-content';
+import { useSiteContent } from '../SiteContentContext';
 import { computeTextRect, pickRandom } from './fireworksLayout';
 
 interface TextRevealCanvasProps {
@@ -35,6 +36,8 @@ export function TextRevealCanvas({
   stage,
   reducedMotion = false,
 }: TextRevealCanvasProps) {
+  const { fireworks } = useSiteContent();
+  const celebrationText = fireworks.celebrationText;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<FireworksStage>(stage);
   const reducedMotionRef = useRef<boolean>(reducedMotion);
@@ -86,7 +89,9 @@ export function TextRevealCanvas({
       let fontSize = isCompact ? 50 : 68;
       const fontFamily = '"Playfair Display", Georgia, serif';
 
-      const lines = isCompact ? ['HAPPY', 'BIRTHDAY'] : [FIREWORKS_CONFIG.celebrationText];
+      const lines = isCompact && celebrationText.includes(' ')
+        ? celebrationText.split(' ')
+        : [celebrationText];
       const longestLine = lines.reduce((a, b) => (a.length > b.length ? a : b), '');
 
       const measureSpacedLine = (text: string, size: number): number => {
@@ -285,13 +290,13 @@ export function TextRevealCanvas({
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [celebrationText]);
 
   return (
     <canvas
       ref={canvasRef}
       className="absolute inset-0 z-20 h-full w-full pointer-events-none"
-      aria-label={FIREWORKS_CONFIG.celebrationText}
+      aria-label={celebrationText}
     />
   );
 }

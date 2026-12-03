@@ -1,8 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
-import { STEP_DEFINITIONS } from './config';
+import {
+  DEFAULT_SITE_CONTENT,
+  mergeSiteContent,
+  type SiteContentConfig,
+} from '@/lib/site-content-schema';
+import type { StepDefinition } from './types';
+import { SiteContentProvider } from './SiteContentContext';
 import { StepTransition } from './StepTransition';
 import { ProgressIndicator } from './ProgressIndicator';
 import { FloatingHearts } from './FloatingHearts';
@@ -15,21 +21,85 @@ import { FireworksCelebrationScreen } from './fireworks/FireworksCelebrationScre
 import { VintageLetter } from './letter/VintageLetter';
 import { OneSpecialGiftScreen } from './gift/OneSpecialGiftScreen';
 import { LoveQuizScreen } from './quiz/LoveQuizScreen';
-import { BIRTHDAY_CONFIG } from './config';
 
-export function BirthdayExperience() {
+interface BirthdayExperienceProps {
+  initialContent?: SiteContentConfig;
+}
+
+export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) {
+  const [content, setContent] = useState<SiteContentConfig>(
+    () => initialContent ?? DEFAULT_SITE_CONTENT
+  );
+
+  // Sync live CMS updates when returning to this tab after editing in /admin
+  useEffect(() => {
+    let active = true;
+    const syncContent = async () => {
+      try {
+        const res = await fetch('/api/cms', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { content?: Partial<SiteContentConfig> };
+        if (active && data.content) {
+          setContent(mergeSiteContent(data.content));
+        }
+      } catch {
+        // Keep current content on network error
+      }
+    };
+
+    const handleFocus = () => {
+      syncContent().catch(() => {});
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, []);
+
+  // Dynamically derive active enabled steps in the exact admin-configured order
+  const activeSteps: StepDefinition[] = useMemo(() => {
+    const enabled = content.steps.filter((s) => s.enabled);
+    const list = enabled.length > 0 ? enabled : content.steps;
+    return list.map((s, idx) => ({
+      id: s.id,
+      index: idx,
+      title: s.title,
+      subtitle: s.subtitle,
+      isUnlocked: idx === 0,
+    }));
+  }, [content.steps]);
+
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [direction, setDirection] = useState<number>(1);
   const [unlockedSteps, setUnlockedSteps] = useState<number[]>([0]);
 
-  // Restore step progress on page refresh from sessionStorage
-  React.useEffect(() => {
+  // Clamp currentStepIndex if steps were disabled/reordered
+  const safeStepIndex = Math.min(currentStepIndex, Math.max(0, activeSteps.length - 1));
+  const currentStep = activeSteps[safeStepIndex];
+
+  // Restore step progress or handle ?step=<id> preview link from Admin Panel
+  useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const previewStepId = params.get('step');
+      if (previewStepId) {
+        const targetIndex = activeSteps.findIndex((s) => s.id === previewStepId);
+        if (targetIndex !== -1) {
+          setCurrentStepIndex(targetIndex);
+          setUnlockedSteps((prev) =>
+            prev.includes(targetIndex) ? prev : [...prev, targetIndex]
+          );
+          return;
+        }
+      }
+
       const savedIndex = sessionStorage.getItem('birthday_step_index');
       const savedUnlocked = sessionStorage.getItem('birthday_unlocked_steps');
       if (savedIndex !== null) {
         const parsed = parseInt(savedIndex, 10);
-        if (!isNaN(parsed) && parsed >= 0 && parsed < STEP_DEFINITIONS.length) {
+        if (!isNaN(parsed) && parsed >= 0 && parsed < activeSteps.length) {
           setCurrentStepIndex(parsed);
         }
       }
@@ -42,23 +112,21 @@ export function BirthdayExperience() {
     } catch {
       // Graceful fallback
     }
-  }, []);
+  }, [activeSteps]);
 
   // Persist step progress to sessionStorage
-  React.useEffect(() => {
+  useEffect(() => {
     try {
-      sessionStorage.setItem('birthday_step_index', currentStepIndex.toString());
+      sessionStorage.setItem('birthday_step_index', safeStepIndex.toString());
       sessionStorage.setItem('birthday_unlocked_steps', JSON.stringify(unlockedSteps));
     } catch {
       // Graceful fallback
     }
-  }, [currentStepIndex, unlockedSteps]);
-
-  const currentStep = STEP_DEFINITIONS[currentStepIndex];
+  }, [safeStepIndex, unlockedSteps]);
 
   const goToStep = (index: number) => {
-    if (index >= 0 && index < STEP_DEFINITIONS.length) {
-      setDirection(index > currentStepIndex ? 1 : -1);
+    if (index >= 0 && index < activeSteps.length) {
+      setDirection(index > safeStepIndex ? 1 : -1);
       setCurrentStepIndex(index);
       if (!unlockedSteps.includes(index)) {
         setUnlockedSteps((prev) => [...prev, index]);
@@ -67,117 +135,121 @@ export function BirthdayExperience() {
   };
 
   const handlePasswordSuccess = () => {
-    // Unlock step 2 and transition forward
-    setUnlockedSteps((prev) => (prev.includes(1) ? prev : [...prev, 1]));
+    const nextIdx = activeSteps.length > 1 ? 1 : 0;
+    setUnlockedSteps((prev) => (prev.includes(nextIdx) ? prev : [...prev, nextIdx]));
     setDirection(1);
-    setCurrentStepIndex(1);
+    setCurrentStepIndex(nextIdx);
   };
 
   const handleNext = () => {
-    if (currentStepIndex < STEP_DEFINITIONS.length - 1) {
-      goToStep(currentStepIndex + 1);
+    if (safeStepIndex < activeSteps.length - 1) {
+      goToStep(safeStepIndex + 1);
     }
   };
 
   const handleBack = () => {
-    if (currentStepIndex > 0) {
-      goToStep(currentStepIndex - 1);
+    if (safeStepIndex > 0) {
+      goToStep(safeStepIndex - 1);
     }
   };
 
+  const hasNextStep = safeStepIndex < activeSteps.length - 1;
+
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-burgundy-velvet select-none">
-      {/* Master Background Theme (Same romantic theme from Screen 1 across ALL screens) */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <Image
-          src={BIRTHDAY_CONFIG.media.passwordBackground}
-          alt="Romantic Background"
-          fill
-          priority
-          className="object-cover object-center opacity-25 scale-105"
+    <SiteContentProvider content={content}>
+      <main className="relative h-screen w-screen overflow-hidden bg-burgundy-velvet select-none">
+        {/* Master Background Theme (Same romantic theme from Screen 1 across ALL screens) */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <Image
+            src={content.general.media.passwordBackground}
+            alt="Romantic Background"
+            fill
+            priority
+            className="object-cover object-center opacity-25 scale-105"
+          />
+          {/* Cinematic romantic gradient overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
+        </div>
+
+        {/* Ambient background particles (hearts & sparkles) */}
+        <FloatingHearts />
+
+        {/* Storytelling Progress Indicator */}
+        <ProgressIndicator
+          steps={activeSteps}
+          currentIndex={safeStepIndex}
+          onBack={handleBack}
+          canGoBack={safeStepIndex > 0}
+          unlockedSteps={unlockedSteps}
+          onSelectStep={goToStep}
         />
-        {/* Cinematic romantic gradient overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
-      </div>
 
-      {/* Ambient background particles (hearts & sparkles) */}
-      <FloatingHearts />
+        {/* Horizontal Step Transition Container */}
+        <StepTransition stepKey={currentStep.id} direction={direction}>
+          {currentStep.id === 'password' && (
+            <PasswordScreen onSuccess={handlePasswordSuccess} />
+          )}
 
-      {/* Storytelling Progress Indicator */}
-      <ProgressIndicator
-        steps={STEP_DEFINITIONS}
-        currentIndex={currentStepIndex}
-        onBack={handleBack}
-        canGoBack={currentStepIndex > 0}
-        unlockedSteps={unlockedSteps}
-        onSelectStep={goToStep}
-      />
+          {currentStep.id === 'welcome' && (
+            <WelcomeScreen
+              onNext={handleNext}
+              hasNextStep={hasNextStep}
+            />
+          )}
 
-      {/* Horizontal Step Transition Container */}
-      <StepTransition stepKey={currentStep.id} direction={direction}>
-        {currentStep.id === 'password' && (
-          <PasswordScreen onSuccess={handlePasswordSuccess} />
-        )}
+          {currentStep.id === 'cake' && (
+            <CakeCuttingScreen
+              onNext={handleNext}
+              hasNextStep={hasNextStep}
+            />
+          )}
 
-        {currentStep.id === 'welcome' && (
-          <WelcomeScreen
-            onNext={handleNext}
-            hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
-          />
-        )}
+          {currentStep.id === 'puzzle' && (
+            <PuzzleGame
+              photoUrl={content.general.media.puzzlePhoto}
+              backgroundUrl={content.general.media.puzzleBackground}
+              onNext={handleNext}
+              hasNextStep={hasNextStep}
+            />
+          )}
 
-        {currentStep.id === 'cake' && (
-          <CakeCuttingScreen
-            onNext={handleNext}
-            hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
-          />
-        )}
+          {currentStep.id === 'quiz' && (
+            <LoveQuizScreen
+              onNext={handleNext}
+            />
+          )}
 
-        {currentStep.id === 'puzzle' && (
-          <PuzzleGame
-            photoUrl={BIRTHDAY_CONFIG.media.puzzlePhoto}
-            backgroundUrl={BIRTHDAY_CONFIG.media.puzzleBackground}
-            onNext={handleNext}
-            hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
-          />
-        )}
+          {currentStep.id === 'gift' && (
+            <OneSpecialGiftScreen
+              onNext={handleNext}
+              onBack={handleBack}
+            />
+          )}
 
-        {currentStep.id === 'quiz' && (
-          <LoveQuizScreen
-            onNext={handleNext}
-          />
-        )}
+          {currentStep.id === 'memories' && (
+            <MemoriesScreen
+              onNext={handleNext}
+              onBack={handleBack}
+              hasNextStep={hasNextStep}
+            />
+          )}
 
-        {currentStep.id === 'gift' && (
-          <OneSpecialGiftScreen
-            onNext={handleNext}
-            onBack={handleBack}
-          />
-        )}
+          {currentStep.id === 'fireworks' && (
+            <FireworksCelebrationScreen
+              onNext={handleNext}
+            />
+          )}
 
-        {currentStep.id === 'memories' && (
-          <MemoriesScreen
-            onNext={handleNext}
-            onBack={handleBack}
-            hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
-          />
-        )}
-
-        {currentStep.id === 'fireworks' && (
-          <FireworksCelebrationScreen
-            onNext={handleNext}
-          />
-        )}
-
-        {currentStep.id === 'letter' && (
-          <VintageLetter
-            onNext={handleNext}
-            onBack={handleBack}
-            hasNextStep={currentStepIndex < STEP_DEFINITIONS.length - 1}
-          />
-        )}
-      </StepTransition>
-    </main>
+          {currentStep.id === 'letter' && (
+            <VintageLetter
+              onNext={handleNext}
+              onBack={handleBack}
+              hasNextStep={hasNextStep}
+            />
+          )}
+        </StepTransition>
+      </main>
+    </SiteContentProvider>
   );
 }

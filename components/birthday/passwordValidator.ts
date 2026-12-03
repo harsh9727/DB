@@ -9,7 +9,10 @@ export interface ValidationResult {
  * Validates the entered password against configured romantic keys.
  * Case-insensitive, trims whitespace.
  */
-export function validateRomanticPassword(input: string): ValidationResult {
+export function validateRomanticPassword(
+  input: string,
+  allowedPasswords: string[] = BIRTHDAY_CONFIG.passwords
+): ValidationResult {
   const normalized = input.trim().toLowerCase();
 
   if (!normalized) {
@@ -19,7 +22,7 @@ export function validateRomanticPassword(input: string): ValidationResult {
     };
   }
 
-  const isMatch = BIRTHDAY_CONFIG.passwords.some(
+  const isMatch = allowedPasswords.some(
     (pwd) => pwd.toLowerCase() === normalized
   );
 

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Heart, Sparkles, ArrowRight, Trophy } from 'lucide-react';
-import { QUIZ_CONTENT, getQuizScoreMessage } from '@/lib/quiz-content';
+import { useSiteContent } from '../SiteContentContext';
 import { quizAudio } from '@/lib/quizAudio';
 
 interface QuizResultScreenProps {
@@ -27,9 +27,16 @@ export function QuizResultScreen({
   onContinue,
   reducedMotion = false,
 }: QuizResultScreenProps) {
+  const { quiz } = useSiteContent();
   const [displayScore, setDisplayScore] = useState<number>(reducedMotion ? score : 0);
 
-  const scoreMessage = getQuizScoreMessage(score);
+  const matchedScoreEntry = quiz.scoreMessages.find(
+    (entry) => score >= entry.minScore && score <= entry.maxScore
+  );
+  const scoreMessage =
+    matchedScoreEntry?.message ??
+    quiz.scoreMessages[quiz.scoreMessages.length - 1]?.message ??
+    'You Know Us So Well! ❤️';
   const wrongCount = Math.max(0, totalAnswered - score);
 
   // Trigger confetti celebration & audio chime on mount
@@ -175,7 +182,7 @@ export function QuizResultScreen({
         transition={{ delay: 0.3, duration: 0.55 }}
         className="mx-auto mb-6 max-w-md text-xs sm:text-sm md:text-[15px] font-light text-rose-100/95 leading-relaxed font-sans"
       >
-        {QUIZ_CONTENT.finalMessage}
+        {quiz.finalMessage}
       </motion.p>
 
       {/* Continue to Step 09 CTA Button */}
@@ -187,7 +194,7 @@ export function QuizResultScreen({
         className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-xl cursor-pointer"
       >
         <span className="relative z-10 flex items-center gap-2">
-          <span>{QUIZ_CONTENT.continueButtonLabel}</span>
+          <span>{quiz.continueButtonLabel}</span>
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </span>
         <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />

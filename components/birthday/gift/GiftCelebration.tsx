@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Sparkles, Heart } from 'lucide-react';
-import { GIFT_CONTENT } from '@/lib/gift-content';
+import { useSiteContent } from '../SiteContentContext';
 
 interface GiftCelebrationProps {
   reducedMotion?: boolean;
@@ -14,6 +14,7 @@ interface GiftCelebrationProps {
  * Celebration banner & golden/blush confetti burst shown when the gift surprise opens.
  */
 export function GiftCelebration({ reducedMotion = false }: GiftCelebrationProps) {
+  const { gift } = useSiteContent();
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -67,7 +68,7 @@ export function GiftCelebration({ reducedMotion = false }: GiftCelebrationProps)
       </div>
 
       <h1 className="font-playfair italic text-xl sm:text-3xl lg:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow">
-        {GIFT_CONTENT.celebrationHeading}
+        {gift.celebrationHeading}
       </h1>
     </motion.div>
   );

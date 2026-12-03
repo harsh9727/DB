@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, Stars, ArrowRight, Music, VolumeX, CheckCircle2 } from 'lucide-react';
 import Image from 'next/image';
 import confetti from 'canvas-confetti';
-import { BIRTHDAY_CONFIG } from './config';
+import { useSiteContent } from './SiteContentContext';
 
 interface WelcomeScreenProps {
   onNext?: () => void;
@@ -13,6 +13,7 @@ interface WelcomeScreenProps {
 }
 
 export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProps) {
+  const { general } = useSiteContent();
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -64,7 +65,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
         {!videoError && (
           <video
             ref={videoRef}
-            src={BIRTHDAY_CONFIG.media.welcomeVideo}
+            src={general.media.welcomeVideo}
             autoPlay
             muted
             loop
@@ -79,7 +80,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
         {/* Local Fallback Image */}
         {(!videoLoaded || videoError) && !imageError && (
           <Image
-            src={BIRTHDAY_CONFIG.media.welcomeBackground}
+            src={general.media.welcomeBackground}
             alt="Romantic Welcome Scene"
             fill
             priority
@@ -109,7 +110,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           className="mx-auto mb-4 sm:mb-5 inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-4.5 py-1.5 text-xs sm:text-sm font-medium text-champagne shadow-inner"
         >
           <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-spin-slow" />
-          <span>A Dedicated Celebration For You</span>
+          <span>{general.welcomeBadge}</span>
           <Stars className="h-3.5 w-3.5 text-champagne-gold" />
         </motion.div>
 
@@ -120,7 +121,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           transition={{ delay: 0.3, duration: 0.7 }}
           className="mb-4 sm:mb-5 font-playfair italic text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-normal text-cream-50 leading-[1.20] sm:leading-[1.22] text-glow"
         >
-          {BIRTHDAY_CONFIG.welcomeMessage}
+          {general.welcomeMessage}
         </motion.h1>
 
         {/* Ornamental Divider with Heart */}
@@ -142,7 +143,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           transition={{ delay: 0.5, duration: 0.7 }}
           className="mx-auto max-w-lg text-base sm:text-lg font-light text-rose-100/90 leading-relaxed font-sans"
         >
-          {BIRTHDAY_CONFIG.welcomeSubtitle}
+          {general.welcomeSubtitle}
         </motion.p>
 
         {/* CTA Button: "Let's Begin Our Journey ❤️" */}
@@ -159,7 +160,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-base sm:text-lg font-semibold text-white shadow-xl cursor-pointer"
           >
             <span className="relative z-10 flex items-center gap-2">
-              Let&apos;s Begin Our Journey ❤️
+              {general.welcomeCtaLabel}
               <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
             <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />

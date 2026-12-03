@@ -3,7 +3,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { FIREWORKS_CONFIG, type FireworksStage } from '@/lib/fireworks-content';
+import type { FireworksStage } from '@/lib/fireworks-content';
+import { useSiteContent } from '../SiteContentContext';
 
 interface FireworksOverlayUIProps {
   stage: FireworksStage;
@@ -34,6 +35,7 @@ export function FireworksOverlayUI({
   onToggleMute,
   onContinue,
 }: FireworksOverlayUIProps) {
+  const { fireworks } = useSiteContent();
   const whisper = STAGE_WHISPERS[stage];
   return (
     <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between p-4 sm:px-8 sm:py-4 select-none">
@@ -88,11 +90,11 @@ export function FireworksOverlayUI({
               </div>
 
               <h2 className="font-playfair italic text-lg sm:text-2xl md:text-[26px] font-semibold text-cream-50 leading-snug text-glow">
-                {FIREWORKS_CONFIG.finalHeading}
+                {fireworks.finalHeading}
               </h2>
 
               <p className="mt-1 mb-4 text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed">
-                {FIREWORKS_CONFIG.finalSubtitle}
+                {fireworks.finalSubtitle}
               </p>
 
               <motion.button
@@ -106,7 +108,7 @@ export function FireworksOverlayUI({
                 className="pointer-events-auto btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 sm:py-3 text-xs sm:text-sm md:text-base font-semibold text-white shadow-[0_10px_28px_rgba(244,63,94,0.45)] cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-2">
-                  <span>{FIREWORKS_CONFIG.continueButtonLabel}</span>
+                  <span>{fireworks.continueButtonLabel}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
                 <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />

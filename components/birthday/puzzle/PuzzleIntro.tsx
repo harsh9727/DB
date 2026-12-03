@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Stars, Puzzle } from 'lucide-react';
 import Image from 'next/image';
+import { useSiteContent } from '../SiteContentContext';
 
 interface PuzzleIntroProps {
   photoUrl: string;
@@ -11,6 +12,7 @@ interface PuzzleIntroProps {
 }
 
 export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
+  const { puzzle } = useSiteContent();
   return (
     <div className="relative flex h-full w-full items-center justify-center px-4 sm:px-6">
       {/* Main Glass Card */}
@@ -29,7 +31,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           className="mx-auto mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-4 py-1.5 text-xs sm:text-sm font-medium text-champagne shadow-inner"
         >
           <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-spin-slow" />
-          <span>Chapter 4 • Romantic Challenge</span>
+          <span>{puzzle.introBadge}</span>
           <Stars className="h-3.5 w-3.5 text-champagne-gold" />
         </motion.div>
 
@@ -40,7 +42,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           transition={{ delay: 0.25, duration: 0.6 }}
           className="mb-2 font-playfair italic text-2xl sm:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow"
         >
-          A Little Memory Puzzle ❤️
+          {puzzle.introHeading}
         </motion.h1>
 
         {/* Subtitle */}
@@ -50,7 +52,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           transition={{ delay: 0.35, duration: 0.6 }}
           className="mx-auto mb-5 max-w-md text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed font-sans"
         >
-          Every beautiful memory is made of little pieces. Put them together to reveal something special.
+          {puzzle.introSubtitle}
         </motion.p>
 
         {/* Blurred Photo Preview in White Gift Box Frame with Pink Ribbon */}
@@ -123,7 +125,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
             className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-base sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
           >
             <span className="relative z-10 flex items-center gap-2">
-              Start Our Little Game 💗
+              {puzzle.introStartLabel}
             </span>
             <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
           </motion.button>

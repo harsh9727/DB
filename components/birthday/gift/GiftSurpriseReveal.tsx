@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles, Camera, Film } from 'lucide-react';
-import { GIFT_CONTENT } from '@/lib/gift-content';
+import { useSiteContent } from '../SiteContentContext';
 
 /**
  * Combined Surprise Reveal Layout (Step 07):
@@ -13,11 +13,12 @@ import { GIFT_CONTENT } from '@/lib/gift-content';
  * - Optional local video with native HTML5 controls (shown automatically if valid video exists)
  */
 export function GiftSurpriseReveal() {
+  const { gift } = useSiteContent();
   const [photoError, setPhotoError] = useState(false);
   const [hasValidVideo, setHasValidVideo] = useState(false);
   const [activeTab, setActiveTab] = useState<'photo' | 'video'>('photo');
 
-  const videoUrl = GIFT_CONTENT.media.videoUrl;
+  const videoUrl = gift.media.videoUrl;
 
   // Probe optional local video gracefully so missing/stub files never show broken controls
   useEffect(() => {
@@ -130,8 +131,8 @@ export function GiftSurpriseReveal() {
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-burgundy-900/40">
                 {!photoError ? (
                   <Image
-                    src={GIFT_CONTENT.media.photoUrl}
-                    alt={GIFT_CONTENT.media.photoAlt}
+                    src={gift.media.photoUrl}
+                    alt={gift.media.photoAlt}
                     fill
                     priority
                     sizes="(max-width: 640px) 330px, 390px"
@@ -151,9 +152,9 @@ export function GiftSurpriseReveal() {
                 )}
               </div>
 
-              {GIFT_CONTENT.media.photoCaption && (
+              {gift.media.photoCaption && (
                 <p className="mt-1.5 text-center font-playfair italic text-xs sm:text-sm font-semibold text-burgundy-900">
-                  {GIFT_CONTENT.media.photoCaption}
+                  {gift.media.photoCaption}
                 </p>
               )}
             </motion.div>
@@ -175,7 +176,7 @@ export function GiftSurpriseReveal() {
         </div>
 
         <p className="mx-auto max-w-lg font-sans text-xs sm:text-sm md:text-[15px] font-light text-cream-100/95 leading-relaxed">
-          {GIFT_CONTENT.specialMessage}
+          {gift.specialMessage}
         </p>
       </motion.div>
     </motion.div>

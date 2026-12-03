@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Eye, EyeOff, Sparkles, KeyRound, AlertCircle, HelpCircle } from 'lucide-react';
 import Image from 'next/image';
-import { BIRTHDAY_CONFIG } from './config';
+import { useSiteContent } from './SiteContentContext';
 import { validateRomanticPassword } from './passwordValidator';
 
 interface PasswordScreenProps {
@@ -12,6 +12,7 @@ interface PasswordScreenProps {
 }
 
 export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
+  const { general } = useSiteContent();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = validateRomanticPassword(password);
+    const result = validateRomanticPassword(password, general.passwords);
 
     if (result.isValid) {
       setError(null);
@@ -46,7 +47,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
       <div className="absolute inset-0 z-0 overflow-hidden">
         {!imageError && (
           <Image
-            src={BIRTHDAY_CONFIG.media.passwordBackground}
+            src={general.media.passwordBackground}
             alt="Romantic Background"
             fill
             priority
@@ -107,7 +108,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
 
           {/* Romantic Heading in One Single Line */}
           <h1 className="mb-2 font-serif text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight text-cream-50 text-glow whitespace-nowrap">
-            {BIRTHDAY_CONFIG.romanticTitle}
+            {general.romanticTitle}
           </h1>
 
           {/* Romantic Subtitle */}
@@ -204,7 +205,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-2 text-xs italic text-champagne font-serif"
                 >
-                  {BIRTHDAY_CONFIG.passwordHint}
+                  {general.passwordHint}
                 </motion.div>
               )}
             </AnimatePresence>

@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { LETTER_CONTENT, paginateLetter } from '@/lib/letter-content';
+import { paginateLetter } from '@/lib/letter-content';
+import { useSiteContent } from '../SiteContentContext';
 import { LetterDecorations } from './LetterDecorations';
 import { LetterHeading } from './LetterHeading';
 import { LetterContent } from './LetterContent';
@@ -24,6 +25,7 @@ interface VintageLetterProps {
  * view, smooth per-page typing animation, Skip option, and corner botanical framing.
  */
 export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps) {
+  const { letter } = useSiteContent();
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
   // Sync mobile vs desktop layout breakpoint for responsive pagination sizing
@@ -37,8 +39,8 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
   }, []);
 
   const pages = useMemo(
-    () => paginateLetter(LETTER_CONTENT, { isMobile }),
-    [isMobile]
+    () => paginateLetter(letter, { isMobile }),
+    [letter, isMobile]
   );
 
   const [currentPageIndex, setCurrentPageIndex] = useState<number>(0);
@@ -57,7 +59,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
   const pageTotalChars = useMemo(() => {
     if (!currentPage) return 0;
     const salutationLen = currentPage.showSalutation
-      ? LETTER_CONTENT.salutation.length
+      ? letter.salutation.length
       : 0;
     const bodyLen = currentPage.paragraphs.reduce(
       (sum, p) => sum + p.text.length,
@@ -86,7 +88,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
 
     const interval = window.setInterval(() => {
       setRevealedChars((prev) => {
-        const next = prev + LETTER_CONTENT.charsPerTick;
+        const next = prev + letter.charsPerTick;
         if (next >= pageTotalChars) {
           setHighestCompletedPage((h) => Math.max(h, safePageIndex));
           if (safePageIndex >= pages.length - 1) {
@@ -96,7 +98,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
         }
         return next;
       });
-    }, LETTER_CONTENT.tickIntervalMs);
+    }, letter.tickIntervalMs);
 
     return () => window.clearInterval(interval);
   }, [
@@ -105,6 +107,8 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
     pageTotalChars,
     safePageIndex,
     pages.length,
+    letter.charsPerTick,
+    letter.tickIntervalMs,
   ]);
 
   // Reset internal scroll to top whenever turning pages
@@ -119,7 +123,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
       if (nextIndex < 0 || nextIndex >= pages.length) return;
       const targetPage = pages[nextIndex];
       const targetLen =
-        (targetPage.showSalutation ? LETTER_CONTENT.salutation.length : 0) +
+        (targetPage.showSalutation ? letter.salutation.length : 0) +
         targetPage.paragraphs.reduce((sum, p) => sum + p.text.length, 0);
 
       setCurrentPageIndex(nextIndex);
@@ -130,7 +134,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
         setHasStartedTyping(true);
       }
     },
-    [pages, isAllComplete, highestCompletedPage]
+    [pages, isAllComplete, highestCompletedPage, letter.salutation.length]
   );
 
   const handleSkip = useCallback(() => {
@@ -181,7 +185,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
         >
           {/* Wide 16:9 Horizontal Paper Image for Tablet & Desktop */}
           <Image
-            src={LETTER_CONTENT.backgroundImage}
+            src={letter.backgroundImage}
             alt="Vintage Handmade Letter Paper with Dried White Flowers"
             fill
             priority
@@ -191,7 +195,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
 
           {/* Portrait Paper Image for Mobile */}
           <Image
-            src={LETTER_CONTENT.mobileBackgroundImage}
+            src={letter.mobileBackgroundImage}
             alt="Vintage Handmade Letter Paper with Dried White Flowers"
             fill
             priority
@@ -216,13 +220,13 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
                 >
                   {/* Heading on Page 1 */}
                   {currentPage?.showHeading && (
-                    <LetterHeading title={LETTER_CONTENT.heading} />
+                    <LetterHeading title={letter.heading} />
                   )}
 
                   {/* Body Paragraphs for Active Page */}
                   {currentPage && (
                     <LetterContent
-                      salutation={LETTER_CONTENT.salutation}
+                      salutation={letter.salutation}
                       showSalutation={currentPage.showSalutation}
                       paragraphs={currentPage.paragraphs}
                       revealedChars={effectiveRevealedChars}
@@ -233,8 +237,8 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
                   {/* Closing & Signature on Final Page once typing finishes */}
                   {currentPage?.showSignature && (
                     <LetterSignature
-                      closing={LETTER_CONTENT.closing}
-                      signature={LETTER_CONTENT.signature}
+                      closing={letter.closing}
+                      signature={letter.signature}
                       visible={isCurrentPageComplete}
                     />
                   )}
@@ -264,8 +268,8 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
         <LetterNavigation
           isComplete={isAllComplete}
           isFinalStep={!hasNextStep}
-          continueLabel={LETTER_CONTENT.continueButtonLabel}
-          skipLabel={LETTER_CONTENT.skipButtonLabel}
+          continueLabel={letter.continueButtonLabel}
+          skipLabel={letter.skipButtonLabel}
           onContinue={onNext}
           onSkip={handleSkip}
         />

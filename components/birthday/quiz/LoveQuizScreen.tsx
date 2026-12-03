@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { QUIZ_CONTENT } from '@/lib/quiz-content';
+import { useSiteContent } from '../SiteContentContext';
 import { quizAudio } from '@/lib/quizAudio';
 import { QuizIntroScreen } from './QuizIntroScreen';
 import { QuizQuestionScreen } from './QuizQuestionScreen';
@@ -35,7 +35,8 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
   const [isMuted, setIsMuted] = useState<boolean>(() => quizAudio.getMuted());
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
 
-  const questions = QUIZ_CONTENT.questions;
+  const { quiz } = useSiteContent();
+  const questions = quiz.questions;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

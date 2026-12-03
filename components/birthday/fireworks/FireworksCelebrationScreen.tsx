@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { FIREWORKS_CONFIG, type FireworksStage } from '@/lib/fireworks-content';
+import type { FireworksStage } from '@/lib/fireworks-content';
+import { useSiteContent } from '../SiteContentContext';
 import { fireworksAudio } from '@/lib/fireworksAudio';
 import { FireworksSkyCanvas } from './FireworksSkyCanvas';
 import { PhotoRevealCanvas } from './PhotoRevealCanvas';
@@ -22,6 +23,7 @@ interface FireworksCelebrationScreenProps {
  * 5. Grand Celebration & Romantic Final Message (`grand-finale`) -> unlocks Step 09
  */
 export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScreenProps) {
+  const { fireworks } = useSiteContent();
   const [stage, setStage] = useState<FireworksStage>('sky-intro');
   const [showFinalMessage, setShowFinalMessage] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(() => fireworksAudio.getMuted());
@@ -64,7 +66,7 @@ export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScree
       });
 
     const runTimeline = async () => {
-      const t = FIREWORKS_CONFIG.timings;
+      const t = fireworks.timings;
 
       await scheduleStep(reducedMotion ? 500 : t.skyIntroMs, () => {
         setStage('fireworks-show');
@@ -95,7 +97,7 @@ export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScree
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, fireworks.timings]);
 
   const handleToggleMute = useCallback(() => {
     setIsMuted(fireworksAudio.toggleMute());

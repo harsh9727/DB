@@ -3,7 +3,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { GIFT_CONTENT, type GiftStage } from '@/lib/gift-content';
+import type { GiftStage } from '@/lib/gift-content';
+import { useSiteContent } from '../SiteContentContext';
 import { GiftBox } from './GiftBox';
 import { GiftOpeningAnimation } from './GiftOpeningAnimation';
 
@@ -36,6 +37,7 @@ export function GiftIntro({
   onToggleMute,
   reducedMotion = false,
 }: GiftIntroProps) {
+  const { gift } = useSiteContent();
   const isIntro = stage === 'intro';
   const isUnwrapping = stage !== 'intro' && stage !== 'revealed';
   const isGiftRisingOrRotating =
@@ -134,10 +136,10 @@ export function GiftIntro({
         className="relative z-20 flex flex-col items-center text-center max-w-xl pointer-events-none"
       >
         <h1 className="font-playfair italic text-2xl sm:text-4xl lg:text-[42px] font-semibold tracking-normal text-cream-50 leading-tight text-glow">
-          {GIFT_CONTENT.introHeading}
+          {gift.introHeading}
         </h1>
         <p className="mt-2 sm:mt-2.5 text-xs sm:text-base font-light text-rose-100/90 leading-relaxed max-w-md">
-          {GIFT_CONTENT.introSubtitle}
+          {gift.introSubtitle}
         </p>
       </motion.header>
 
@@ -166,7 +168,7 @@ export function GiftIntro({
             onClick={onTapGift}
             className="glass-romantic cursor-pointer rounded-full px-5 py-2 text-xs sm:text-sm font-medium text-champagne-light border border-champagne/30 shadow-lg"
           >
-            {GIFT_CONTENT.tapInstruction}
+            {gift.tapInstruction}
           </motion.p>
         )}
 

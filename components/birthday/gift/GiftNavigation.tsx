@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, Volume2, VolumeX } from 'lucide-react';
-import { GIFT_CONTENT } from '@/lib/gift-content';
+import { useSiteContent } from '../SiteContentContext';
 
 interface GiftNavigationProps {
   onContinue: () => void;
@@ -24,6 +24,7 @@ export function GiftNavigation({
   isMuted,
   onToggleMute,
 }: GiftNavigationProps) {
+  const { gift } = useSiteContent();
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
@@ -38,7 +39,7 @@ export function GiftNavigation({
           className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-all cursor-pointer"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
-          <span>{GIFT_CONTENT.backButtonLabel}</span>
+          <span>{gift.backButtonLabel}</span>
         </button>
       )}
 
@@ -50,7 +51,7 @@ export function GiftNavigation({
         className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 sm:py-3 text-xs sm:text-sm md:text-base font-semibold text-white shadow-xl cursor-pointer"
       >
         <span className="relative z-10 flex items-center gap-2">
-          <span>{GIFT_CONTENT.continueButtonLabel}</span>
+          <span>{gift.continueButtonLabel}</span>
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </span>
         <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />

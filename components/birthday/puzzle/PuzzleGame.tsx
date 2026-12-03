@@ -17,6 +17,7 @@ import { PuzzleBoard } from './PuzzleBoard';
 import { PuzzlePiece } from './PuzzlePiece';
 import { PuzzleProgress } from './PuzzleProgress';
 import { PuzzleCompletion } from './PuzzleCompletion';
+import { useSiteContent } from '../SiteContentContext';
 
 interface PuzzleGameProps {
   photoUrl?: string;
@@ -29,6 +30,7 @@ export function PuzzleGame({
   photoUrl = '/images/puzzle-photo.jpg',
   onNext,
 }: PuzzleGameProps) {
+  const { puzzle } = useSiteContent();
   const [status, setStatus] = useState<PuzzleGameStatus>('intro');
   const [pieces, setPieces] = useState<PuzzlePieceData[]>(() => createInitialPieces());
   const [boardSlots, setBoardSlots] = useState<PuzzleBoardSlot[]>(() => createInitialBoardSlots());
@@ -248,10 +250,10 @@ export function PuzzleGame({
           animate={{ opacity: 1, y: 0 }}
           className="font-playfair italic text-xl sm:text-2xl font-bold text-cream-50 text-glow"
         >
-          Let&apos;s Complete This Memory ❤️
+          {puzzle.gameHeading}
         </motion.h2>
         <p className="text-xs sm:text-sm font-light text-rose-200/85 mt-0.5">
-          Drag each piece into its correct place.
+          {puzzle.gameSubtitle}
         </p>
       </div>
 

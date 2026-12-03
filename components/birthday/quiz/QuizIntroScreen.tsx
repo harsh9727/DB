@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, ArrowRight } from 'lucide-react';
-import { QUIZ_CONTENT } from '@/lib/quiz-content';
+import { useSiteContent } from '../SiteContentContext';
 
 interface QuizIntroScreenProps {
   onStart: () => void;
@@ -14,6 +14,7 @@ interface QuizIntroScreenProps {
  * Romantic introduction screen for STEP 08: How Well Do You Know Us? 💕
  */
 export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScreenProps) {
+  const { quiz } = useSiteContent();
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.94, y: 20 }}
@@ -34,7 +35,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-champagne/35 bg-burgundy-deep/75 px-4 py-1.5 text-xs sm:text-sm font-medium text-champagne shadow-inner"
       >
         <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-spin-slow" />
-        <span>{QUIZ_CONTENT.introBadge}</span>
+        <span>{quiz.introBadge}</span>
         <Heart className="h-3.5 w-3.5 text-rose-400 fill-current" />
       </motion.div>
 
@@ -88,7 +89,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         transition={{ delay: 0.22, duration: 0.6 }}
         className="mb-2.5 font-playfair italic text-2xl sm:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow"
       >
-        {QUIZ_CONTENT.title}
+        {quiz.title}
       </motion.h1>
 
       {/* Ornamental Divider */}
@@ -105,7 +106,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         transition={{ delay: 0.3, duration: 0.6 }}
         className="mx-auto mb-6 max-w-md text-xs sm:text-base font-light text-rose-100/90 leading-relaxed font-sans"
       >
-        {QUIZ_CONTENT.introDescription}
+        {quiz.introDescription}
       </motion.p>
 
       {/* Primary Button */}
@@ -117,7 +118,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl cursor-pointer"
       >
         <span className="relative z-10 flex items-center gap-2">
-          <span>{QUIZ_CONTENT.startButtonLabel}</span>
+          <span>{quiz.startButtonLabel}</span>
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </span>
         <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />

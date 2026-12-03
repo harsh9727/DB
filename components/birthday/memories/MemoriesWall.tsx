@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { MemoryItem, MEMORIES_DATA } from '@/lib/memories';
+import type { MemoryItem } from '@/lib/memories';
+import { useSiteContent } from '../SiteContentContext';
 import { HangingPolaroid } from './HangingPolaroid';
 import { MemoryLightbox } from './MemoryLightbox';
 import { MemoriesNavigation } from './MemoriesNavigation';
@@ -22,6 +23,8 @@ interface MemoriesWallProps {
  * mobile touch swipe, and romantic floating arrow controls.
  */
 export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
+  const { memories } = useSiteContent();
+  const memoriesList = memories.items;
   const [selectedMemory, setSelectedMemory] = useState<MemoryItem | null>(null);
   const [isMuted, setIsMuted] = useState(memoriesAudio.getMuted());
   const [isGrabbing, setIsGrabbing] = useState(false);
@@ -178,18 +181,18 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
 
   const handlePrevMemory = () => {
     if (!selectedMemory) return;
-    const currentIndex = MEMORIES_DATA.findIndex((m) => m.id === selectedMemory.id);
+    const currentIndex = memoriesList.findIndex((m) => m.id === selectedMemory.id);
     if (currentIndex > 0) {
-      setSelectedMemory(MEMORIES_DATA[currentIndex - 1]);
+      setSelectedMemory(memoriesList[currentIndex - 1]);
       memoriesAudio.playPageTurn();
     }
   };
 
   const handleNextMemory = () => {
     if (!selectedMemory) return;
-    const currentIndex = MEMORIES_DATA.findIndex((m) => m.id === selectedMemory.id);
-    if (currentIndex < MEMORIES_DATA.length - 1) {
-      setSelectedMemory(MEMORIES_DATA[currentIndex + 1]);
+    const currentIndex = memoriesList.findIndex((m) => m.id === selectedMemory.id);
+    if (currentIndex < memoriesList.length - 1) {
+      setSelectedMemory(memoriesList[currentIndex + 1]);
       memoriesAudio.playPageTurn();
     }
   };
@@ -199,8 +202,12 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
     setIsMuted(updated);
   };
 
-  const hasPrev = selectedMemory ? selectedMemory.id > 1 : false;
-  const hasNext = selectedMemory ? selectedMemory.id < MEMORIES_DATA.length : false;
+  const currentLightboxIndex = selectedMemory
+    ? memoriesList.findIndex((m) => m.id === selectedMemory.id)
+    : -1;
+  const hasPrev = currentLightboxIndex > 0;
+  const hasNext =
+    currentLightboxIndex >= 0 && currentLightboxIndex < memoriesList.length - 1;
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden select-none bg-transparent">
@@ -218,12 +225,12 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
       <header className="relative z-20 flex flex-col items-center pt-16 sm:pt-20 pb-0 px-4 text-center flex-shrink-0">
         {/* Main Heading */}
         <h1 className="font-playfair italic text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-cream-50 leading-tight text-glow">
-          Memories With You ❤️
+          {memories.heading}
         </h1>
 
         {/* Subtitle */}
         <p className="font-sans text-xs sm:text-sm font-light text-rose-100/90 mt-0.5 max-w-md leading-relaxed">
-          Every picture holds a little piece of my heart.
+          {memories.subtitle}
         </p>
       </header>
 
@@ -263,9 +270,9 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
             isGrabbing ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
-          {/* Continuous Single Horizontal Row of all 12 Polaroids */}
+          {/* Continuous Single Horizontal Row of all Polaroids */}
           <div className="relative flex flex-nowrap items-center min-w-max my-auto py-1">
-            {MEMORIES_DATA.map((item, index) => (
+            {memoriesList.map((item, index) => (
               <HangingPolaroid
                 key={item.id}
                 memory={item}
@@ -273,7 +280,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
                 isSelected={selectedMemory?.id === item.id}
                 onSelect={handleSelectMemory}
                 isFirst={index === 0}
-                isLast={index === MEMORIES_DATA.length - 1}
+                isLast={index === memoriesList.length - 1}
               />
             ))}
           </div>
