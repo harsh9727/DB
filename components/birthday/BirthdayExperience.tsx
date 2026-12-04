@@ -173,10 +173,10 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
         </div>
 
-        {/* Ambient background particles (hidden on peaceful final Thank You screen) */}
-        {currentStep.id !== 'thankyou' && <FloatingHearts />}
+        {/* Ambient background particles matching Screen 1 theme */}
+        <FloatingHearts />
 
-        {/* Storytelling Progress Indicator (hidden on final Thank You screen: no header/navigation) */}
+        {/* Storytelling Progress Indicator (hidden on final Thank You screen) */}
         {currentStep.id !== 'thankyou' && (
           <ProgressIndicator
             steps={activeSteps}

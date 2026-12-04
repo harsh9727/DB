@@ -30,8 +30,8 @@ const SUBTLE_SPARKLES: SubtleSparkle[] = [
 ];
 
 /**
- * Minimal atmospheric accents for the Final Thank You screen:
- * soft center light halo, 3 slow floating hearts, and 4 quiet sparkles.
+ * Minimal atmospheric accents for the Final Thank You screen,
+ * harmonized with the Screen 1 romantic burgundy velvet backdrop.
  */
 export function ThankYouDecorations() {
   return (
@@ -39,18 +39,15 @@ export function ThankYouDecorations() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Subtle warm radial light glow behind center message */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[380px] sm:h-[520px] sm:w-[520px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.88)_0%,_rgba(253,228,220,0.45)_45%,_transparent_75%)] blur-2xl" />
-
-      {/* Soft blush accent halo */}
-      <div className="absolute top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-56 w-72 sm:h-72 sm:w-96 rounded-full bg-rose-200/25 blur-3xl" />
+      {/* Subtle warm radial rose-gold halo behind center message */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[380px] sm:h-[520px] sm:w-[520px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.16)_0%,_rgba(230,198,135,0.08)_45%,_transparent_75%)] blur-2xl" />
 
       {/* 3 tiny slowly floating hearts */}
       {TINY_HEARTS.map((item) => (
         <div
           key={item.id}
           style={{ animationDelay: item.delay }}
-          className={`absolute ${item.className} text-rose-300/65 animate-thankyou-float`}
+          className={`absolute ${item.className} text-rose-300/45 animate-thankyou-float`}
         >
           <Heart className={`${item.sizeClass} fill-current`} />
         </div>
@@ -61,7 +58,7 @@ export function ThankYouDecorations() {
         <div
           key={item.id}
           style={{ animationDelay: item.delay }}
-          className={`absolute ${item.className} text-[#d6a298]/70 animate-thankyou-sparkle`}
+          className={`absolute ${item.className} text-champagne/55 animate-thankyou-sparkle`}
         >
           <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
         </div>
