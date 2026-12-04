@@ -76,10 +76,16 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
   );
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-transparent px-4 sm:px-6 pt-14 sm:pt-16 pb-4 sm:pb-6 select-none">
+    <div
+      style={{
+        paddingTop: 'max(3.6rem, calc(env(safe-area-inset-top) + 3.1rem))',
+        paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+      }}
+      className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden bg-transparent px-3.5 sm:px-6 select-none"
+    >
       {/* Blush Pink, Soft Rose & Cream Ambient Lighting Layer */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[460px] w-[460px] sm:h-[600px] sm:w-[600px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,228,230,0.20)_0%,_rgba(251,113,133,0.16)_38%,_transparent_72%)] blur-2xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(90vw,460px)] w-[min(90vw,460px)] sm:h-[600px] sm:w-[600px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,228,230,0.20)_0%,_rgba(251,113,133,0.16)_38%,_transparent_72%)] blur-2xl" />
 
         {DECOR_HEARTS.map((item) => (
           <motion.div
@@ -99,7 +105,7 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
               repeat: Infinity,
               ease: 'easeInOut',
             }}
-            className={`absolute ${item.pos}`}
+            className={`hidden sm:block absolute ${item.pos}`}
           >
             {item.isHeart ? (
               <Heart className="h-3.5 w-3.5 text-blush-300/70" fill="currentColor" />
@@ -110,13 +116,16 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
         ))}
       </div>
 
-      {/* Sound Mute/Unmute Toggle in Top-Right Spacer */}
-      <div className="absolute right-4 sm:right-8 top-4 z-40">
+      {/* Sound Mute/Unmute Toggle in Top-Right Safe Slot */}
+      <div
+        style={{ paddingTop: 'max(0.65rem, env(safe-area-inset-top))' }}
+        className="fixed right-2.5 sm:right-6 top-0 z-40"
+      >
         <button
           type="button"
           onClick={handleToggleMute}
           aria-label={isMuted ? 'Unmute quiz sound effects' : 'Mute quiz sound effects'}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-all cursor-pointer"
+          className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-all cursor-pointer"
         >
           {isMuted ? (
             <VolumeX className="h-3.5 w-3.5 text-rose-400" />
@@ -130,7 +139,7 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
       </div>
 
       {/* Active Quiz Screen Stage */}
-      <div className="relative z-20 flex w-full items-center justify-center">
+      <div className="relative z-20 my-auto flex w-full items-center justify-center">
         <AnimatePresence mode="wait">
           {phase === 'intro' && (
             <QuizIntroScreen

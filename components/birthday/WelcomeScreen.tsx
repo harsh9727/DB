@@ -58,7 +58,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center px-4 sm:px-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Background Media Container (Local Video / Local Image / Gradient Fallback) */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         {/* Local Video */}
@@ -100,18 +100,18 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
         initial={{ opacity: 0, scale: 0.9, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative z-20 mx-auto w-full max-w-2xl rounded-3xl px-8 sm:px-12 py-7 sm:py-9 text-center shadow-2xl"
+        className="glass-romantic-card relative z-20 mx-auto my-auto w-full max-w-2xl rounded-3xl px-5 sm:px-10 md:px-12 py-6 sm:py-9 text-center shadow-2xl"
       >
         {/* Ambient decorative top badge */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="mx-auto mb-4 sm:mb-5 inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-4.5 py-1.5 text-xs sm:text-sm font-medium text-champagne shadow-inner"
+          className="mx-auto mb-3.5 sm:mb-5 inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-3 sm:px-4.5 py-1.5 text-[11px] sm:text-sm font-medium text-champagne shadow-inner"
         >
-          <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-spin-slow" />
-          <span>{general.welcomeBadge}</span>
-          <Stars className="h-3.5 w-3.5 text-champagne-gold" />
+          <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
+          <span className="truncate">{general.welcomeBadge}</span>
+          <Stars className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold" />
         </motion.div>
 
         {/* Romantic Birthday Heading */}
@@ -119,7 +119,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.7 }}
-          className="mb-4 sm:mb-5 font-playfair italic text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-normal text-cream-50 leading-[1.20] sm:leading-[1.22] text-glow"
+          className="mb-3 sm:mb-5 font-playfair italic text-[clamp(1.75rem,7.2vw,3.75rem)] font-semibold tracking-normal text-cream-50 leading-[1.18] sm:leading-[1.22] text-glow"
         >
           {general.welcomeMessage}
         </motion.h1>
@@ -129,11 +129,11 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.45, duration: 0.7 }}
-          className="my-4 sm:my-5 flex items-center justify-center gap-3"
+          className="my-3.5 sm:my-5 flex items-center justify-center gap-3"
         >
-          <div className="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent via-rose-400/50 to-rose-400" />
-          <Heart className="h-5 w-5 text-rose-400 animate-heart-pulse drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" fill="currentColor" />
-          <div className="h-px w-16 sm:w-24 bg-gradient-to-l from-transparent via-rose-400/50 to-rose-400" />
+          <div className="h-px w-12 sm:w-24 bg-gradient-to-r from-transparent via-rose-400/50 to-rose-400" />
+          <Heart className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-rose-400 animate-heart-pulse drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" fill="currentColor" />
+          <div className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent via-rose-400/50 to-rose-400" />
         </motion.div>
 
         {/* Emotional Subtitle */}
@@ -141,7 +141,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.7 }}
-          className="mx-auto max-w-lg text-base sm:text-lg font-light text-rose-100/90 leading-relaxed font-sans"
+          className="mx-auto max-w-lg text-sm sm:text-base md:text-lg font-light text-rose-100/90 leading-relaxed font-sans"
         >
           {general.welcomeSubtitle}
         </motion.p>
@@ -151,17 +151,17 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.65, duration: 0.7 }}
-          className="mt-6 sm:mt-7 flex flex-col items-center"
+          className="mt-5 sm:mt-7 flex flex-col items-center"
         >
           <motion.button
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.97 }}
             onClick={handleNextClick}
-            className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-base sm:text-lg font-semibold text-white shadow-xl cursor-pointer"
+            className="btn-romantic group relative inline-flex min-h-[48px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base md:text-lg font-semibold text-white shadow-xl cursor-pointer"
           >
-            <span className="relative z-10 flex items-center gap-2">
+            <span className="relative z-10 flex items-center gap-2 whitespace-nowrap">
               {general.welcomeCtaLabel}
-              <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
             <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
           </motion.button>

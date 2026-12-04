@@ -241,24 +241,30 @@ export function PuzzleGame({
 
   // 2. Active Puzzle Game Screen (inherits Screen 1 master burgundy background from BirthdayExperience)
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-3 py-3 sm:px-6 sm:py-5 select-none bg-transparent">
+    <div
+      style={{
+        paddingTop: 'max(3.5rem, calc(env(safe-area-inset-top) + 3rem))',
+        paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+      }}
+      className="relative flex h-full w-full flex-col justify-between overflow-y-auto overflow-x-hidden px-3 sm:px-6 select-none bg-transparent"
+    >
 
       {/* Top Header Section */}
-      <div className="relative z-10 flex flex-col items-center pt-8 sm:pt-16 text-center">
+      <div className="relative z-10 flex flex-col items-center pt-0.5 sm:pt-2 text-center flex-shrink-0">
         <motion.h2
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="font-playfair italic text-xl sm:text-2xl font-bold text-cream-50 text-glow"
+          className="font-playfair italic text-[clamp(1.05rem,4.5vw,1.5rem)] font-bold text-cream-50 text-glow leading-tight"
         >
           {puzzle.gameHeading}
         </motion.h2>
-        <p className="text-xs sm:text-sm font-light text-rose-200/85 mt-0.5">
+        <p className="text-[11px] sm:text-sm font-light text-rose-200/85 mt-0.5">
           {puzzle.gameSubtitle}
         </p>
       </div>
 
       {/* Center 3x3 Puzzle Board (Gift Box Theme) */}
-      <div className="relative z-10 my-auto flex flex-col items-center justify-center">
+      <div className="relative z-10 my-auto flex flex-col items-center justify-center py-1 flex-shrink-0">
         <PuzzleBoard
           ref={boardRef}
           slots={boardSlots}
@@ -279,7 +285,7 @@ export function PuzzleGame({
               onClick={() => setIsPeeking(false)}
               className="absolute z-40 flex flex-col items-center justify-center rounded-2xl bg-burgundy-950/95 p-3 shadow-2xl border-2 border-champagne-gold/70 backdrop-blur-md cursor-pointer"
             >
-              <div className="relative h-44 w-56 sm:h-56 sm:w-72 overflow-hidden rounded-xl border border-white/20">
+              <div className="relative h-40 w-52 sm:h-56 sm:w-72 overflow-hidden rounded-xl border border-white/20">
                 <Image src={photoUrl} alt="Original Reference" fill className="object-cover" />
               </div>
               <span className="text-[11px] text-rose-200/80 mt-2">Tap anywhere to close peek</span>
@@ -288,10 +294,10 @@ export function PuzzleGame({
         </AnimatePresence>
       </div>
 
-      {/* Bottom Shuffled Pieces Tray & Progress (NO Scrollbar, clean 2-row wrapped grid) */}
-      <div className="relative z-10 flex flex-col items-center pb-2 sm:pb-4 gap-2">
+      {/* Bottom Shuffled Pieces Tray & Progress (NO Scrollbar, clean wrapped grid) */}
+      <div className="relative z-10 flex flex-col items-center pb-1 sm:pb-3 gap-1.5 sm:gap-2 flex-shrink-0">
         {/* Shuffled Pieces Tray */}
-        <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 max-w-md w-full rounded-2xl p-2 sm:p-2.5 glass-romantic border border-rose-300/35 shadow-xl min-h-[58px] sm:min-h-[68px]">
+        <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 max-w-md w-full rounded-2xl p-1.5 sm:p-2.5 glass-romantic border border-rose-300/35 shadow-xl min-h-[52px] sm:min-h-[68px]">
           {trayPieceIds.length > 0 ? (
             trayPieceIds.map((id) => (
               <PuzzlePiece
@@ -302,7 +308,7 @@ export function PuzzleGame({
                 isSelected={selectedPieceId === id}
                 onPointerDown={(e) => handlePointerDownPiece(e, id)}
                 onClick={() => handleTrayPieceClick(id)}
-                className="h-11 w-14 sm:h-12 sm:w-16 aspect-[4/3] flex-shrink-0"
+                className="h-9 w-12 min-[380px]:h-10 min-[380px]:w-[52px] sm:h-12 sm:w-16 aspect-[4/3] flex-shrink-0"
               />
             ))
           ) : (

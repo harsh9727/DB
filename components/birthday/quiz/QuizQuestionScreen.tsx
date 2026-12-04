@@ -123,7 +123,7 @@ export function QuizQuestionScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -16 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="glass-romantic-card relative z-20 mx-auto w-full max-w-2xl rounded-3xl px-5 sm:px-8 py-5 sm:py-7 shadow-2xl border border-rose-300/35"
+      className="glass-romantic-card relative z-20 mx-auto w-full max-w-2xl rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl border border-rose-300/35"
     >
       {/* Ambient blush & subtle gold highlights */}
       <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-rose-400/20 blur-2xl" />
@@ -165,7 +165,7 @@ export function QuizQuestionScreen({
           className="relative z-10"
         >
           {/* Question Title */}
-          <h2 className="mb-4 sm:mb-5 text-center font-playfair italic text-xl sm:text-2xl md:text-[26px] font-semibold text-cream-50 leading-snug text-glow">
+          <h2 className="mb-3.5 sm:mb-5 text-center font-playfair italic text-[clamp(1.1rem,4.5vw,1.625rem)] font-semibold text-cream-50 leading-snug text-glow">
             {question.question}
           </h2>
 
@@ -202,7 +202,7 @@ export function QuizQuestionScreen({
                       ? { duration: 0.45, ease: 'easeInOut' }
                       : { duration: 0.2 }
                   }
-                  className={`group relative flex items-center gap-3 rounded-2xl px-4 py-3 sm:py-3.5 text-left transition-all duration-200 border ${
+                  className={`group relative flex min-h-[48px] items-center gap-2.5 sm:gap-3 rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3.5 text-left transition-all duration-200 border ${
                     isHighlighted
                       ? 'border-champagne-gold bg-gradient-to-r from-rose-500/40 via-blush-400/30 to-champagne/25 shadow-[0_0_24px_rgba(244,63,94,0.45),0_0_16px_rgba(212,175,55,0.3)] text-white'
                       : isShaking || wasWrongAttempt
@@ -275,7 +275,7 @@ export function QuizQuestionScreen({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={handleNextQuestion}
-                className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-6 sm:px-7 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg cursor-pointer"
+                className="btn-romantic group relative inline-flex min-h-[44px] items-center gap-2 overflow-hidden rounded-full px-6 sm:px-7 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-1.5">
                   <span>{isLastQuestion ? 'See Results ❤️' : 'Next Question'}</span>

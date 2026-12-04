@@ -127,11 +127,15 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.55 }}
-            className="relative flex h-full w-full flex-col items-center justify-between px-4 sm:px-8 pt-14 sm:pt-16 pb-5 sm:pb-7 overflow-hidden"
+            style={{
+              paddingTop: 'max(3.6rem, calc(env(safe-area-inset-top) + 3.1rem))',
+              paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+            }}
+            className="relative flex h-full w-full flex-col items-center justify-between px-3.5 sm:px-8 overflow-y-auto overflow-x-hidden"
           >
             {/* Warm golden & blush pink celebration glow harmonized with Screen 1 background */}
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[480px] w-[480px] sm:h-[620px] sm:w-[620px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,228,230,0.18)_0%,_rgba(251,191,36,0.14)_35%,_transparent_72%)] blur-2xl" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(90vw,480px)] w-[min(90vw,480px)] sm:h-[620px] sm:w-[620px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,228,230,0.18)_0%,_rgba(251,191,36,0.14)_35%,_transparent_72%)] blur-2xl" />
             </div>
 
             {/* Celebration Heading */}

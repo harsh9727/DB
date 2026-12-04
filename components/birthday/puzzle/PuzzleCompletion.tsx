@@ -29,7 +29,7 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative z-10 max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-rose-400/40"
+        className="glass-romantic-card relative z-10 max-h-[92dvh] max-w-md w-full overflow-y-auto rounded-3xl p-5 sm:p-8 text-center shadow-2xl border border-rose-400/40"
       >
         {/* Soft decorative glow */}
         <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-rose-500/20 blur-2xl" />
@@ -50,8 +50,8 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
           {puzzle.completionSubtitle}
         </p>
 
-        {/* Completed Photo in White Gift Box Frame with Pink Ribbon Bow (matching reference) */}
-        <div className="relative mx-auto mb-5 w-52 sm:w-64 aspect-[4/3] rounded-2xl border-2 sm:border-[3px] border-white bg-[#fdfcfb] p-2 shadow-2xl">
+        {/* Completed Photo in White Gift Box Frame with Pink Ribbon Bow */}
+        <div className="relative mx-auto mb-5 w-[min(60vw,256px)] aspect-[4/3] rounded-2xl border-2 sm:border-[3px] border-white bg-[#fdfcfb] p-2 shadow-2xl">
           {/* Clipped Corner Ribbon Layer */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl z-10">
             {/* Top-Left Diagonal Ribbon */}
@@ -98,7 +98,7 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
           onClick={onNext}
-          className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-base font-semibold text-white shadow-xl cursor-pointer"
+          className="btn-romantic group relative inline-flex min-h-[46px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl cursor-pointer"
         >
           <span className="relative z-10 flex items-center gap-2">
             {puzzle.completionButtonLabel}

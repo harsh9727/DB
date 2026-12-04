@@ -38,14 +38,20 @@ export function FireworksOverlayUI({
   const { fireworks } = useSiteContent();
   const whisper = STAGE_WHISPERS[stage];
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between p-4 sm:px-8 sm:py-4 select-none">
+    <div
+      style={{
+        paddingTop: 'max(0.65rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem))',
+      }}
+      className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-3 sm:px-6 select-none"
+    >
       {/* Top-Right Minimal Sound Toggle */}
       <div className="flex justify-end">
         <button
           type="button"
           onClick={onToggleMute}
           aria-label={isMuted ? 'Unmute firework sound effects' : 'Mute firework sound effects'}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-rose-100/90 glass-romantic hover:text-white hover:border-champagne/40 transition-all cursor-pointer"
+          className="pointer-events-auto inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-medium text-rose-100/90 glass-romantic hover:text-white hover:border-champagne/40 transition-all cursor-pointer"
         >
           {isMuted ? (
             <VolumeX className="h-3.5 w-3.5 text-rose-400" />
@@ -57,7 +63,7 @@ export function FireworksOverlayUI({
       </div>
 
       {/* Bottom Status Whisper (Stages 1-4) or Final Romantic Dedication + Step 09 Unlock Button */}
-      <div className="flex flex-col items-center justify-end pb-2 sm:pb-5 min-h-[145px]">
+      <div className="flex flex-col items-center justify-end pb-1 sm:pb-4 min-h-[125px] sm:min-h-[145px]">
         <AnimatePresence mode="wait">
           {!showFinalMessage && whisper && (
             <motion.p
@@ -66,7 +72,7 @@ export function FireworksOverlayUI({
               animate={{ opacity: 0.9, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.45 }}
-              className="glass-romantic rounded-full px-5 py-1.5 text-xs sm:text-sm font-serif italic text-champagne-light border border-champagne/25 shadow-lg"
+              className="glass-romantic max-w-[92vw] rounded-full px-4 sm:px-5 py-1.5 text-center text-xs sm:text-sm font-serif italic text-champagne-light border border-champagne/25 shadow-lg"
             >
               {whisper}
             </motion.p>
@@ -79,7 +85,7 @@ export function FireworksOverlayUI({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center text-center max-w-lg"
+              className="flex flex-col items-center text-center max-w-lg px-2"
             >
               <div className="mb-1 inline-flex items-center gap-1.5 text-champagne-light/90">
                 <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-sparkle" />
@@ -89,11 +95,11 @@ export function FireworksOverlayUI({
                 <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-sparkle" />
               </div>
 
-              <h2 className="font-playfair italic text-lg sm:text-2xl md:text-[26px] font-semibold text-cream-50 leading-snug text-glow">
+              <h2 className="font-playfair italic text-[clamp(1.1rem,4.8vw,1.625rem)] font-semibold text-cream-50 leading-snug text-glow">
                 {fireworks.finalHeading}
               </h2>
 
-              <p className="mt-1 mb-4 text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed">
+              <p className="mt-1 mb-3 sm:mb-4 text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed">
                 {fireworks.finalSubtitle}
               </p>
 
@@ -105,7 +111,7 @@ export function FireworksOverlayUI({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onContinue}
-                className="pointer-events-auto btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 sm:py-3 text-xs sm:text-sm md:text-base font-semibold text-white shadow-[0_10px_28px_rgba(244,63,94,0.45)] cursor-pointer"
+                className="pointer-events-auto btn-romantic group relative inline-flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-9 py-2.5 sm:py-3 text-xs sm:text-sm md:text-base font-semibold text-white shadow-[0_10px_28px_rgba(244,63,94,0.45)] cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-2">
                   <span>{fireworks.continueButtonLabel}</span>

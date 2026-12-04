@@ -33,7 +33,7 @@ export function HangingPolaroid({
   const hasPhotoMusic = !isVideo && Boolean(memory.music?.trim());
 
   return (
-    <div className="relative flex flex-col items-center flex-shrink-0 select-none w-[215px] sm:w-[245px] md:w-[270px] lg:w-[290px] mx-1.5 sm:mx-2.5 md:mx-3.5">
+    <div className="relative flex flex-col items-center flex-shrink-0 select-none w-[198px] min-[375px]:w-[215px] sm:w-[245px] md:w-[270px] lg:w-[290px] mx-1.5 sm:mx-2.5 md:mx-3.5">
       {/* --- Continuous Fairy Light Wire Segment & Bulbs above this Polaroid --- */}
       <div className="pointer-events-none relative w-full h-11 sm:h-12 overflow-visible">
         {/* Lead-in wire if first item */}
@@ -231,8 +231,8 @@ export function HangingPolaroid({
             />
           )}
 
-          {/* Hover Enlarge / Play Icon Overlay & Interactive Button */}
-          <div className="absolute inset-0 z-20 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+          {/* Touch & Hover Enlarge / Play Icon Overlay & Interactive Button */}
+          <div className="absolute inset-0 z-20 sm:bg-black/25 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-1.5 sm:p-0 sm:items-center sm:justify-center">
             <button
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
@@ -241,7 +241,7 @@ export function HangingPolaroid({
                 onSelect(memory);
               }}
               aria-label={`View memory ${memory.id}: ${memory.title}`}
-              className="relative z-30 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 hover:scale-110 transition-all cursor-pointer"
+              className="relative z-30 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/90 sm:bg-white/95 hover:bg-white flex items-center justify-center shadow-lg sm:transform sm:scale-90 sm:group-hover:scale-100 hover:scale-110 transition-all cursor-pointer"
             >
               {isVideo ? (
                 <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600 fill-rose-600 ml-0.5" />

@@ -22,16 +22,16 @@ export function PuzzleProgress({
   const percentage = Math.round((completedCount / totalPieces) * 100);
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-1.5 sm:gap-2 max-w-full">
       {/* Progress pill badge */}
-      <div className="flex items-center gap-3 rounded-full px-5 py-2 glass-romantic border border-rose-400/30 shadow-lg">
-        <Heart className="h-4 w-4 text-rose-400 animate-heart-pulse" fill="currentColor" />
-        <span className="text-xs sm:text-sm font-semibold tracking-wide text-rose-100">
+      <div className="flex items-center gap-2 sm:gap-3 rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2 glass-romantic border border-rose-400/30 shadow-lg max-w-full">
+        <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-rose-400 animate-heart-pulse" fill="currentColor" />
+        <span className="text-[11px] sm:text-sm font-semibold tracking-wide text-rose-100 whitespace-nowrap">
           {completedCount} / {totalPieces} Pieces Completed
         </span>
 
         {/* Mini progress bar */}
-        <div className="h-2 w-20 sm:w-24 overflow-hidden rounded-full bg-burgundy-950/70 border border-rose-400/30">
+        <div className="h-2 w-16 sm:w-24 overflow-hidden rounded-full bg-burgundy-950/70 border border-rose-400/30 flex-shrink-0">
           <motion.div
             initial={false}
             animate={{ width: `${percentage}%` }}
@@ -42,22 +42,22 @@ export function PuzzleProgress({
       </div>
 
       {/* Control buttons: Peek Hint & Restart */}
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
         {onTogglePeek && (
           <button
             onClick={onTogglePeek}
-            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/50 transition-all cursor-pointer"
+            className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/50 transition-all cursor-pointer"
           >
-            <Eye className="h-3 w-3 text-champagne-gold" />
+            <Eye className="h-3.5 w-3.5 text-champagne-gold" />
             <span>{isPeeking ? 'Hide Original' : 'Peek Memory'}</span>
           </button>
         )}
 
         <button
           onClick={onRestart}
-          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/50 transition-all cursor-pointer"
+          className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1.5 rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/50 transition-all cursor-pointer"
         >
-          <RotateCcw className="h-3 w-3 text-rose-400" />
+          <RotateCcw className="h-3.5 w-3.5 text-rose-400" />
           <span>Restart Puzzle</span>
         </button>
       </div>

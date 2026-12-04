@@ -80,8 +80,8 @@ export function GiftBoxCanvas({
 
     const camera = new THREE.PerspectiveCamera(41, aspect, 0.1, 40);
     // Pull camera back gracefully on narrow mobile viewports so the full 3D gift + open lid + keepsake fit
-    const baseDist = aspect < 0.85 ? 7.1 : aspect < 1.2 ? 6.1 : 5.75;
-    camera.position.set(0, 2.55, baseDist);
+    const getCamDist = (asp: number) => (asp < 0.85 ? 7.25 : asp < 1.2 ? 6.2 : 5.75);
+    camera.position.set(0, 2.55, getCamDist(aspect));
     camera.lookAt(0, 0.44, 0);
 
     let renderer: THREE.WebGLRenderer;
@@ -157,12 +157,14 @@ export function GiftBoxCanvas({
       const h = Math.max(container.clientHeight, 1);
       const asp = w / h;
       camera.aspect = asp;
-      const dist = asp < 0.85 ? 7.1 : asp < 1.2 ? 6.1 : 5.75;
-      camera.position.z = dist;
+      camera.position.z = getCamDist(asp);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     const clock = new THREE.Clock();
     const lookTarget = new THREE.Vector3(0, 0.44, 0);
@@ -204,6 +206,7 @@ export function GiftBoxCanvas({
 
     return () => {
       cancelAnimationFrame(animId);
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
       model.dispose();
       shadowFloorGeom.dispose();
@@ -232,7 +235,7 @@ export function GiftBoxCanvas({
           onTapGift();
         }
       }}
-      className={`relative h-[330px] w-[340px] sm:h-[410px] sm:w-[490px] lg:h-[460px] lg:w-[560px] outline-none focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-3xl ${
+      className={`relative h-[min(46dvh,320px)] w-[min(92vw,360px)] sm:h-[min(52dvh,410px)] sm:w-[min(86vw,490px)] lg:h-[460px] lg:w-[560px] outline-none focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-3xl ${
         isInteractive ? 'cursor-pointer' : 'cursor-default'
       }`}
     >

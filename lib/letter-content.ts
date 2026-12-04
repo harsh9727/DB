@@ -97,11 +97,11 @@ export function paginateLetter(
   config: LetterContentConfig,
   options: { isMobile: boolean }
 ): LetterPage[] {
-  const maxBodyChars = options.isMobile ? 270 : 440;
-  const headingWeight = 110;
-  const salutationWeight = 45;
-  const signatureWeight = 90;
-  const paragraphGapWeight = 32;
+  const maxBodyChars = options.isMobile ? 330 : 540;
+  const headingWeight = 80;
+  const salutationWeight = 36;
+  const signatureWeight = 76;
+  const paragraphGapWeight = 24;
 
   const pages: LetterPage[] = [];
   let currentParagraphs: LetterParagraph[] = [];

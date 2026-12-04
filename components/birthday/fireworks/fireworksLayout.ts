@@ -17,7 +17,7 @@ export function computePhotoRect(
   imageAspect = 1.45
 ): RectBounds {
   const isCompact = viewportW < 640;
-  const maxH = isCompact ? viewportH * 0.29 : viewportH * 0.35;
+  const maxH = isCompact ? Math.min(220, viewportH * 0.27) : Math.min(340, viewportH * 0.34);
   const maxW = isCompact ? viewportW * 0.78 : Math.min(430, viewportW * 0.48);
 
   let w = maxH * imageAspect;
@@ -28,25 +28,29 @@ export function computePhotoRect(
     h = w / imageAspect;
   }
 
-  const topOffset = isCompact ? viewportH * 0.115 : viewportH * 0.11;
+  const topOffset = Math.max(66, Math.round(isCompact ? viewportH * 0.115 : viewportH * 0.11));
 
   return {
     x: Math.round((viewportW - w) / 2),
-    y: Math.round(topOffset),
+    y: topOffset,
     w: Math.round(w),
     h: Math.round(h),
   };
 }
 
 /**
- * Computes the vertical band for the particle-formed HAPPY BIRTHDAY text directly below the photo.
+ * Computes the vertical band for the particle-formed HAPPY BIRTHDAY text directly below the photo,
+ * reserving clear space at the bottom for the dedication heading and CTA button.
  */
 export function computeTextRect(viewportW: number, viewportH: number): RectBounds {
   const photo = computePhotoRect(viewportW, viewportH);
   const isCompact = viewportW < 640;
-  const gap = isCompact ? Math.max(14, viewportH * 0.024) : Math.max(18, viewportH * 0.032);
+  const gap = isCompact ? Math.max(12, viewportH * 0.022) : Math.max(16, viewportH * 0.028);
   const y = Math.round(photo.y + photo.h + gap);
-  const h = isCompact ? Math.round(viewportH * 0.19) : Math.round(viewportH * 0.17);
+  const reservedBottom = isCompact ? 156 : 170;
+  const maxAvailH = Math.max(76, viewportH - y - reservedBottom);
+  const desiredH = isCompact ? Math.round(viewportH * 0.18) : Math.round(viewportH * 0.17);
+  const h = Math.min(desiredH, maxAvailH);
   const w = Math.round(viewportW * 0.9);
 
   return {

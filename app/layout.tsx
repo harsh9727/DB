@@ -22,8 +22,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#1b0307',
 };
@@ -34,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`h-full w-full overflow-hidden ${handwritingFont.variable} ${calligraphyFont.variable}`}>
-      <body className="h-full w-full overflow-hidden bg-burgundy-velvet text-cream-50 antialiased select-none">
+    <html lang="en" className={`h-full w-full overflow-x-hidden ${handwritingFont.variable} ${calligraphyFont.variable}`}>
+      <body className="min-h-[100dvh] h-full w-full overflow-x-hidden overflow-y-hidden bg-burgundy-velvet text-cream-50 antialiased select-none">
         {children}
       </body>
     </html>

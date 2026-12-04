@@ -24,7 +24,7 @@ export function GiftLoader({
       transition={{ duration: 0.35, ease: 'easeOut' }}
       role="status"
       aria-live="polite"
-      className="pointer-events-none flex h-[330px] w-[340px] sm:h-[410px] sm:w-[490px] lg:h-[460px] lg:w-[560px] flex-col items-center justify-center px-4 text-center select-none"
+      className="pointer-events-none flex h-[min(46dvh,320px)] w-[min(92vw,360px)] sm:h-[min(52dvh,410px)] sm:w-[min(86vw,490px)] lg:h-[460px] lg:w-[560px] flex-col items-center justify-center px-4 text-center select-none"
     >
       {/* Spinning dual-ring romantic halo + animated vector blush gift box */}
       <div className="relative mb-6 flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center">

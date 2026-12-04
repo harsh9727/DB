@@ -216,9 +216,12 @@ export function MemoriesWall({ onContinue }: MemoriesWallProps) {
       </div>
 
       {/* Top Header: Memories With You ❤️ */}
-      <header className="relative z-20 flex flex-col items-center pt-16 sm:pt-20 pb-0 px-4 text-center flex-shrink-0">
+      <header
+        style={{ paddingTop: 'max(3.6rem, calc(env(safe-area-inset-top) + 3.1rem))' }}
+        className="relative z-20 flex flex-col items-center pb-0 px-4 text-center flex-shrink-0"
+      >
         {/* Main Heading */}
-        <h1 className="font-playfair italic text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-cream-50 leading-tight text-glow">
+        <h1 className="font-playfair italic text-[clamp(1.4rem,6vw,2.25rem)] font-bold tracking-tight text-cream-50 leading-tight text-glow">
           {memories.heading}
         </h1>
 
@@ -234,7 +237,7 @@ export function MemoriesWall({ onContinue }: MemoriesWallProps) {
         <button
           onClick={handleScrollLeft}
           aria-label="Scroll left to previous memories"
-          className={`absolute left-2 sm:left-4 md:left-6 z-30 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-burgundy-950/80 hover:bg-rose-600/90 text-cream-50 shadow-[0_4px_18px_rgba(0,0,0,0.45)] hover:shadow-[0_6px_22px_rgba(244,63,94,0.5)] border border-rose-400/40 transition-all duration-300 hover:scale-108 active:scale-95 cursor-pointer backdrop-blur-md ${
+          className={`absolute left-2 sm:left-4 md:left-6 z-30 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-burgundy-950/80 hover:bg-rose-600/90 text-cream-50 shadow-[0_4px_18px_rgba(0,0,0,0.45)] hover:shadow-[0_6px_22px_rgba(244,63,94,0.5)] border border-rose-400/40 transition-all duration-300 hover:scale-108 active:scale-95 cursor-pointer backdrop-blur-md ${
             canScrollLeft ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-3 pointer-events-none'
           }`}
         >
@@ -245,7 +248,7 @@ export function MemoriesWall({ onContinue }: MemoriesWallProps) {
         <button
           onClick={handleScrollRight}
           aria-label="Scroll right to next memories"
-          className={`absolute right-2 sm:right-4 md:right-6 z-30 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-burgundy-950/80 hover:bg-rose-600/90 text-cream-50 shadow-[0_4px_18px_rgba(0,0,0,0.45)] hover:shadow-[0_6px_22px_rgba(244,63,94,0.5)] border border-rose-400/40 transition-all duration-300 hover:scale-108 active:scale-95 cursor-pointer backdrop-blur-md ${
+          className={`absolute right-2 sm:right-4 md:right-6 z-30 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-burgundy-950/80 hover:bg-rose-600/90 text-cream-50 shadow-[0_4px_18px_rgba(0,0,0,0.45)] hover:shadow-[0_6px_22px_rgba(244,63,94,0.5)] border border-rose-400/40 transition-all duration-300 hover:scale-108 active:scale-95 cursor-pointer backdrop-blur-md ${
             canScrollRight ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-3 pointer-events-none'
           }`}
         >
@@ -282,7 +285,10 @@ export function MemoriesWall({ onContinue }: MemoriesWallProps) {
       </main>
 
       {/* Bottom Navigation Controls & Continue Button */}
-      <footer className="relative z-20 w-full flex justify-center pb-6 sm:pb-9 pt-1 flex-shrink-0">
+      <footer
+        style={{ paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem))' }}
+        className="relative z-20 w-full flex justify-center pt-1 flex-shrink-0"
+      >
         <MemoriesNavigation onContinue={onContinue} />
       </footer>
 

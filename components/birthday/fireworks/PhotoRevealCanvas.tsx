@@ -191,7 +191,7 @@ export function PhotoRevealCanvas({
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -202,6 +202,7 @@ export function PhotoRevealCanvas({
 
     resize();
     window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
 
     const spawnPerimeterSpark = () => {
       const { x, y, w, h } = currentRect;
@@ -439,6 +440,7 @@ export function PhotoRevealCanvas({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.visualViewport?.removeEventListener('resize', resize);
     };
   }, [photoPath]);
 

@@ -40,7 +40,7 @@ export function ThankYouDecorations() {
       aria-hidden="true"
     >
       {/* Subtle warm radial rose-gold halo behind center message */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[380px] w-[380px] sm:h-[520px] sm:w-[520px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.16)_0%,_rgba(230,198,135,0.08)_45%,_transparent_75%)] blur-2xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(86vw,380px)] w-[min(86vw,380px)] sm:h-[520px] sm:w-[520px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.16)_0%,_rgba(230,198,135,0.08)_45%,_transparent_75%)] blur-2xl" />
 
       {/* 3 tiny slowly floating hearts */}
       {TINY_HEARTS.map((item) => (

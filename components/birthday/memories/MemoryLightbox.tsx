@@ -125,15 +125,15 @@ export function MemoryLightbox({
           <div
             key={memory.id}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex flex-col items-center max-w-xl w-full max-h-[92vh] rounded-2xl sm:rounded-3xl bg-[#fefcf9] p-3.5 sm:p-5 shadow-[0_25px_60px_rgba(0,0,0,0.65)] border-4 sm:border-[5px] border-white cursor-default overflow-hidden"
+            className="relative flex flex-col items-center max-w-xl w-full max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#fefcf9] p-3 sm:p-5 shadow-[0_25px_60px_rgba(0,0,0,0.65)] border-4 sm:border-[5px] border-white cursor-default"
           >
             {/* Close Button */}
             <button
               onClick={onClose}
               aria-label="Close Lightbox"
-              className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 hover:bg-rose-600 transition-colors duration-200 shadow-md cursor-pointer"
+              className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 hover:bg-rose-600 transition-colors duration-200 shadow-md cursor-pointer"
             >
-              <X className="h-4 w-4 sm:h-5 sm:w-5" />
+              <X className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
             </button>
 
             {/* Left Nav Button */}
@@ -144,7 +144,7 @@ export function MemoryLightbox({
                   onPrev();
                 }}
                 aria-label="Previous Memory"
-                className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-30 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="absolute left-2 sm:left-4 top-[34%] sm:top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
               >
                 <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
@@ -158,14 +158,14 @@ export function MemoryLightbox({
                   onNext();
                 }}
                 aria-label="Next Memory"
-                className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-30 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="absolute right-2 sm:right-4 top-[34%] sm:top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
               >
                 <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
             )}
 
             {/* Photo or Video Container */}
-            <div className="relative w-full h-[45vh] sm:h-[54vh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center">
+            <div className="relative w-full h-[38dvh] min-h-[190px] sm:h-[50dvh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center flex-shrink-0">
               {isVideo ? (
                 <video
                   key={memory.video}

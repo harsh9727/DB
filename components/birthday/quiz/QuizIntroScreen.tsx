@@ -21,7 +21,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: -16 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="glass-romantic-card relative z-20 mx-auto w-full max-w-xl rounded-3xl px-6 sm:px-10 py-7 sm:py-10 text-center shadow-2xl border border-rose-300/35"
+      className="glass-romantic-card relative z-20 mx-auto w-full max-w-xl rounded-3xl px-5 sm:px-10 py-6 sm:py-10 text-center shadow-2xl border border-rose-300/35"
     >
       {/* Ambient blush & gold corner glows */}
       <div className="pointer-events-none absolute -top-12 -left-12 h-36 w-36 rounded-full bg-rose-400/20 blur-2xl" />
@@ -32,15 +32,15 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.5 }}
-        className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-champagne/35 bg-burgundy-deep/75 px-4 py-1.5 text-xs sm:text-sm font-medium text-champagne shadow-inner"
+        className="mx-auto mb-3.5 sm:mb-4 inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-champagne/35 bg-burgundy-deep/75 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-sm font-medium text-champagne shadow-inner"
       >
-        <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-spin-slow" />
-        <span>{quiz.introBadge}</span>
-        <Heart className="h-3.5 w-3.5 text-rose-400 fill-current" />
+        <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
+        <span className="truncate">{quiz.introBadge}</span>
+        <Heart className="h-3.5 w-3.5 flex-shrink-0 text-rose-400 fill-current" />
       </motion.div>
 
       {/* Animated Heart-Themed Visual */}
-      <div className="relative mx-auto mb-5 flex h-24 w-24 items-center justify-center">
+      <div className="relative mx-auto mb-4 sm:mb-5 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center">
         <motion.div
           animate={
             reducedMotion
@@ -87,7 +87,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.22, duration: 0.6 }}
-        className="mb-2.5 font-playfair italic text-2xl sm:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow"
+        className="mb-2.5 font-playfair italic text-[clamp(1.4rem,6vw,2.25rem)] font-semibold tracking-normal text-cream-50 leading-tight text-glow"
       >
         {quiz.title}
       </motion.h1>
@@ -104,7 +104,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.6 }}
-        className="mx-auto mb-6 max-w-md text-xs sm:text-base font-light text-rose-100/90 leading-relaxed font-sans"
+        className="mx-auto mb-5 sm:mb-6 max-w-md text-xs sm:text-base font-light text-rose-100/90 leading-relaxed font-sans"
       >
         {quiz.introDescription}
       </motion.p>
@@ -115,7 +115,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
         onClick={onStart}
-        className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl cursor-pointer"
+        className="btn-romantic group relative inline-flex min-h-[46px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-white shadow-xl cursor-pointer"
       >
         <span className="relative z-10 flex items-center gap-2">
           <span>{quiz.startButtonLabel}</span>

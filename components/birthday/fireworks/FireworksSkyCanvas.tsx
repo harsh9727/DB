@@ -99,7 +99,12 @@ export function FireworksSkyCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+    const isLowPowerDevice =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency > 0 &&
+      navigator.hardwareConcurrency <= 4;
 
     const stars: Star[] = [];
     const motes: GoldMote[] = [];
@@ -110,9 +115,10 @@ export function FireworksSkyCanvas({
       stars.length = 0;
       motes.length = 0;
       const isCompact = width < 640;
-      const starTotal = isCompact
+      const baseStarTotal = isCompact
         ? FIREWORKS_CONFIG.particles.mobileStars
         : FIREWORKS_CONFIG.particles.desktopStars;
+      const starTotal = isLowPowerDevice ? Math.round(baseStarTotal * 0.72) : baseStarTotal;
 
       const starTints = ['#ffffff', '#fff8f0', '#fef08a', '#fda4af', '#e0e7ff'];
       for (let i = 0; i < starTotal; i++) {
@@ -127,7 +133,10 @@ export function FireworksSkyCanvas({
         });
       }
 
-      for (let i = 0; i < FIREWORKS_CONFIG.particles.ambientGoldMotes; i++) {
+      const moteTotal = isCompact || isLowPowerDevice
+        ? Math.round(FIREWORKS_CONFIG.particles.ambientGoldMotes * 0.6)
+        : FIREWORKS_CONFIG.particles.ambientGoldMotes;
+      for (let i = 0; i < moteTotal; i++) {
         motes.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -143,7 +152,7 @@ export function FireworksSkyCanvas({
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -154,6 +163,7 @@ export function FireworksSkyCanvas({
 
     resize();
     window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
 
     const createBurst = (
       cx: number,
@@ -508,6 +518,7 @@ export function FireworksSkyCanvas({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.visualViewport?.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', handlePointerDown);
     };
   }, []);

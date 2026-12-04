@@ -39,17 +39,17 @@ export function LetterPagination({
         onClick={onPrevPage}
         disabled={!hasPrev}
         aria-label="Previous letter page"
-        className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border transition-all ${
+        className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
           hasPrev
             ? 'border-[#b99b7d]/70 bg-[#f6ecd9]/85 text-[#4d3223] hover:bg-[#efe0c6] hover:scale-105 cursor-pointer shadow-xs'
             : 'border-[#d8c7b2]/45 bg-[#f6ecd9]/35 text-[#a8927a]/60 cursor-default'
         }`}
       >
-        <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <ChevronLeft className="h-4 w-4" />
       </button>
 
       {/* Dots + Page Indicator */}
-      <div className="flex items-center gap-2 rounded-full border border-[#c7ad8f]/60 bg-[#f6ecd9]/80 px-3 py-1 shadow-xs">
+      <div className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#c7ad8f]/60 bg-[#f6ecd9]/80 px-2.5 sm:px-3 py-1 shadow-xs">
         <div className="flex items-center gap-1.5">
           {Array.from({ length: totalPages }).map((_, idx) => {
             const isActive = idx === currentPage;
@@ -69,7 +69,7 @@ export function LetterPagination({
           })}
         </div>
 
-        <span className="text-[10.5px] sm:text-[11px] font-serif italic text-[#5c3c2c] font-medium pl-0.5">
+        <span className="text-[10px] sm:text-[11px] font-serif italic text-[#5c3c2c] font-medium pl-0.5 whitespace-nowrap">
           Page {currentPage + 1} of {totalPages}
         </span>
       </div>
@@ -80,12 +80,12 @@ export function LetterPagination({
         onClick={onNextPage}
         disabled={!hasNext}
         aria-label="Next letter page"
-        className={`flex h-7 sm:h-8 items-center justify-center gap-1 rounded-full border transition-all ${
+        className={`flex h-9 items-center justify-center gap-1 rounded-full border transition-all ${
           hasNext
             ? highlightNext
-              ? 'px-2.5 sm:px-3 border-[#9f3843]/60 bg-[#9f3843] text-[#fff8f1] shadow-md animate-pulse hover:scale-105 cursor-pointer'
-              : 'w-7 sm:w-8 border-[#b99b7d]/70 bg-[#f6ecd9]/85 text-[#4d3223] hover:bg-[#efe0c6] hover:scale-105 cursor-pointer shadow-xs'
-            : 'w-7 sm:w-8 border-[#d8c7b2]/45 bg-[#f6ecd9]/35 text-[#a8927a]/60 cursor-default'
+              ? 'px-3 border-[#9f3843]/60 bg-[#9f3843] text-[#fff8f1] shadow-md animate-pulse hover:scale-105 cursor-pointer'
+              : 'w-9 border-[#b99b7d]/70 bg-[#f6ecd9]/85 text-[#4d3223] hover:bg-[#efe0c6] hover:scale-105 cursor-pointer shadow-xs'
+            : 'w-9 border-[#d8c7b2]/45 bg-[#f6ecd9]/35 text-[#a8927a]/60 cursor-default'
         }`}
       >
         {hasNext && highlightNext && (

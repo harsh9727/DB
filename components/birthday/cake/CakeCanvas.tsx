@@ -70,14 +70,16 @@ export function CakeCanvas({
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x1b0307, 0.035);
 
+    const initAspect = Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1);
+    const getResponsiveCamZ = (asp: number) => (asp < 0.72 ? 5.15 : asp < 1.0 ? 4.65 : 4.3);
     const camera = new THREE.PerspectiveCamera(
       45,
-      container.clientWidth / container.clientHeight,
+      initAspect,
       0.1,
       50
     );
-    // Camera framing the cupcake and sparkler with generous top breathing room & snug bottom spacing
-    camera.position.set(0, 1.10, 4.3);
+    // Camera framing the cupcake and sparkler proportionally across mobile portrait & desktop landscape
+    camera.position.set(0, 1.10, getResponsiveCamZ(initAspect));
     camera.lookAt(0, 0.74, 0);
 
     let renderer: THREE.WebGLRenderer;
@@ -178,8 +180,10 @@ export function CakeCanvas({
     let cutFinished = false;
 
     const handlePointerMove = (e: MouseEvent | TouchEvent) => {
-      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+      const point = 'touches' in e ? e.touches[0] : e;
+      if (!point) return;
+      const clientX = point.clientX;
+      const clientY = point.clientY;
       const rect = container.getBoundingClientRect();
 
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -235,9 +239,11 @@ export function CakeCanvas({
     // 7. Resize Handler
     const handleResize = () => {
       if (!container) return;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      camera.aspect = width / height;
+      const width = Math.max(container.clientWidth, 1);
+      const height = Math.max(container.clientHeight, 1);
+      const asp = width / height;
+      camera.aspect = asp;
+      camera.position.z = getResponsiveCamZ(asp);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
     };

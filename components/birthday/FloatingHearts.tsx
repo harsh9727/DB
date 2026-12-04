@@ -37,14 +37,23 @@ export function FloatingHearts() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
+    let isCompact = width < 640;
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReduced = mq.matches;
+    const handleMotionChange = () => {
+      prefersReduced = mq.matches;
+    };
+    mq.addEventListener('change', handleMotionChange);
 
     const handleResize = () => {
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      isCompact = width < 640;
     };
 
     window.addEventListener('resize', handleResize);
@@ -96,34 +105,38 @@ export function FloatingHearts() {
       };
     };
 
-    // Seed initial hearts spread out
-    const initialHeartCount = Math.min(Math.floor(width / 50), 28);
+    // Seed initial hearts spread out (lighter count on mobile for smooth 60fps)
+    const maxHearts = isCompact ? 10 : 26;
+    const initialHeartCount = Math.min(Math.floor(width / 55), maxHearts);
     for (let i = 0; i < initialHeartCount; i++) {
       hearts.push(createHeart(Math.random() * height));
     }
 
     // Seed sparkles
-    const initialSparkleCount = Math.min(Math.floor(width / 35), 45);
+    const maxSparkles = isCompact ? 16 : 42;
+    const initialSparkleCount = Math.min(Math.floor(width / 38), maxSparkles);
     for (let i = 0; i < initialSparkleCount; i++) {
       sparkles.push(createSparkle());
     }
 
     // Interactive heart spawn on click/tap
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      const burstCount = isCompact ? 3 : 6;
 
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < burstCount; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 2 + 1;
         hearts.push({
           x: clientX,
           y: clientY,
-          size: Math.random() * 16 + 12,
+          size: Math.random() * 14 + 10,
           speedY: -Math.abs(Math.sin(angle) * speed) - 0.5,
           speedX: Math.cos(angle) * speed,
           opacity: 0.9,
-          fadeSpeed: 0.012,
+          fadeSpeed: 0.014,
           color: heartColors[Math.floor(Math.random() * heartColors.length)],
           rotation: Math.random() * Math.PI,
           rotSpeed: (Math.random() - 0.5) * 0.05,
@@ -176,10 +189,12 @@ export function FloatingHearts() {
       context.closePath();
       context.fill();
 
-      // Soft ambient glow
-      context.shadowBlur = 10;
-      context.shadowColor = color;
-      context.fill();
+      // Soft ambient glow (desktop only to keep mobile GPU frame rate silky)
+      if (!isCompact) {
+        context.shadowBlur = 8;
+        context.shadowColor = color;
+        context.fill();
+      }
 
       context.restore();
     };
@@ -213,6 +228,11 @@ export function FloatingHearts() {
       tick++;
       ctx.clearRect(0, 0, width, height);
 
+      if (prefersReduced) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+
       // Render sparkles
       for (let i = 0; i < sparkles.length; i++) {
         const s = sparkles[i];
@@ -227,6 +247,7 @@ export function FloatingHearts() {
       }
 
       // Render hearts
+      const cap = isCompact ? 14 : 28;
       for (let i = hearts.length - 1; i >= 0; i--) {
         const h = hearts[i];
         h.y -= h.speedY;
@@ -235,7 +256,7 @@ export function FloatingHearts() {
         h.opacity -= h.fadeSpeed;
 
         if (h.y < -40 || h.opacity <= 0) {
-          if (hearts.length > 28) {
+          if (hearts.length > cap) {
             hearts.splice(i, 1);
           } else {
             hearts[i] = createHeart();
@@ -253,6 +274,7 @@ export function FloatingHearts() {
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      mq.removeEventListener('change', handleMotionChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointerdown', handlePointerDown);
     };

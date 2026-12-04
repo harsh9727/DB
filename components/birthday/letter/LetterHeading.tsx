@@ -20,7 +20,7 @@ export function LetterHeading({ title }: LetterHeadingProps) {
       transition={{ duration: 0.75, delay: 0.25, ease: 'easeOut' }}
       className="flex flex-col items-center text-center mb-2.5 sm:mb-4 flex-shrink-0"
     >
-      <h1 className="font-playfair italic text-xl sm:text-2xl md:text-[28px] font-semibold tracking-wide text-[#3b2316] leading-snug">
+      <h1 className="font-playfair italic text-[clamp(1.1rem,4.6vw,1.75rem)] font-semibold tracking-wide text-[#3b2316] leading-snug">
         {title}
       </h1>
 

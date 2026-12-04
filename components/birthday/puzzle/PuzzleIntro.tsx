@@ -14,25 +14,25 @@ interface PuzzleIntroProps {
 export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
   const { puzzle } = useSiteContent();
   return (
-    <div className="relative flex h-full w-full items-center justify-center px-4 sm:px-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Main Glass Card */}
       <motion.div
         initial={{ opacity: 0, scale: 0.92, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: -20 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative z-20 mx-auto w-full max-w-xl rounded-3xl p-6 sm:p-8 text-center shadow-2xl"
+        className="glass-romantic-card relative z-20 mx-auto my-auto w-full max-w-xl rounded-3xl p-5 sm:p-8 text-center shadow-2xl"
       >
         {/* Decorative Top Badge */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15, duration: 0.5 }}
-          className="mx-auto mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-4 py-1.5 text-xs sm:text-sm font-medium text-champagne shadow-inner"
+          className="mx-auto mb-3 sm:mb-4 inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-sm font-medium text-champagne shadow-inner"
         >
-          <Sparkles className="h-3.5 w-3.5 text-champagne-gold animate-spin-slow" />
-          <span>{puzzle.introBadge}</span>
-          <Stars className="h-3.5 w-3.5 text-champagne-gold" />
+          <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
+          <span className="truncate">{puzzle.introBadge}</span>
+          <Stars className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold" />
         </motion.div>
 
         {/* Heading */}
@@ -40,7 +40,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25, duration: 0.6 }}
-          className="mb-2 font-playfair italic text-2xl sm:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow"
+          className="mb-2 font-playfair italic text-[clamp(1.35rem,5.5vw,2.25rem)] font-semibold tracking-normal text-cream-50 leading-tight text-glow"
         >
           {puzzle.introHeading}
         </motion.h1>
@@ -50,7 +50,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.6 }}
-          className="mx-auto mb-5 max-w-md text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed font-sans"
+          className="mx-auto mb-4 sm:mb-5 max-w-md text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed font-sans"
         >
           {puzzle.introSubtitle}
         </motion.p>
@@ -60,7 +60,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.45, duration: 0.6 }}
-          className="relative mx-auto mb-5 w-48 sm:w-60 aspect-[4/3] rounded-2xl border-2 sm:border-[3px] border-white bg-[#fdfcfb] p-2 shadow-2xl"
+          className="relative mx-auto mb-4 sm:mb-5 w-[min(56vw,240px)] aspect-[4/3] rounded-2xl border-2 sm:border-[3px] border-white bg-[#fdfcfb] p-2 shadow-2xl"
         >
           {/* Clipped Corner Ribbon Layer */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl z-10">
@@ -122,7 +122,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             onClick={onStartGame}
-            className="btn-romantic group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-8 sm:px-10 py-3 sm:py-3.5 text-base sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
+            className="btn-romantic group relative inline-flex min-h-[46px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
           >
             <span className="relative z-10 flex items-center gap-2">
               {puzzle.introStartLabel}

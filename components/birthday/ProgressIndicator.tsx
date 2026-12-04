@@ -23,9 +23,12 @@ export function ProgressIndicator({
   onSelectStep,
 }: ProgressIndicatorProps) {
   return (
-    <div className="fixed top-4 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-8 pointer-events-none">
+    <div
+      style={{ paddingTop: 'max(0.65rem, env(safe-area-inset-top))' }}
+      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 pointer-events-none"
+    >
       {/* Back button */}
-      <div className="w-24">
+      <div className="min-w-[56px] sm:w-28 flex items-center justify-start flex-shrink-0">
         {canGoBack && onBack && (
           <motion.button
             initial={{ opacity: 0, x: -10 }}
@@ -34,26 +37,26 @@ export function ProgressIndicator({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={onBack}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-colors"
+            className="pointer-events-auto inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1 rounded-full px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-colors whitespace-nowrap cursor-pointer"
             aria-label="Previous step"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5 flex-shrink-0" />
             <span>Back</span>
           </motion.button>
         )}
       </div>
 
       {/* Center step indicator */}
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full px-4 py-1.5 glass-romantic">
-        <Heart className="h-3.5 w-3.5 text-rose-400 animate-pulse" fill="currentColor" />
-        <div className="flex items-center gap-1.5">
+      <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 glass-romantic min-w-0 max-w-full">
+        <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-rose-400 animate-pulse flex-shrink-0" fill="currentColor" />
+        <div className="flex items-center gap-1 sm:gap-1.5">
           {steps.map((step, idx) => {
             const isActive = idx === currentIndex;
             const isCompleted = idx < currentIndex;
             const isUnlocked = unlockedSteps ? unlockedSteps.includes(idx) : idx <= currentIndex;
 
             return (
-              <motion.button
+              <button
                 key={step.id}
                 type="button"
                 onClick={() => {
@@ -62,16 +65,13 @@ export function ProgressIndicator({
                   }
                 }}
                 disabled={!isUnlocked}
-                initial={false}
-                animate={{
-                  width: isActive ? 24 : 8,
-                  backgroundColor: isActive
-                    ? '#f43f5e'
+                className={`h-1.5 sm:h-2 rounded-full transition-all duration-500 shadow-sm p-0 border-0 flex-shrink-0 ${
+                  isActive
+                    ? 'w-3.5 sm:w-6 bg-[#f43f5e]'
                     : isCompleted
-                    ? '#fb7185'
-                    : 'rgba(255, 255, 255, 0.25)',
-                }}
-                className={`h-2 rounded-full transition-all duration-500 shadow-sm p-0 border-0 ${
+                    ? 'w-1.5 sm:w-2 bg-[#fb7185]'
+                    : 'w-1.5 sm:w-2 bg-white/25'
+                } ${
                   isUnlocked ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
                 }`}
                 title={step.title}
@@ -80,13 +80,13 @@ export function ProgressIndicator({
             );
           })}
         </div>
-        <span className="ml-1 text-[11px] font-medium tracking-wider text-rose-200/80 uppercase">
+        <span className="ml-0.5 sm:ml-1 text-[10px] sm:text-[11px] font-medium tracking-wider text-rose-200/80 uppercase whitespace-nowrap flex-shrink-0">
           {currentIndex + 1} / {steps.length}
         </span>
       </div>
 
-      {/* Right spacer for symmetry */}
-      <div className="w-24 flex justify-end" />
+      {/* Right spacer for symmetry & sound toggle clearance */}
+      <div className="min-w-[44px] sm:w-28 flex justify-end flex-shrink-0" />
     </div>
   );
 }

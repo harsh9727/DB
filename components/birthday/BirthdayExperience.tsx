@@ -158,7 +158,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
 
   return (
     <SiteContentProvider content={content}>
-      <main className="relative h-screen w-screen overflow-hidden bg-burgundy-velvet select-none">
+      <main className="relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] overflow-hidden bg-burgundy-velvet select-none">
         {/* Master Background Theme (Same romantic theme from Screen 1 across ALL screens) */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <Image

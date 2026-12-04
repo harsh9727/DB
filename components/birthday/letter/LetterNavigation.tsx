@@ -50,7 +50,7 @@ export function LetterNavigation({
             <button
               type="button"
               onClick={onSkip}
-              className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-medium text-rose-100/95 glass-romantic hover:text-white hover:border-rose-400/40 shadow-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-medium text-rose-100/95 glass-romantic hover:text-white hover:border-rose-400/40 shadow-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
               <span>{skipLabel}</span>
@@ -68,9 +68,9 @@ export function LetterNavigation({
             <button
               type="button"
               onClick={handleFinalCelebrate}
-              className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer"
+              className="btn-romantic group relative inline-flex min-h-[44px] max-w-[92vw] items-center gap-2 overflow-hidden rounded-full px-6 sm:px-9 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer"
             >
-              <span className="relative z-10 flex items-center gap-2">
+              <span className="relative z-10 flex items-center gap-2 whitespace-nowrap">
                 <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current animate-heart-pulse" />
                 <span>Happy Birthday Forever ❤️</span>
                 <Sparkles className="h-3.5 w-3.5 text-champagne-light" />
@@ -90,9 +90,9 @@ export function LetterNavigation({
             <button
               type="button"
               onClick={onContinue}
-              className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer"
+              className="btn-romantic group relative inline-flex min-h-[44px] max-w-[92vw] items-center gap-2 overflow-hidden rounded-full px-6 sm:px-9 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer"
             >
-              <span className="relative z-10 flex items-center gap-2">
+              <span className="relative z-10 flex items-center gap-2 whitespace-nowrap">
                 {continueLabel}
                 <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </span>

@@ -74,11 +74,11 @@ export function Cupcake2DFallback({
     >
       {/* Plate & Ambient Glow */}
       <div className="relative flex flex-col items-center justify-center">
-        <div className="absolute -bottom-8 h-20 w-72 rounded-full bg-rose-400/25 blur-2xl" />
-        <div className="absolute -bottom-4 h-14 w-64 rounded-full bg-gradient-to-r from-rose-300/40 via-white/50 to-rose-300/40 border border-white/60 shadow-lg" />
+        <div className="absolute -bottom-8 h-16 sm:h-20 w-56 sm:w-72 rounded-full bg-rose-400/25 blur-2xl" />
+        <div className="absolute -bottom-4 h-12 sm:h-14 w-52 sm:w-64 rounded-full bg-gradient-to-r from-rose-300/40 via-white/50 to-rose-300/40 border border-white/60 shadow-lg" />
 
         {/* Cupcake Container */}
-        <div className="relative h-64 w-64 sm:h-72 sm:w-72">
+        <div className="relative h-52 w-52 sm:h-72 sm:w-72">
           {!isCut ? (
             /* Whole Cupcake */
             <motion.div

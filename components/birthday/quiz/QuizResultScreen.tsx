@@ -106,7 +106,7 @@ export function QuizResultScreen({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="glass-romantic-card relative z-20 mx-auto w-full max-w-xl rounded-3xl px-6 sm:px-10 py-6 sm:py-8 text-center shadow-2xl border border-rose-300/35"
+      className="glass-romantic-card relative z-20 mx-auto w-full max-w-xl rounded-3xl px-5 sm:px-10 py-5 sm:py-8 text-center shadow-2xl border border-rose-300/35"
     >
       {/* Ambient blush & golden corner illumination */}
       <div className="pointer-events-none absolute -top-12 -left-12 h-36 w-36 rounded-full bg-rose-400/20 blur-2xl" />
@@ -191,7 +191,7 @@ export function QuizResultScreen({
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
         onClick={onContinue}
-        className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-xl cursor-pointer"
+        className="btn-romantic group relative inline-flex min-h-[46px] max-w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-xl cursor-pointer"
       >
         <span className="relative z-10 flex items-center gap-2">
           <span>{quiz.continueButtonLabel}</span>

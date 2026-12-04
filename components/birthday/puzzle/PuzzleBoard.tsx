@@ -20,7 +20,7 @@ interface PuzzleBoardProps {
  */
 function RibbonBow() {
   return (
-    <div className="pointer-events-none absolute -top-4 -left-4 sm:-top-5 sm:-left-5 z-30 h-16 w-16 sm:h-20 sm:w-20 drop-shadow-[0_4px_8px_rgba(76,5,25,0.45)]">
+    <div className="pointer-events-none absolute -top-3 -left-3 sm:-top-5 sm:-left-5 z-30 h-12 w-12 sm:h-20 sm:w-20 drop-shadow-[0_4px_8px_rgba(76,5,25,0.45)]">
       <svg viewBox="0 0 100 85" className="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="bowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -83,9 +83,9 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
     ref
   ) {
     return (
-      <div className="relative mx-auto flex items-center justify-center p-2">
-        {/* Romantic White Picture Frame / Gift Box (matching reference photo) */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-[#fdfcfb] p-3 sm:p-4 shadow-[0_22px_55px_rgba(0,0,0,0.6),0_6px_18px_rgba(0,0,0,0.35)] border-2 sm:border-[3px] border-white ring-1 ring-black/10">
+      <div className="relative mx-auto flex max-w-full items-center justify-center p-1 sm:p-2">
+        {/* Romantic White Picture Frame / Gift Box */}
+        <div className="relative rounded-2xl sm:rounded-3xl bg-[#fdfcfb] p-2 sm:p-4 shadow-[0_22px_55px_rgba(0,0,0,0.6),0_6px_18px_rgba(0,0,0,0.35)] border-2 sm:border-[3px] border-white ring-1 ring-black/10">
           {/* Clipped Corner Ribbon Layer (prevents any ribbon from overflowing outside the frame) */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl z-10">
             {/* Top-Left Diagonal Ribbon Band */}
@@ -128,7 +128,7 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
             <div
               ref={ref}
               data-puzzle-board="true"
-              className="relative grid grid-cols-3 grid-rows-3 gap-1 sm:gap-1.5 p-1 rounded-lg sm:rounded-xl bg-[#faf6f0] aspect-[4/3] w-[290px] sm:w-[360px] md:w-[410px] overflow-hidden shadow-inner"
+              className="relative grid grid-cols-3 grid-rows-3 gap-1 sm:gap-1.5 p-1 rounded-lg sm:rounded-xl bg-[#faf6f0] aspect-[4/3] w-[min(80vw,calc(38dvh*4/3),410px)] sm:w-[min(78vw,calc(42dvh*4/3),410px)] md:w-[min(410px,calc(44dvh*4/3))] overflow-hidden shadow-inner"
             >
             {/* 9 Puzzle Slots */}
             {slots.map((slot) => {

@@ -170,7 +170,11 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.65, ease: 'easeOut' }}
-      className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-transparent pt-14 sm:pt-15 pb-2 sm:pb-3 px-3 sm:px-6 select-none"
+      style={{
+        paddingTop: 'max(3.6rem, calc(env(safe-area-inset-top) + 3.1rem))',
+        paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+      }}
+      className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-transparent px-3 sm:px-6 select-none"
     >
       {/* Minimal ambient golden motes & petals harmonized with Screen 1 background */}
       <LetterDecorations />
@@ -181,7 +185,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex flex-col w-[94vw] max-w-[440px] h-full sm:h-auto sm:w-[min(94vw,1060px,calc(74dvh*1376/768))] sm:max-w-[94vw] sm:aspect-[1376/768] overflow-hidden rounded-xl shadow-[0_26px_65px_rgba(0,0,0,0.62),0_0_45px_rgba(244,63,94,0.16)] border border-[#e8dccb]/25"
+          className="relative flex flex-col w-[94vw] max-w-[440px] h-full max-h-[76dvh] sm:max-h-none sm:h-auto sm:w-[min(94vw,1060px,calc(72dvh*1376/768))] sm:max-w-[94vw] sm:aspect-[1376/768] overflow-hidden rounded-xl shadow-[0_26px_65px_rgba(0,0,0,0.62),0_0_45px_rgba(244,63,94,0.16)] border border-[#e8dccb]/25"
         >
           {/* Wide 16:9 Horizontal Paper Image for Tablet & Desktop */}
           <Image
@@ -203,8 +207,8 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
             className="block sm:hidden object-cover object-center pointer-events-none select-none"
           />
 
-          {/* Safe Inner Writing Zone: Keeps text cleanly inside botanical corner margins */}
-          <div className="relative z-10 flex h-full w-full flex-col justify-between px-[13.5%] pt-[14%] pb-[12%] sm:px-[16.5%] sm:pt-[8.5%] sm:pb-[7.5%]">
+          {/* Safe Inner Writing Zone: Keeps text cleanly inside botanical corner & top paperclip margins */}
+          <div className="relative z-10 flex h-full w-full flex-col justify-between px-[15%] pt-[clamp(96px,17.5dvh,138px)] pb-[14%] sm:px-[16.5%] sm:pt-[9%] sm:pb-[8%]">
             <div
               ref={scrollAreaRef}
               className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
