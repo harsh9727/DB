@@ -8,6 +8,7 @@ import { GiftLid } from './GiftLid';
 import { GiftRibbon } from './GiftRibbon';
 import { GiftBow } from './GiftBow';
 import { GiftEmergingObject } from './GiftEmergingObject';
+import { GiftLoader } from './GiftLoader';
 
 interface GiftBoxProps {
   stage: GiftStage;
@@ -17,7 +18,10 @@ interface GiftBoxProps {
 
 const GiftBoxCanvas = dynamic(
   () => import('./GiftBoxCanvas').then((mod) => mod.GiftBoxCanvas),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => <GiftLoader />,
+  }
 );
 
 const BOX_WALL_CLASS =

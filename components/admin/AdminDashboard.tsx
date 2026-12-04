@@ -60,7 +60,7 @@ const ADMIN_TABS: TabItem[] = [
   { id: 'gift', label: 'Special Gift', icon: Gift },
   { id: 'memories', label: 'Memories Wall', icon: Images },
   { id: 'fireworks', label: 'Fireworks', icon: Sparkles },
-  { id: 'letter', label: 'Love Letter', icon: Mail },
+  { id: 'letter', label: 'Letter & Thank You', icon: Mail },
   { id: 'security', label: 'Backup & Security', icon: Shield },
 ];
 

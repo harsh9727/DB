@@ -9,6 +9,7 @@ export type StepId =
   | 'gift'
   | 'quiz'
   | 'fireworks'
+  | 'thankyou'
   | 'timeline'
   | 'surprise';
 

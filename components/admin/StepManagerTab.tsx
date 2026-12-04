@@ -26,6 +26,7 @@ const STEP_DESCRIPTIONS: Record<string, string> = {
   memories: 'Fairy Lights & Polaroid Photo Wall',
   fireworks: 'Midnight Sky Particle Photo & Text Finale',
   letter: 'Vintage Paper Handwritten Love Letter',
+  thankyou: 'Peaceful Minimal Final Thank You Screen',
 };
 
 export function StepManagerTab({ steps, onChange }: StepManagerTabProps) {

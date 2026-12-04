@@ -459,9 +459,13 @@ export function LetterEditor({
   onChange: (next: SiteContentConfig) => void;
 }) {
   const lt = content.letter;
+  const ty = content.thankyou;
 
   const updateLetter = (patch: Partial<typeof lt>) =>
     onChange({ ...content, letter: { ...lt, ...patch } });
+
+  const updateThankYou = (patch: Partial<typeof ty>) =>
+    onChange({ ...content, thankyou: { ...ty, ...patch } });
 
   const updateParagraph = (index: number, patch: Partial<LetterParagraph>) => {
     const nextList = lt.paragraphs.map((p, idx) =>
@@ -641,6 +645,35 @@ export function LetterEditor({
             <span>Add Paragraph</span>
           </button>
         </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Final Screen • Thank You Page ❤️"
+        description="Customize the minimal final Thank You heading, heartfelt message, and closing lines."
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldInput
+            label="Thank You Heading"
+            value={ty.heading}
+            onChange={(val) => updateThankYou({ heading: val })}
+          />
+          <FieldInput
+            label="Closing Line"
+            value={ty.closingLine}
+            onChange={(val) => updateThankYou({ closingLine: val })}
+          />
+        </div>
+        <FieldTextArea
+          label="Emotional Message"
+          rows={3}
+          value={ty.message}
+          onChange={(val) => updateThankYou({ message: val })}
+        />
+        <FieldInput
+          label="Sub-Closing Tagline"
+          value={ty.subClosingLine}
+          onChange={(val) => updateThankYou({ subClosingLine: val })}
+        />
       </SectionCard>
     </div>
   );

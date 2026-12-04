@@ -88,4 +88,11 @@ export const STEP_DEFINITIONS: StepDefinition[] = [
     subtitle: 'Words from my soul',
     isUnlocked: false,
   },
+  {
+    id: 'thankyou',
+    index: 9,
+    title: 'Thank You',
+    subtitle: 'With lots of love',
+    isUnlocked: false,
+  },
 ];

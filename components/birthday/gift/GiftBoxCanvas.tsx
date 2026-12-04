@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
-import { GIFT_CONTENT, type GiftStage } from '@/lib/gift-content';
+import type { GiftStage } from '@/lib/gift-content';
+import { useSiteContent } from '../SiteContentContext';
 import { createRealisticGiftBoxModel, type GiftBox3DRefs } from './giftBoxModel';
+import { GiftLoader } from './GiftLoader';
 
 interface GiftBoxCanvasProps {
   stage: GiftStage;
@@ -23,6 +26,8 @@ export function GiftBoxCanvas({
   reducedMotion = false,
   onWebGLError,
 }: GiftBoxCanvasProps) {
+  const { gift } = useSiteContent();
+  const giftPhotoUrl = gift.media.photoUrl;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const giftModelRef = useRef<GiftBox3DRefs | null>(null);
   const stageRef = useRef<GiftStage>(stage);
@@ -141,7 +146,7 @@ export function GiftBoxCanvas({
     scene.add(shadowFloor);
 
     // --- Realistic Blush-Pink Linen Gift Box Model ---
-    const model = createRealisticGiftBoxModel(GIFT_CONTENT.media.photoUrl);
+    const model = createRealisticGiftBoxModel(giftPhotoUrl);
     giftModelRef.current = model;
     model.setStage(stageRef.current, reducedMotionRef.current);
     scene.add(model.rootGroup);
@@ -163,6 +168,7 @@ export function GiftBoxCanvas({
     const lookTarget = new THREE.Vector3(0, 0.44, 0);
     let animId = 0;
 
+    let hasSignaledReady = false;
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const delta = clock.getDelta();
@@ -188,10 +194,13 @@ export function GiftBoxCanvas({
       shadowFloor.position.y = model.rootGroup.position.y - 0.02;
 
       renderer.render(scene, camera);
+      if (!hasSignaledReady) {
+        hasSignaledReady = true;
+        setIsReady(true);
+      }
     };
 
     animate();
-    setIsReady(true);
 
     return () => {
       cancelAnimationFrame(animId);
@@ -206,7 +215,7 @@ export function GiftBoxCanvas({
       }
       giftModelRef.current = null;
     };
-  }, []);
+  }, [giftPhotoUrl]);
 
   const isInteractive = stage === 'intro';
 
@@ -227,6 +236,15 @@ export function GiftBoxCanvas({
         isInteractive ? 'cursor-pointer' : 'cursor-default'
       }`}
     >
+      {/* Animated Gift Loader until first 3D WebGL frame renders */}
+      <AnimatePresence>
+        {!isReady && (
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+            <GiftLoader />
+          </div>
+        )}
+      </AnimatePresence>
+
       <div
         ref={containerRef}
         className={`h-full w-full transition-opacity duration-500 ${

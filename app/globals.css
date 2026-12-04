@@ -107,3 +107,57 @@
 .animate-heart-pulse {
   animation: heartPulse 1.8s infinite ease-in-out;
 }
+
+/* Final Thank You screen gentle, lightweight animations */
+@keyframes thankYouHeartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes thankYouFloatUp {
+  0% {
+    transform: translateY(12px) scale(0.95);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.42;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-48px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes thankYouSparkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.1);
+  }
+}
+
+.animate-thankyou-heartbeat {
+  animation: thankYouHeartbeat 2.8s infinite ease-in-out;
+}
+
+.animate-thankyou-float {
+  animation: thankYouFloatUp 11s infinite ease-in-out;
+}
+
+.animate-thankyou-sparkle {
+  animation: thankYouSparkle 4.2s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-thankyou-heartbeat,
+  .animate-thankyou-float,
+  .animate-thankyou-sparkle {
+    animation: none;
+  }
+}

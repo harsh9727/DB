@@ -5,6 +5,7 @@ import { GIFT_CONTENT, type GiftSurpriseContent } from './gift-content';
 import { MEMORIES_DATA, type MemoryItem } from './memories';
 import { FIREWORKS_CONFIG, type FireworksConfig } from './fireworks-content';
 import { LETTER_CONTENT, type LetterContentConfig } from './letter-content';
+import { THANK_YOU_CONTENT, type ThankYouContentConfig } from './thankyou-content';
 
 export interface ManagedStepItem {
   id: StepId;
@@ -60,6 +61,7 @@ export interface SiteContentConfig {
   memories: MemoriesSectionConfig;
   fireworks: FireworksConfig;
   letter: LetterContentConfig;
+  thankyou: ThankYouContentConfig;
 }
 
 export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
@@ -141,6 +143,9 @@ export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
       ...p,
       highlights: p.highlights ? [...p.highlights] : undefined,
     })),
+  },
+  thankyou: {
+    ...THANK_YOU_CONTENT,
   },
 };
 
@@ -252,6 +257,10 @@ export function mergeSiteContent(
       paragraphs: Array.isArray(incoming.letter?.paragraphs)
         ? incoming.letter.paragraphs
         : base.letter.paragraphs,
+    },
+    thankyou: {
+      ...base.thankyou,
+      ...(incoming.thankyou ?? {}),
     },
   };
 }

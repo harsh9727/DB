@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Sparkles, Check } from 'lucide-react';
+import { Heart, Sparkles, Check, ArrowRight } from 'lucide-react';
 import type { QuizQuestion } from '@/lib/quiz-content';
 import { useSiteContent } from '../SiteContentContext';
 import { quizAudio } from '@/lib/quizAudio';
@@ -61,33 +61,26 @@ export function QuizQuestionScreen({
     100;
 
   const handleSelectOption = (optionIndex: number) => {
-    // Prevent simultaneous or repeated clicks while transitioning or showing feedback
-    if (isInteractionLocked || feedback === 'correct' || feedback === 'selected') return;
+    // Allow changing choice in revealAnswersAtEnd mode, or prevent clicks while locked in retry mode
+    if (isInteractionLocked || feedback === 'correct') return;
 
     setSelectedIndex(optionIndex);
-    setIsInteractionLocked(true);
 
-    // Free-choice mode: accept any selection and show right/wrong counts in final result
+    // Free-choice mode: select answer cleanly and let user click Next to advance
     if (quiz.revealAnswersAtEnd) {
+      if (feedback !== 'selected') {
+        quizAudio.playSuccess().catch(() => {});
+      }
       setFeedback('selected');
-      quizAudio.playSuccess().catch(() => {});
-
-      const isCorrect = optionIndex === question.correctIndex;
-      timerRef.current = window.setTimeout(() => {
-        onQuestionCompleted(isCorrect);
-      }, reducedMotion ? 280 : quiz.nextQuestionDelayMs);
       return;
     }
 
+    setIsInteractionLocked(true);
+
     if (optionIndex === question.correctIndex) {
-      // Correct Answer Flow
+      // Correct Answer Flow: stay highlighted until user clicks Next
       setFeedback('correct');
       quizAudio.playSuccess().catch(() => {});
-
-      const firstTryMatch = !hadMistake;
-      timerRef.current = window.setTimeout(() => {
-        onQuestionCompleted(firstTryMatch);
-      }, reducedMotion ? 600 : quiz.nextQuestionDelayMs);
     } else {
       // Incorrect Answer Flow (do not reveal correct answer, do not increase score)
       setFeedback('incorrect');
@@ -110,6 +103,19 @@ export function QuizQuestionScreen({
       }, reducedMotion ? 450 : quiz.retryResetDelayMs);
     }
   };
+
+  const handleNextQuestion = () => {
+    if (selectedIndex === null) return;
+    if (quiz.revealAnswersAtEnd) {
+      onQuestionCompleted(selectedIndex === question.correctIndex);
+    } else if (feedback === 'correct') {
+      onQuestionCompleted(!hadMistake);
+    }
+  };
+
+  const isLastQuestion = questionIndex + 1 >= totalQuestions;
+  const canAdvance =
+    (feedback === 'selected' || feedback === 'correct') && selectedIndex !== null;
 
   return (
     <motion.div
@@ -242,25 +248,41 @@ export function QuizQuestionScreen({
         </motion.div>
       </AnimatePresence>
 
-      {/* Live Feedback Banner (fixed min-height prevents layout jump) */}
-      <div className="relative z-10 mt-4 flex min-h-[38px] items-center justify-center">
+      {/* Live Feedback & Next Question Button */}
+      <div className="relative z-10 mt-5 flex min-h-[46px] flex-col sm:flex-row items-center justify-center gap-3">
         <AnimatePresence mode="wait">
-          {(feedback === 'correct' || feedback === 'selected') && (
+          {canAdvance && (
             <motion.div
               key="feedback-confirmed"
-              initial={{ opacity: 0, scale: 0.9, y: 6 }}
+              initial={{ opacity: 0, scale: 0.94, y: 6 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.25 }}
-              className="inline-flex items-center gap-2 rounded-full border border-champagne/45 bg-gradient-to-r from-rose-500/35 to-champagne/25 px-5 py-1.5 text-xs sm:text-sm font-semibold text-cream-50 shadow-[0_0_20px_rgba(244,63,94,0.35)]"
+              className="flex flex-wrap items-center justify-center gap-3"
             >
-              <Heart className="h-4 w-4 text-rose-300 fill-current animate-heart-pulse" />
-              <span>
-                {feedback === 'selected'
-                  ? quiz.selectionSavedFeedback
-                  : quiz.correctFeedback}
-              </span>
-              <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-champagne/45 bg-gradient-to-r from-rose-500/35 to-champagne/25 px-4 py-1.5 text-xs sm:text-sm font-semibold text-cream-50 shadow-[0_0_20px_rgba(244,63,94,0.35)]">
+                <Heart className="h-3.5 w-3.5 text-rose-300 fill-current animate-heart-pulse" />
+                <span>
+                  {feedback === 'selected'
+                    ? quiz.selectionSavedFeedback
+                    : quiz.correctFeedback}
+                </span>
+                <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
+              </div>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={handleNextQuestion}
+                className="btn-romantic group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-6 sm:px-7 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg cursor-pointer"
+              >
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <span>{isLastQuestion ? 'See Results ❤️' : 'Next Question'}</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+                <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+              </motion.button>
             </motion.div>
           )}
 

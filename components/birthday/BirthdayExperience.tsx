@@ -19,6 +19,7 @@ import { PuzzleGame } from './puzzle/PuzzleGame';
 import { MemoriesScreen } from './memories/MemoriesScreen';
 import { FireworksCelebrationScreen } from './fireworks/FireworksCelebrationScreen';
 import { VintageLetter } from './letter/VintageLetter';
+import { ThankYouScreen } from './thankyou/ThankYouScreen';
 import { OneSpecialGiftScreen } from './gift/OneSpecialGiftScreen';
 import { LoveQuizScreen } from './quiz/LoveQuizScreen';
 
@@ -172,18 +173,20 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
         </div>
 
-        {/* Ambient background particles (hearts & sparkles) */}
-        <FloatingHearts />
+        {/* Ambient background particles (hidden on peaceful final Thank You screen) */}
+        {currentStep.id !== 'thankyou' && <FloatingHearts />}
 
-        {/* Storytelling Progress Indicator */}
-        <ProgressIndicator
-          steps={activeSteps}
-          currentIndex={safeStepIndex}
-          onBack={handleBack}
-          canGoBack={safeStepIndex > 0}
-          unlockedSteps={unlockedSteps}
-          onSelectStep={goToStep}
-        />
+        {/* Storytelling Progress Indicator (hidden on final Thank You screen: no header/navigation) */}
+        {currentStep.id !== 'thankyou' && (
+          <ProgressIndicator
+            steps={activeSteps}
+            currentIndex={safeStepIndex}
+            onBack={handleBack}
+            canGoBack={safeStepIndex > 0}
+            unlockedSteps={unlockedSteps}
+            onSelectStep={goToStep}
+          />
+        )}
 
         {/* Horizontal Step Transition Container */}
         <StepTransition stepKey={currentStep.id} direction={direction}>
@@ -248,6 +251,8 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
               hasNextStep={hasNextStep}
             />
           )}
+
+          {currentStep.id === 'thankyou' && <ThankYouScreen />}
         </StepTransition>
       </main>
     </SiteContentProvider>
