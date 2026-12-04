@@ -11,6 +11,14 @@ const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov', '.m4v']);
+const AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.m4a']);
+
+export interface PublicMediaAssets {
+  images: string[];
+  videos: string[];
+  audios: string[];
+}
 
 /**
  * Reads persisted CMS data from `data/site-content.json`, returning defaults
@@ -49,12 +57,13 @@ export async function resetSiteContent(): Promise<SiteContentConfig> {
 }
 
 /**
- * Lists local image URLs available under `public/images`, `public/memories`,
- * `public/gifts`, and `public/uploads` for the Admin Media Picker.
+ * Lists local images, videos, and audio files available across `public/`.
  */
-export async function listPublicImages(): Promise<string[]> {
-  const targetDirs = ['uploads', 'memories', 'gifts', 'images'];
-  const urls: string[] = [];
+export async function listPublicMedia(): Promise<PublicMediaAssets> {
+  const targetDirs = ['uploads', 'memories', 'gifts', 'videos', 'audio', 'images'];
+  const images: string[] = [];
+  const videos: string[] = [];
+  const audios: string[] = [];
 
   for (const folder of targetDirs) {
     const absDir = path.join(PUBLIC_DIR, folder);
@@ -63,14 +72,27 @@ export async function listPublicImages(): Promise<string[]> {
       for (const entry of entries) {
         if (!entry.isFile()) continue;
         const ext = path.extname(entry.name).toLowerCase();
+        const url = `/${folder}/${entry.name}`;
         if (IMAGE_EXTENSIONS.has(ext)) {
-          urls.push(`/${folder}/${entry.name}`);
+          images.push(url);
+        } else if (VIDEO_EXTENSIONS.has(ext)) {
+          videos.push(url);
+        } else if (AUDIO_EXTENSIONS.has(ext)) {
+          audios.push(url);
         }
       }
     } catch {
-      // Directory may not exist yet (e.g., public/uploads before first upload)
+      // Directory may not exist yet
     }
   }
 
-  return urls;
+  return { images, videos, audios };
+}
+
+/**
+ * Convenience helper for listing only image URLs.
+ */
+export async function listPublicImages(): Promise<string[]> {
+  const media = await listPublicMedia();
+  return media.images;
 }

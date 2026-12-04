@@ -22,11 +22,10 @@ interface MemoriesWallProps {
  * string holding all Polaroid photographs. Supports mouse wheel scrolling, mouse click & drag,
  * mobile touch swipe, and romantic floating arrow controls.
  */
-export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
+export function MemoriesWall({ onContinue }: MemoriesWallProps) {
   const { memories } = useSiteContent();
   const memoriesList = memories.items;
   const [selectedMemory, setSelectedMemory] = useState<MemoryItem | null>(null);
-  const [isMuted, setIsMuted] = useState(memoriesAudio.getMuted());
   const [isGrabbing, setIsGrabbing] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -197,11 +196,6 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
     }
   };
 
-  const handleToggleMute = () => {
-    const updated = memoriesAudio.toggleMute();
-    setIsMuted(updated);
-  };
-
   const currentLightboxIndex = selectedMemory
     ? memoriesList.findIndex((m) => m.id === selectedMemory.id)
     : -1;
@@ -289,12 +283,7 @@ export function MemoriesWall({ onContinue, onBack }: MemoriesWallProps) {
 
       {/* Bottom Navigation Controls & Continue Button */}
       <footer className="relative z-20 w-full flex justify-center pb-6 sm:pb-9 pt-1 flex-shrink-0">
-        <MemoriesNavigation
-          onContinue={onContinue}
-          onBack={onBack}
-          isMuted={isMuted}
-          onToggleMute={handleToggleMute}
-        />
+        <MemoriesNavigation onContinue={onContinue} />
       </footer>
 
       {/* Centered Full-Screen Lightbox */}

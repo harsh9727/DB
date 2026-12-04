@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { MemoryItem } from '@/lib/memories';
 import { WoodenClip } from './WoodenClip';
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, Play, Film, Music } from 'lucide-react';
 
 interface HangingPolaroidProps {
   memory: MemoryItem;
@@ -29,6 +29,8 @@ export function HangingPolaroid({
   isLast = false,
 }: HangingPolaroidProps) {
   const baseTilt = memory.rotation || 0;
+  const isVideo = memory.mediaType === 'video' && Boolean(memory.video);
+  const hasPhotoMusic = !isVideo && Boolean(memory.music?.trim());
 
   return (
     <div className="relative flex flex-col items-center flex-shrink-0 select-none w-[215px] sm:w-[245px] md:w-[270px] lg:w-[290px] mx-1.5 sm:mx-2.5 md:mx-3.5">
@@ -205,18 +207,31 @@ export function HangingPolaroid({
             : 'shadow-[0_12px_28px_rgba(0,0,0,0.22),0_2px_8px_rgba(0,0,0,0.12)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.32),0_0_20px_rgba(253,224,71,0.5)]'
         } border border-white/95 -mt-2 group`}
       >
-        {/* Photo Container */}
+        {/* Photo or Video Preview Container */}
         <div className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-neutral-900 shadow-inner">
-          <Image
-            src={memory.image}
-            alt={memory.title}
-            fill
-            sizes="(max-width: 640px) 180px, (max-width: 1024px) 220px, 260px"
-            className="object-cover transition-transform duration-500 group-hover:scale-106 pointer-events-none select-none"
-            draggable={false}
-          />
+          {isVideo ? (
+            <video
+              src={memory.video}
+              poster={memory.image || undefined}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-106 pointer-events-none select-none"
+            />
+          ) : (
+            <Image
+              src={memory.image}
+              alt={memory.title}
+              fill
+              sizes="(max-width: 640px) 180px, (max-width: 1024px) 220px, 260px"
+              className="object-cover transition-transform duration-500 group-hover:scale-106 pointer-events-none select-none"
+              draggable={false}
+            />
+          )}
 
-          {/* Hover Enlarge Icon Overlay & Interactive Button */}
+          {/* Hover Enlarge / Play Icon Overlay & Interactive Button */}
           <div className="absolute inset-0 z-20 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
             <button
               type="button"
@@ -228,14 +243,34 @@ export function HangingPolaroid({
               aria-label={`View memory ${memory.id}: ${memory.title}`}
               className="relative z-30 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 hover:scale-110 transition-all cursor-pointer"
             >
-              <Maximize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600" />
+              {isVideo ? (
+                <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600 fill-rose-600 ml-0.5" />
+              ) : (
+                <Maximize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600" />
+              )}
             </button>
           </div>
 
           {/* Memory Number Badge */}
-          <div className="pointer-events-none absolute top-1.5 left-1.5 z-10 rounded-full bg-black/40 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
+          <div className="pointer-events-none absolute top-1.5 left-1.5 z-10 rounded-full bg-black/45 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
             #{memory.id}
           </div>
+
+          {/* Video Pill Indicator */}
+          {isVideo && (
+            <div className="pointer-events-none absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-rose-600/85 px-1.5 py-0.5 text-[9px] font-semibold text-white shadow">
+              <Film className="h-2.5 w-2.5" />
+              <span>Video</span>
+            </div>
+          )}
+
+          {/* Photo Music Indicator */}
+          {hasPhotoMusic && (
+            <div className="pointer-events-none absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-600/85 px-1.5 py-0.5 text-[9px] font-semibold text-white shadow">
+              <Music className="h-2.5 w-2.5" />
+              <span>Music</span>
+            </div>
+          )}
         </div>
 
         {/* Polaroid Chin with Handwritten Caption & Date */}

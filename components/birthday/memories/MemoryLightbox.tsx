@@ -1,11 +1,20 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Heart, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  X,
+  Heart,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Music,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import Image from 'next/image';
-import { MemoryItem } from '@/lib/memories';
+import type { MemoryItem } from '@/lib/memories';
 
 interface MemoryLightboxProps {
   memory: MemoryItem | null;
@@ -25,10 +34,62 @@ export function MemoryLightbox({
   hasNext = false,
 }: MemoryLightboxProps) {
   const [mounted, setMounted] = useState(false);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isMusicMuted, setIsMusicMuted] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const isVideo = memory?.mediaType === 'video' && Boolean(memory.video);
+  const photoMusicSrc = !isVideo && memory?.music?.trim() ? memory.music.trim() : '';
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Manage per-photo music playback inside lightbox
+  useEffect(() => {
+    const audioEl = audioRef.current;
+    if (!audioEl || !photoMusicSrc) {
+      setIsMusicPlaying(false);
+      return;
+    }
+
+    audioEl.currentTime = 0;
+    audioEl.volume = 0.65;
+    audioEl.muted = isMusicMuted;
+
+    audioEl
+      .play()
+      .then(() => {
+        setIsMusicPlaying(true);
+      })
+      .catch(() => {
+        setIsMusicPlaying(false);
+      });
+
+    return () => {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      setIsMusicPlaying(false);
+    };
+  }, [photoMusicSrc, memory?.id, isMusicMuted]);
+
+  const handleToggleMusic = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const audioEl = audioRef.current;
+    if (!audioEl) return;
+
+    if (isMusicPlaying && !isMusicMuted) {
+      audioEl.pause();
+      setIsMusicPlaying(false);
+    } else {
+      audioEl.muted = false;
+      setIsMusicMuted(false);
+      audioEl
+        .play()
+        .then(() => setIsMusicPlaying(true))
+        .catch(() => setIsMusicPlaying(false));
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -103,15 +164,54 @@ export function MemoryLightbox({
               </button>
             )}
 
-            {/* Photo Container */}
-            <div className="relative w-full h-[45vh] sm:h-[54vh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner">
-              <Image
-                src={memory.image}
-                alt={memory.title}
-                fill
-                priority
-                className="object-contain"
-              />
+            {/* Photo or Video Container */}
+            <div className="relative w-full h-[45vh] sm:h-[54vh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center">
+              {isVideo ? (
+                <video
+                  key={memory.video}
+                  src={memory.video}
+                  poster={memory.image || undefined}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <>
+                  <Image
+                    src={memory.image}
+                    alt={memory.title}
+                    fill
+                    priority
+                    className="object-contain"
+                  />
+
+                  {/* Per-Photo Music Audio & Pill Control */}
+                  {photoMusicSrc && (
+                    <>
+                      <audio ref={audioRef} src={photoMusicSrc} loop playsInline />
+                      <button
+                        type="button"
+                        onClick={handleToggleMusic}
+                        className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/80 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm border border-white/20 shadow-md transition-all cursor-pointer"
+                      >
+                        <Music className="h-3 w-3 text-amber-300" />
+                        {isMusicPlaying && !isMusicMuted ? (
+                          <>
+                            <Volume2 className="h-3.5 w-3.5 text-rose-300 animate-pulse" />
+                            <span>Playing Song</span>
+                          </>
+                        ) : (
+                          <>
+                            <VolumeX className="h-3.5 w-3.5 text-neutral-300" />
+                            <span>Tap to Play Song</span>
+                          </>
+                        )}
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
             </div>
 
             {/* Polaroid Chin: Caption & Story Details Below Image */}

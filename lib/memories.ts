@@ -8,7 +8,10 @@
 
 export interface MemoryItem {
   id: number;
+  mediaType?: 'image' | 'video';
   image: string;
+  video?: string;
+  music?: string;
   title: string;
   date: string;
   description: string;

@@ -19,9 +19,10 @@ import {
   Loader2,
 } from 'lucide-react';
 import type { SiteContentConfig } from '@/lib/site-content-schema';
+import type { PublicMediaAssets } from '@/lib/cms-server';
 import { AdminLoginScreen } from './AdminLoginScreen';
 import { StepManagerTab } from './StepManagerTab';
-import { MediaPickerModal } from './MediaPickerModal';
+import { MediaPickerModal, type MediaPickerKind } from './MediaPickerModal';
 import {
   GeneralEditor,
   CakeAndPuzzleEditor,
@@ -70,7 +71,11 @@ export function AdminDashboard() {
   const [adminPasscode, setAdminPasscode] = useState<string | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [content, setContent] = useState<SiteContentConfig | null>(null);
-  const [mediaImages, setMediaImages] = useState<string[]>([]);
+  const [mediaAssets, setMediaAssets] = useState<PublicMediaAssets>({
+    images: [],
+    videos: [],
+    audios: [],
+  });
   const [activeTab, setActiveTab] = useState<AdminTabId>('steps');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -83,10 +88,12 @@ export function AdminDashboard() {
   // Media Picker modal state
   const [mediaPickerState, setMediaPickerState] = useState<{
     isOpen: boolean;
+    mediaKind: MediaPickerKind;
     currentValue: string;
     onSelect: (url: string) => void;
   }>({
     isOpen: false,
+    mediaKind: 'image',
     currentValue: '',
     onSelect: () => {},
   });
@@ -122,12 +129,19 @@ export function AdminDashboard() {
           valid?: boolean;
           content?: SiteContentConfig;
           mediaImages?: string[];
+          mediaAssets?: PublicMediaAssets;
         };
 
         if (active && res.ok && data.valid && data.content) {
           setAdminPasscode(savedPasscode);
           setContent(data.content);
-          setMediaImages(data.mediaImages ?? []);
+          setMediaAssets(
+            data.mediaAssets ?? {
+              images: data.mediaImages ?? [],
+              videos: [],
+              audios: [],
+            }
+          );
         } else {
           sessionStorage.removeItem(SESSION_KEY);
         }
@@ -147,7 +161,7 @@ export function AdminDashboard() {
   const handleLoginSuccess = (
     passcode: string,
     loadedContent: SiteContentConfig,
-    images: string[]
+    assets: PublicMediaAssets
   ) => {
     try {
       sessionStorage.setItem(SESSION_KEY, passcode);
@@ -156,7 +170,7 @@ export function AdminDashboard() {
     }
     setAdminPasscode(passcode);
     setContent(loadedContent);
-    setMediaImages(images);
+    setMediaAssets(assets);
     setHasUnsavedChanges(false);
   };
 
@@ -198,6 +212,7 @@ export function AdminDashboard() {
         ok?: boolean;
         content?: SiteContentConfig;
         mediaImages?: string[];
+        mediaAssets?: PublicMediaAssets;
         error?: string;
       };
 
@@ -218,7 +233,11 @@ export function AdminDashboard() {
       }
 
       setContent(data.content);
-      if (data.mediaImages) setMediaImages(data.mediaImages);
+      if (data.mediaAssets) {
+        setMediaAssets(data.mediaAssets);
+      } else if (data.mediaImages) {
+        setMediaAssets((prev) => ({ ...prev, images: data.mediaImages ?? prev.images }));
+      }
       setHasUnsavedChanges(false);
       showToast('success', 'All changes saved and live on the website! ❤️');
     } catch {
@@ -246,6 +265,7 @@ export function AdminDashboard() {
         ok?: boolean;
         content?: SiteContentConfig;
         mediaImages?: string[];
+        mediaAssets?: PublicMediaAssets;
         error?: string;
       };
 
@@ -255,7 +275,11 @@ export function AdminDashboard() {
       }
 
       setContent(data.content);
-      if (data.mediaImages) setMediaImages(data.mediaImages);
+      if (data.mediaAssets) {
+        setMediaAssets(data.mediaAssets);
+      } else if (data.mediaImages) {
+        setMediaAssets((prev) => ({ ...prev, images: data.mediaImages ?? prev.images }));
+      }
       setHasUnsavedChanges(false);
       showToast('success', 'All steps and content restored to defaults.');
     } catch {
@@ -267,10 +291,12 @@ export function AdminDashboard() {
 
   const openMediaPicker = (
     currentValue: string,
-    onSelect: (url: string) => void
+    onSelect: (url: string) => void,
+    mediaKind: MediaPickerKind = 'image'
   ) => {
     setMediaPickerState({
       isOpen: true,
+      mediaKind,
       currentValue,
       onSelect,
     });
@@ -441,7 +467,7 @@ export function AdminDashboard() {
               <MemoriesEditor
                 content={content}
                 onChange={handleContentChange}
-                onPickImage={openMediaPicker}
+                onPickMedia={openMediaPicker}
               />
             )}
 
@@ -483,11 +509,12 @@ export function AdminDashboard() {
       {/* Media Picker Modal */}
       <MediaPickerModal
         isOpen={mediaPickerState.isOpen}
+        mediaKind={mediaPickerState.mediaKind}
         currentValue={mediaPickerState.currentValue}
-        mediaImages={mediaImages}
+        mediaAssets={mediaAssets}
         adminPasscode={adminPasscode}
         onSelect={mediaPickerState.onSelect}
-        onMediaUploaded={(_newUrl, updatedList) => setMediaImages(updatedList)}
+        onMediaUploaded={(_newUrl, updatedAssets) => setMediaAssets(updatedAssets)}
         onClose={() =>
           setMediaPickerState((prev) => ({ ...prev, isOpen: false }))
         }

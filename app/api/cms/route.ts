@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getSiteContent,
-  listPublicImages,
+  listPublicMedia,
   resetSiteContent,
   saveSiteContent,
 } from '@/lib/cms-server';
@@ -23,10 +23,11 @@ export async function GET(request: NextRequest) {
     const isAdmin = headerPasscode.length > 0 && headerPasscode === content.adminPasscode;
 
     if (isAdmin) {
-      const mediaImages = await listPublicImages();
+      const mediaAssets = await listPublicMedia();
       return NextResponse.json({
         content,
-        mediaImages,
+        mediaImages: mediaAssets.images,
+        mediaAssets,
       });
     }
 
@@ -76,12 +77,13 @@ export async function PUT(request: NextRequest) {
     };
 
     const saved = await saveSiteContent(nextPayload);
-    const mediaImages = await listPublicImages();
+    const mediaAssets = await listPublicMedia();
 
     return NextResponse.json({
       ok: true,
       content: saved,
-      mediaImages,
+      mediaImages: mediaAssets.images,
+      mediaAssets,
     });
   } catch (error) {
     console.error('PUT /api/cms failed:', error);
@@ -106,11 +108,12 @@ export async function POST(request: NextRequest) {
       if (!valid) {
         return NextResponse.json({ valid: false }, { status: 401 });
       }
-      const mediaImages = await listPublicImages();
+      const mediaAssets = await listPublicMedia();
       return NextResponse.json({
         valid: true,
         content: existing,
-        mediaImages,
+        mediaImages: mediaAssets.images,
+        mediaAssets,
       });
     }
 
@@ -124,11 +127,12 @@ export async function POST(request: NextRequest) {
       }
 
       const fresh = await resetSiteContent();
-      const mediaImages = await listPublicImages();
+      const mediaAssets = await listPublicMedia();
       return NextResponse.json({
         ok: true,
         content: fresh,
-        mediaImages,
+        mediaImages: mediaAssets.images,
+        mediaAssets,
       });
     }
 

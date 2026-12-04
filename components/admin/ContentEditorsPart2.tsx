@@ -10,6 +10,8 @@ import {
   Upload,
   RotateCcw,
   KeyRound,
+  Image as ImageIcon,
+  Film,
 } from 'lucide-react';
 import {
   mergeSiteContent,
@@ -22,8 +24,9 @@ import {
   SectionCard,
   FieldInput,
   FieldTextArea,
-  ImageField,
+  MediaField,
 } from './AdminFormPrimitives';
+import type { MediaPickerKind } from './MediaPickerModal';
 
 export function QuizEditor({
   content,
@@ -270,11 +273,15 @@ export function QuizEditor({
 export function MemoriesEditor({
   content,
   onChange,
-  onPickImage,
+  onPickMedia,
 }: {
   content: SiteContentConfig;
   onChange: (next: SiteContentConfig) => void;
-  onPickImage: (currentUrl: string, onSelect: (url: string) => void) => void;
+  onPickMedia: (
+    currentUrl: string,
+    onSelect: (url: string) => void,
+    mediaKind?: MediaPickerKind
+  ) => void;
 }) {
   const mem = content.memories;
 
@@ -288,14 +295,19 @@ export function MemoriesEditor({
     updateMemoriesSection({ items: nextItems });
   };
 
-  const addMemory = () => {
+  const addMemory = (kind: 'image' | 'video') => {
     const maxId = mem.items.reduce((m, it) => Math.max(m, it.id), 0);
     const nextItem: MemoryItem = {
       id: maxId + 1,
+      mediaType: kind,
       image: '/memories/memory-01.jpg',
-      title: 'A Special New Memory',
+      video: kind === 'video' ? '' : undefined,
+      title: kind === 'video' ? 'A Cherished Video Memory' : 'A Special New Memory',
       date: 'Cherished Moment',
-      description: 'Write a heartfelt story behind this photograph.',
+      description:
+        kind === 'video'
+          ? 'Write the story behind this special video moment.'
+          : 'Write a heartfelt story behind this photograph.',
       caption: 'Forever in my heart ❤️',
       row: 1,
       rotation: mem.items.length % 2 === 0 ? -1.8 : 1.8,
@@ -348,56 +360,139 @@ export function MemoriesEditor({
 
       <SectionCard
         title={`Hanging Polaroid Memories (${mem.items.length})`}
-        description="Upload or pick photos, edit captions, dates, titles, stories, or reorder photographs along the fairy-light string."
+        description="Add both photos and videos! Upload or pick media, edit captions, dates, titles, stories, or reorder along the fairy-light string."
       >
         <div className="space-y-4">
-          {mem.items.map((item, idx) => (
-            <div
-              key={`${item.id}-${idx}`}
-              className="rounded-xl border border-rose-300/20 bg-burgundy-950/60 p-4 space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200">
-                  Polaroid #{idx + 1} (ID #{item.id})
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveMemory(idx, -1)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-300/20 bg-burgundy-900/70 text-rose-100 hover:bg-rose-500/25 disabled:opacity-30 cursor-pointer"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === mem.items.length - 1}
-                    onClick={() => moveMemory(idx, 1)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-300/20 bg-burgundy-900/70 text-rose-100 hover:bg-rose-500/25 disabled:opacity-30 cursor-pointer"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={mem.items.length <= 1}
-                    onClick={() => removeMemory(idx)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-400/25 bg-rose-950/80 text-rose-300 hover:bg-rose-600 hover:text-white disabled:opacity-30 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
+          {mem.items.map((item, idx) => {
+            const activeType = item.mediaType === 'video' ? 'video' : 'image';
+            return (
+              <div
+                key={`${item.id}-${idx}`}
+                className="rounded-xl border border-rose-300/20 bg-burgundy-950/60 p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200">
+                      Polaroid #{idx + 1} (ID #{item.id})
+                    </span>
 
-              <ImageField
-                label="Polaroid Photo"
-                value={item.image}
-                onChange={(val) => updateItem(idx, { image: val })}
-                onOpenPicker={() =>
-                  onPickImage(item.image, (url) =>
-                    updateItem(idx, { image: url })
-                  )
-                }
-              />
+                    {/* Photo vs Video Type Toggle */}
+                    <div className="inline-flex rounded-lg border border-rose-300/25 bg-burgundy-900/70 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => updateItem(idx, { mediaType: 'image' })}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          activeType === 'image'
+                            ? 'bg-rose-600 text-white'
+                            : 'text-rose-200/75 hover:text-white'
+                        }`}
+                      >
+                        <ImageIcon className="h-3 w-3" />
+                        <span>Photo</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateItem(idx, { mediaType: 'video' })}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          activeType === 'video'
+                            ? 'bg-rose-600 text-white'
+                            : 'text-rose-200/75 hover:text-white'
+                        }`}
+                      >
+                        <Film className="h-3 w-3" />
+                        <span>Video</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveMemory(idx, -1)}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-300/20 bg-burgundy-900/70 text-rose-100 hover:bg-rose-500/25 disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === mem.items.length - 1}
+                      onClick={() => moveMemory(idx, 1)}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-300/20 bg-burgundy-900/70 text-rose-100 hover:bg-rose-500/25 disabled:opacity-30 cursor-pointer"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={mem.items.length <= 1}
+                      onClick={() => removeMemory(idx)}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-400/25 bg-rose-950/80 text-rose-300 hover:bg-rose-600 hover:text-white disabled:opacity-30 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {activeType === 'video' ? (
+                  <div className="space-y-3">
+                    <MediaField
+                      label="Video File (MP4 / WebM / MOV)"
+                      mediaKind="video"
+                      value={item.video ?? ''}
+                      onChange={(val) => updateItem(idx, { video: val })}
+                      onOpenPicker={() =>
+                        onPickMedia(
+                          item.video ?? '',
+                          (url) => updateItem(idx, { video: url }),
+                          'video'
+                        )
+                      }
+                    />
+                    <MediaField
+                      label="Optional Video Poster Thumbnail"
+                      mediaKind="image"
+                      value={item.image}
+                      onChange={(val) => updateItem(idx, { image: val })}
+                      onOpenPicker={() =>
+                        onPickMedia(
+                          item.image,
+                          (url) => updateItem(idx, { image: url }),
+                          'image'
+                        )
+                      }
+                    />
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <MediaField
+                      label="Polaroid Photo"
+                      mediaKind="image"
+                      value={item.image}
+                      onChange={(val) => updateItem(idx, { image: val })}
+                      onOpenPicker={() =>
+                        onPickMedia(
+                          item.image,
+                          (url) => updateItem(idx, { image: url }),
+                          'image'
+                        )
+                      }
+                    />
+                    <MediaField
+                      label="Optional Photo Music (MP3 / WAV / M4A)"
+                      mediaKind="audio"
+                      value={item.music ?? ''}
+                      onChange={(val) => updateItem(idx, { music: val })}
+                      onOpenPicker={() =>
+                        onPickMedia(
+                          item.music ?? '',
+                          (url) => updateItem(idx, { music: url }),
+                          'audio'
+                        )
+                      }
+                      helper="Optional: plays this song when the recipient opens this photo."
+                    />
+                  </div>
+                )}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <FieldInput
@@ -435,16 +530,28 @@ export function MemoriesEditor({
                 onChange={(val) => updateItem(idx, { description: val })}
               />
             </div>
-          ))}
+            );
+          })}
 
-          <button
-            type="button"
-            onClick={addMemory}
-            className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-600/25 px-4 py-2.5 text-xs font-semibold text-rose-100 hover:bg-rose-600/40 transition-colors cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add New Memory Polaroid</span>
-          </button>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => addMemory('image')}
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-600/25 px-4 py-2.5 text-xs font-semibold text-rose-100 hover:bg-rose-600/40 transition-colors cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Photo Memory</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => addMemory('video')}
+              className="inline-flex items-center gap-2 rounded-xl border border-champagne/40 bg-champagne/15 px-4 py-2.5 text-xs font-semibold text-champagne hover:bg-champagne/25 transition-colors cursor-pointer"
+            >
+              <Film className="h-4 w-4" />
+              <span>Add Video Memory</span>
+            </button>
+          </div>
         </div>
       </SectionCard>
     </div>

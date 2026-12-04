@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import { Lock, Eye, EyeOff, ArrowRight, Heart, AlertCircle } from 'lucide-react';
 import type { SiteContentConfig } from '@/lib/site-content-schema';
+import type { PublicMediaAssets } from '@/lib/cms-server';
 
 interface AdminLoginScreenProps {
   onSuccess: (
     passcode: string,
     content: SiteContentConfig,
-    mediaImages: string[]
+    mediaAssets: PublicMediaAssets
   ) => void;
 }
 
@@ -39,6 +40,7 @@ export function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
         valid?: boolean;
         content?: SiteContentConfig;
         mediaImages?: string[];
+        mediaAssets?: PublicMediaAssets;
       };
 
       if (!res.ok || !data.valid || !data.content) {
@@ -46,7 +48,15 @@ export function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
         return;
       }
 
-      onSuccess(passcode.trim(), data.content, data.mediaImages ?? []);
+      onSuccess(
+        passcode.trim(),
+        data.content,
+        data.mediaAssets ?? {
+          images: data.mediaImages ?? [],
+          videos: [],
+          audios: [],
+        }
+      );
     } catch {
       setError('Unable to reach server. Please try again.');
     } finally {
