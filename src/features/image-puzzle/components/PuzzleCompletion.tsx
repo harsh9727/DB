@@ -30,11 +30,13 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative z-10 max-h-[92dvh] max-w-md w-full overflow-y-auto rounded-3xl p-5 sm:p-8 text-center shadow-2xl border border-rose-400/40"
+        className="glass-romantic-card relative z-10 max-h-[92dvh] max-w-md w-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden rounded-3xl p-5 sm:p-8 text-center shadow-2xl border border-rose-400/40"
       >
-        {/* Soft decorative glow */}
-        <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-rose-500/20 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-champagne-gold/15 blur-2xl" />
+        {/* Soft decorative glow (clipped cleanly inside rounded card) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+          <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-rose-500/20 blur-2xl" />
+          <div className="absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-champagne-gold/15 blur-2xl" />
+        </div>
 
         {/* Floating Heart Icon Badge */}
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-400 text-white shadow-lg shadow-rose-500/30 animate-heart-pulse">
