@@ -10,6 +10,7 @@ import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
 import type { StepId } from '@/types/birthday.types';
 import { FloatingHearts } from '@/components/animations/FloatingHearts';
 import { ProgressIndicator } from '@/components/layout/ProgressIndicator';
+import { StepMusicPlayer } from '@/components/layout/StepMusicPlayer';
 import { StepTransition } from '@/components/layout/StepTransition';
 import { PasswordScreen } from '@/features/secret-password';
 
@@ -126,6 +127,9 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
             onSelectStep={goToStep}
           />
         )}
+
+        {/* Per-screen Background Music Controller (active whenever current step has music set in CMS) */}
+        <StepMusicPlayer musicUrl={currentStep?.music} />
 
         {/* Horizontal Step Transition Container */}
         <StepTransition stepKey={currentStep.id} direction={direction}>

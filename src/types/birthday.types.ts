@@ -19,6 +19,7 @@ export interface StepDefinition {
   title: string;
   subtitle?: string;
   isUnlocked: boolean;
+  music?: string;
 }
 
 export interface BirthdayExperienceConfig {

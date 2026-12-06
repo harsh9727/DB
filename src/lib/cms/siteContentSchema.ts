@@ -12,6 +12,7 @@ export interface ManagedStepItem {
   title: string;
   subtitle: string;
   enabled: boolean;
+  music?: string;
 }
 
 export interface GeneralContentConfig extends BirthdayExperienceConfig {
@@ -71,6 +72,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
     title: step.title,
     subtitle: step.subtitle ?? '',
     enabled: true,
+    music: '',
   })),
   general: {
     ...BIRTHDAY_CONFIG,
@@ -165,7 +167,12 @@ export function mergeSiteContent(
   let mergedSteps = base.steps;
   if (Array.isArray(incoming.steps) && incoming.steps.length > 0) {
     const validIds = new Set(base.steps.map((s) => s.id));
-    const filteredSaved = incoming.steps.filter((s) => validIds.has(s.id));
+    const filteredSaved = incoming.steps
+      .filter((s) => validIds.has(s.id))
+      .map((s) => ({
+        ...s,
+        music: typeof s.music === 'string' ? s.music : '',
+      }));
     const savedIds = new Set(filteredSaved.map((s) => s.id));
     const missingDefaults = base.steps.filter((s) => !savedIds.has(s.id));
     mergedSteps = [...filteredSaved, ...missingDefaults];

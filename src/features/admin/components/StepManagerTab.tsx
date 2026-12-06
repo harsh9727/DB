@@ -8,12 +8,20 @@ import {
   EyeOff,
   ExternalLink,
   GripVertical,
+  Music,
 } from 'lucide-react';
 import type { ManagedStepItem } from '@/lib/cms/siteContentSchema';
+import { MediaField } from './AdminFormPrimitives';
+import type { MediaPickerKind } from './MediaPickerModal';
 
 interface StepManagerTabProps {
   steps: ManagedStepItem[];
   onChange: (nextSteps: ManagedStepItem[]) => void;
+  onPickMedia: (
+    currentUrl: string,
+    onSelect: (url: string) => void,
+    mediaKind?: MediaPickerKind
+  ) => void;
 }
 
 const STEP_DESCRIPTIONS: Record<string, string> = {
@@ -29,7 +37,11 @@ const STEP_DESCRIPTIONS: Record<string, string> = {
   thankyou: 'Peaceful Minimal Final Thank You Screen',
 };
 
-export function StepManagerTab({ steps, onChange }: StepManagerTabProps) {
+export function StepManagerTab({
+  steps,
+  onChange,
+  onPickMedia,
+}: StepManagerTabProps) {
   const enabledCount = steps.filter((s) => s.enabled).length;
 
   const moveStep = (index: number, delta: -1 | 1) => {
@@ -54,7 +66,7 @@ export function StepManagerTab({ steps, onChange }: StepManagerTabProps) {
 
   const updateField = (
     index: number,
-    field: 'title' | 'subtitle',
+    field: 'title' | 'subtitle' | 'music',
     value: string
   ) => {
     const copy = steps.map((s, idx) =>
@@ -103,6 +115,12 @@ export function StepManagerTab({ steps, onChange }: StepManagerTabProps) {
                       <span className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[10px] text-champagne/80">
                         {step.id}
                       </span>
+                      {Boolean(step.music?.trim()) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-medium text-champagne-light border border-amber-400/30">
+                          <Music className="h-2.5 w-2.5" />
+                          <span>Music Set</span>
+                        </span>
+                      )}
                     </div>
                     <p className="text-[11px] text-rose-200/65">
                       {STEP_DESCRIPTIONS[step.id] ?? 'Journey step'}
@@ -171,30 +189,47 @@ export function StepManagerTab({ steps, onChange }: StepManagerTabProps) {
                 </div>
               </div>
 
-              {/* Editable Title & Subtitle */}
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-rose-300/10 pt-3">
-                <div>
-                  <label className="mb-1 block text-[11px] font-medium text-rose-200/75">
-                    Step Display Title
-                  </label>
-                  <input
-                    type="text"
-                    value={step.title}
-                    onChange={(e) => updateField(index, 'title', e.target.value)}
-                    className="w-full rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs sm:text-sm text-cream-50 outline-none focus:border-rose-400"
-                  />
+              {/* Editable Title, Subtitle & Separate Screen Music */}
+              <div className="mt-3 space-y-3 border-t border-rose-300/10 pt-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-rose-200/75">
+                      Step Display Title
+                    </label>
+                    <input
+                      type="text"
+                      value={step.title}
+                      onChange={(e) => updateField(index, 'title', e.target.value)}
+                      className="w-full rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs sm:text-sm text-cream-50 outline-none focus:border-rose-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-medium text-rose-200/75">
+                      Step Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={step.subtitle}
+                      onChange={(e) => updateField(index, 'subtitle', e.target.value)}
+                      className="w-full rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs sm:text-sm text-cream-50 outline-none focus:border-rose-400"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-medium text-rose-200/75">
-                    Step Subtitle
-                  </label>
-                  <input
-                    type="text"
-                    value={step.subtitle}
-                    onChange={(e) => updateField(index, 'subtitle', e.target.value)}
-                    className="w-full rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs sm:text-sm text-cream-50 outline-none focus:border-rose-400"
-                  />
-                </div>
+
+                <MediaField
+                  label="Screen Background Music (Optional)"
+                  mediaKind="audio"
+                  value={step.music ?? ''}
+                  onChange={(val) => updateField(index, 'music', val)}
+                  onOpenPicker={() =>
+                    onPickMedia(
+                      step.music ?? '',
+                      (url) => updateField(index, 'music', url),
+                      'audio'
+                    )
+                  }
+                  helper="Separate MP3 / WAV / M4A track played automatically while viewing this screen."
+                />
               </div>
             </div>
           );

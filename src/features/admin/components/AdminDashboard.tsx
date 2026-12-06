@@ -432,6 +432,7 @@ export function AdminDashboard() {
                 onChange={(nextSteps) =>
                   handleContentChange({ ...content, steps: nextSteps })
                 }
+                onPickMedia={openMediaPicker}
               />
             )}
 

@@ -45,6 +45,19 @@ export function MemoryLightbox({
     setMounted(true);
   }, []);
 
+  // Notify global StepMusicPlayer whenever lightbox owns audio (photo music or video)
+  useEffect(() => {
+    const ownsAudio = Boolean(memory && (isVideo || photoMusicSrc));
+    window.dispatchEvent(
+      new CustomEvent<boolean>('birthday:lightbox-audio-active', { detail: ownsAudio })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent<boolean>('birthday:lightbox-audio-active', { detail: false })
+      );
+    };
+  }, [memory, isVideo, photoMusicSrc]);
+
   // Manage per-photo music playback inside lightbox
   useEffect(() => {
     const audioEl = audioRef.current;

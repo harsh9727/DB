@@ -64,6 +64,7 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
       title: s.title,
       subtitle: s.subtitle,
       isUnlocked: idx === 0,
+      music: s.music,
     }));
   }, [content.steps]);
 
