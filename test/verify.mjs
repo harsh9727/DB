@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { validateRomanticPassword } from '../components/birthday/passwordValidator.js';
-import { BIRTHDAY_CONFIG, STEP_DEFINITIONS } from '../components/birthday/config.js';
+import { validateRomanticPassword } from '../src/features/secret-password/utils/passwordValidator.ts';
+import { BIRTHDAY_CONFIG, STEP_DEFINITIONS } from '../src/lib/constants/steps.ts';
 
 let passed = 0;
 let failed = 0;
@@ -66,11 +66,11 @@ async function runTests() {
   assert(STEP_DEFINITIONS[0].isUnlocked === true, 'Step 1 is unlocked by default');
 
   console.log('\n--- 4. Testing Build & Asset Verification ---');
-  assert(fs.existsSync(path.join(process.cwd(), 'components', 'birthday', 'cake', 'CakeCuttingScreen.tsx')), 'CakeCuttingScreen component exists');
-  assert(fs.existsSync(path.join(process.cwd(), 'components', 'birthday', 'cake', 'CakeCanvas.tsx')), 'CakeCanvas component exists');
-  assert(fs.existsSync(path.join(process.cwd(), 'components', 'birthday', 'cake', 'cakeModel.ts')), '3D cakeModel exists');
-  assert(fs.existsSync(path.join(process.cwd(), 'components', 'birthday', 'cake', 'cakeKnifeMesh.ts')), '3D cakeKnifeMesh exists');
-  assert(fs.existsSync(path.join(process.cwd(), 'components', 'birthday', 'cake', 'cakeAudio.ts')), 'cakeAudio synthesizer exists');
+  assert(fs.existsSync(path.join(process.cwd(), 'src', 'features', 'cake-cutting', 'components', 'CakeCuttingScreen.tsx')), 'CakeCuttingScreen component exists');
+  assert(fs.existsSync(path.join(process.cwd(), 'src', 'features', 'cake-cutting', 'components', 'CakeCanvas.tsx')), 'CakeCanvas component exists');
+  assert(fs.existsSync(path.join(process.cwd(), 'src', 'features', 'cake-cutting', 'utils', 'cakeModel.ts')), '3D cakeModel exists');
+  assert(fs.existsSync(path.join(process.cwd(), 'src', 'features', 'cake-cutting', 'utils', 'cakeKnifeMesh.ts')), '3D cakeKnifeMesh exists');
+  assert(fs.existsSync(path.join(process.cwd(), 'src', 'features', 'cake-cutting', 'utils', 'cakeAudio.ts')), 'cakeAudio synthesizer exists');
 
   console.log(`\nTest Summary: ${passed} passed, ${failed} failed.\n`);
   if (failed > 0) {
