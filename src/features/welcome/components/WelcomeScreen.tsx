@@ -42,7 +42,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Background Media Container */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         {!videoError && (
@@ -132,9 +132,13 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           transition={{ delay: 0.65, duration: 0.7 }}
           className="mt-5 sm:mt-7 flex flex-col items-center"
         >
-          <RomanticButton size="lg" onClick={handleNextClick}>
+          <RomanticButton
+            size="md"
+            onClick={handleNextClick}
+            className="!min-h-[42px] px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base"
+          >
             <span className="whitespace-nowrap">{general.welcomeCtaLabel}</span>
-            <ArrowRight className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
           </RomanticButton>
         </m.div>
       </m.div>

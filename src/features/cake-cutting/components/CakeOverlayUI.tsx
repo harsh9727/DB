@@ -102,9 +102,9 @@ export function CakeOverlayUI({
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.96 }}
               onClick={onLightCandles}
-              className="pointer-events-auto btn-romantic group relative flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-2.5 sm:py-3.5 text-sm sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
+              className="pointer-events-auto btn-romantic group relative flex min-h-[42px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-2xl cursor-pointer"
             >
-              <Sparkles className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 text-champagne-gold animate-sparkle" />
+              <Sparkles className="h-4 w-4 sm:h-4.5 sm:w-4.5 flex-shrink-0 text-champagne-gold animate-sparkle" />
               <span className="whitespace-nowrap">{cake.lightButtonLabel}</span>
             </m.button>
           )}
@@ -119,9 +119,9 @@ export function CakeOverlayUI({
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.96 }}
               onClick={onBlowCandles}
-              className="pointer-events-auto btn-romantic group relative flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-5 sm:px-10 py-2.5 sm:py-3.5 text-xs sm:text-lg font-semibold text-white shadow-2xl cursor-pointer text-center"
+              className="pointer-events-auto btn-romantic group relative flex min-h-[42px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-2xl cursor-pointer text-center"
             >
-              <Wind className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 text-rose-200" />
+              <Wind className="h-4 w-4 sm:h-4.5 sm:w-4.5 flex-shrink-0 text-rose-200" />
               <span>{cake.blowButtonLabel}</span>
             </m.button>
           )}
@@ -139,7 +139,7 @@ export function CakeOverlayUI({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onPickUpKnife}
-                className="pointer-events-auto btn-romantic group relative flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-2.5 sm:py-3.5 text-sm sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
+                className="pointer-events-auto btn-romantic group relative flex min-h-[42px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-2xl cursor-pointer"
               >
                 <span>{cake.pickKnifeLabel}</span>
               </m.button>
@@ -162,7 +162,7 @@ export function CakeOverlayUI({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onCutCake}
-                className="pointer-events-auto btn-romantic group relative flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-2.5 sm:py-3.5 text-xs sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
+                className="pointer-events-auto btn-romantic group relative flex min-h-[42px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-2xl cursor-pointer"
               >
                 <span>{cake.cutButtonLabel}</span>
                 <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
@@ -186,11 +186,11 @@ export function CakeOverlayUI({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onNextStep}
-                className="pointer-events-auto btn-romantic group relative inline-flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-2.5 sm:py-3.5 text-sm sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
+                className="pointer-events-auto btn-romantic group relative inline-flex min-h-[42px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-semibold text-white shadow-2xl cursor-pointer"
               >
                 <span className="relative z-10 flex items-center gap-2 whitespace-nowrap">
                   {cake.nextButtonLabel}
-                  <ArrowRight className="h-4.5 w-4.5 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
                 <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
               </m.button>

@@ -15,7 +15,7 @@ interface PuzzleIntroProps {
 export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
   const { puzzle } = useSiteContent();
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Main Glass Card */}
       <m.div
         initial={{ opacity: 0, scale: 0.92, y: 24 }}
@@ -119,7 +119,11 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55, duration: 0.6 }}
         >
-          <RomanticButton size="lg" onClick={onStartGame}>
+          <RomanticButton
+            size="md"
+            onClick={onStartGame}
+            className="!min-h-[42px] px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base"
+          >
             {puzzle.introStartLabel}
           </RomanticButton>
         </m.div>
