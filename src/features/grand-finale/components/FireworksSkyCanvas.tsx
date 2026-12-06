@@ -111,6 +111,27 @@ export function FireworksSkyCanvas({
     const rockets: Rocket[] = [];
     const particles: BurstParticle[] = [];
 
+    let cachedSkyAtmosphere: CanvasGradient | null = null;
+    let cachedPhotoRect = computePhotoRect(width, height);
+    let cachedTextRect = computeTextRect(width, height);
+
+    const buildCachedScene = () => {
+      const grad = ctx.createRadialGradient(
+        width * 0.5,
+        height * 0.38,
+        20,
+        width * 0.5,
+        height * 0.38,
+        Math.max(width, height) * 0.72
+      );
+      grad.addColorStop(0, 'rgba(244, 63, 94, 0.08)');
+      grad.addColorStop(0.55, 'rgba(27, 3, 7, 0.14)');
+      grad.addColorStop(1, 'rgba(15, 2, 5, 0.34)');
+      cachedSkyAtmosphere = grad;
+      cachedPhotoRect = computePhotoRect(width, height);
+      cachedTextRect = computeTextRect(width, height);
+    };
+
     const initAtmosphere = () => {
       stars.length = 0;
       motes.length = 0;
@@ -152,12 +173,14 @@ export function FireworksSkyCanvas({
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+      const isCompact = width < 640;
+      dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPowerDevice ? 1.25 : 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildCachedScene();
       initAtmosphere();
     };
 
@@ -178,6 +201,10 @@ export function FireworksSkyCanvas({
       fireworksAudio.playExplosion(isGrandFinale).catch(() => {});
 
       const isCompact = width < 640;
+      const maxActiveParticles = isCompact || isLowPowerDevice ? 200 : 380;
+      const remainingCapacity = Math.max(0, maxActiveParticles - particles.length);
+      if (remainingCapacity === 0 && !isGrandFinale) return;
+
       const minP = isCompact
         ? FIREWORKS_CONFIG.particles.mobileBurstMin
         : FIREWORKS_CONFIG.particles.desktopBurstMin;
@@ -185,9 +212,11 @@ export function FireworksSkyCanvas({
         ? FIREWORKS_CONFIG.particles.mobileBurstMax
         : FIREWORKS_CONFIG.particles.desktopBurstMax;
 
-      const count = isGrandFinale
-        ? Math.round(maxP * 1.85)
+      const rawCount = isGrandFinale
+        ? Math.round(maxP * 1.75)
         : Math.floor(Math.random() * (maxP - minP + 1)) + minP;
+      const scaledCount = isLowPowerDevice ? Math.round(rawCount * 0.72) : rawCount;
+      const count = isGrandFinale ? scaledCount : Math.min(scaledCount, remainingCapacity);
 
       const powerScale = isGrandFinale ? 1.55 : isCompact ? 0.78 : 1.0;
 
@@ -318,9 +347,14 @@ export function FireworksSkyCanvas({
     let lastLaunchTime = 0;
     let lastEdgeBurstTime = 0;
     let rafId = 0;
+    let isRunning = false;
     let prevTs = performance.now();
 
     const render = (now: number) => {
+      if (document.hidden) {
+        isRunning = false;
+        return;
+      }
       rafId = requestAnimationFrame(render);
       const dt = Math.min((now - prevTs) / 16.6667, 2.5);
       prevTs = now;
@@ -331,20 +365,11 @@ export function FireworksSkyCanvas({
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle warm rose & champagne night-atmosphere highlight harmonized with Screen 1
-      const skyAtmosphere = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.38,
-        20,
-        width * 0.5,
-        height * 0.38,
-        Math.max(width, height) * 0.72
-      );
-      skyAtmosphere.addColorStop(0, 'rgba(244, 63, 94, 0.08)');
-      skyAtmosphere.addColorStop(0.55, 'rgba(27, 3, 7, 0.14)');
-      skyAtmosphere.addColorStop(1, 'rgba(15, 2, 5, 0.34)');
-      ctx.fillStyle = skyAtmosphere;
-      ctx.fillRect(0, 0, width, height);
+      // Cached sky atmosphere gradient (built on resize)
+      if (cachedSkyAtmosphere) {
+        ctx.fillStyle = cachedSkyAtmosphere;
+        ctx.fillRect(0, 0, width, height);
+      }
 
       // 2. Twinkling Starfield
       for (let i = 0; i < stars.length; i++) {
@@ -390,7 +415,7 @@ export function FireworksSkyCanvas({
       } else if (currentStage === 'photo-reveal') {
         if (now - lastEdgeBurstTime > 1250) {
           lastEdgeBurstTime = now;
-          const pRect = computePhotoRect(width, height);
+          const pRect = cachedPhotoRect;
           const sideX = Math.random() < 0.5 ? pRect.x - 36 : pRect.x + pRect.w + 36;
           const clampedX = Math.max(40, Math.min(width - 40, sideX));
           const sideY = pRect.y + Math.random() * pRect.h;
@@ -405,7 +430,7 @@ export function FireworksSkyCanvas({
       } else if (currentStage === 'text-reveal') {
         if (now - lastEdgeBurstTime > 1350) {
           lastEdgeBurstTime = now;
-          const tRect = computeTextRect(width, height);
+          const tRect = cachedTextRect;
           const burstX = tRect.x + Math.random() * tRect.w;
           const burstY = tRect.y + Math.random() * tRect.h;
           createBurst(
@@ -420,7 +445,7 @@ export function FireworksSkyCanvas({
         // Trigger ONE spectacular golden firework explosion directly behind HAPPY BIRTHDAY
         if (!grandFinaleFiredRef.current) {
           grandFinaleFiredRef.current = true;
-          const tRect = computeTextRect(width, height);
+          const tRect = cachedTextRect;
           const cx = tRect.x + tRect.w / 2;
           const cy = tRect.y + tRect.h * 0.45;
           createBurst(cx, cy, '#FFD700', '#FEF08A', 'chrysanthemum', true);
@@ -487,7 +512,8 @@ export function FireworksSkyCanvas({
         p.alpha -= p.decay * dt;
 
         if (p.alpha <= 0.02) {
-          particles.splice(i, 1);
+          particles[i] = particles[particles.length - 1];
+          particles.pop();
           continue;
         }
 
@@ -513,10 +539,29 @@ export function FireworksSkyCanvas({
       ctx.globalCompositeOperation = 'source-over';
     };
 
-    rafId = requestAnimationFrame(render);
+    const startLoop = () => {
+      if (isRunning || document.hidden) return;
+      isRunning = true;
+      prevTs = performance.now();
+      rafId = requestAnimationFrame(render);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        isRunning = false;
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startLoop();
 
     return () => {
       cancelAnimationFrame(rafId);
+      isRunning = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', resize);
       window.visualViewport?.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', handlePointerDown);

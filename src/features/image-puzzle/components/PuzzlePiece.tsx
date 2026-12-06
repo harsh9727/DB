@@ -17,7 +17,10 @@ interface PuzzlePieceProps {
   onClick?: () => void;
 }
 
-export function PuzzlePiece({
+/**
+ * Memoized jigsaw tile component. Avoids per-frame Framer Motion layout thrashing during pointer drag.
+ */
+export const PuzzlePiece = React.memo(function PuzzlePiece({
   piece,
   photoUrl,
   className = '',
@@ -29,14 +32,7 @@ export function PuzzlePiece({
   onClick,
 }: PuzzlePieceProps) {
   return (
-    <motion.div
-      layout={!isDragging}
-      initial={false}
-      animate={{
-        scale: isDragging ? 1.08 : isSelected ? 1.05 : 1,
-        opacity: isDragging ? 0.95 : 1,
-      }}
-      transition={{ duration: 0.2 }}
+    <div
       onPointerDown={onPointerDown}
       onClick={onClick}
       style={{
@@ -45,8 +41,10 @@ export function PuzzlePiece({
         backgroundPosition: `${piece.bgPositionX} ${piece.bgPositionY}`,
         backgroundRepeat: 'no-repeat',
         touchAction: isLocked ? 'auto' : 'none',
+        transform: isDragging ? 'scale(1.08)' : isSelected ? 'scale(1.05)' : 'scale(1)',
+        opacity: isDragging ? 0.95 : 1,
       }}
-      className={`relative select-none overflow-hidden rounded-lg aspect-[4/3] transition-shadow duration-200 ${
+      className={`relative select-none overflow-hidden rounded-lg aspect-[4/3] transition-[transform,opacity,box-shadow] duration-200 will-change-transform ${
         isLocked
           ? 'border border-white/40 shadow-sm cursor-default pointer-events-none'
           : isSelected
@@ -54,7 +52,6 @@ export function PuzzlePiece({
           : 'border border-white/60 shadow-md hover:border-rose-300 hover:shadow-lg cursor-grab active:cursor-grabbing bg-white/20'
       } ${className}`}
     >
-      {/* Placed checkmark or heart indicator badge */}
       {showPlacedIndicator && isLocked && (
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
@@ -66,16 +63,14 @@ export function PuzzlePiece({
         </motion.div>
       )}
 
-      {/* Selected indicator badge */}
       {isSelected && !isLocked && (
         <div className="absolute bottom-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-champagne-gold text-burgundy-950 shadow-sm animate-pulse">
           <Heart className="h-2 w-2" fill="currentColor" />
         </div>
       )}
 
-      {/* Tactile puzzle piece shine & embossed bevel */}
       <div className="pointer-events-none absolute inset-0 border-t border-l border-white/30 rounded-lg" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/15" />
-    </motion.div>
+    </div>
   );
-}
+});

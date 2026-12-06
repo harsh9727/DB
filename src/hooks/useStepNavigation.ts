@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   DEFAULT_SITE_CONTENT,
   mergeSiteContent,
@@ -22,11 +22,16 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [direction, setDirection] = useState<number>(1);
   const [unlockedSteps, setUnlockedSteps] = useState<number[]>([0]);
+  const hasRestoredRef = useRef(false);
+  const lastSyncAtRef = useRef(0);
 
-  // Sync live CMS updates when returning to this tab after editing in /admin
+  // Sync live CMS updates when returning to this tab after editing in /admin (throttled)
   useEffect(() => {
     let active = true;
     const syncContent = async () => {
+      const now = Date.now();
+      if (now - lastSyncAtRef.current < 5000) return;
+      lastSyncAtRef.current = now;
       try {
         const res = await fetch('/api/cms', { cache: 'no-store' });
         if (!res.ok) return;
@@ -65,8 +70,10 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
   const safeStepIndex = Math.min(currentStepIndex, Math.max(0, activeSteps.length - 1));
   const currentStep = activeSteps[safeStepIndex];
 
-  // Restore step progress or handle ?step=<id> preview link from Admin Panel
+  // Restore step progress or handle ?step=<id> preview link once on mount
   useEffect(() => {
+    if (hasRestoredRef.current) return;
+    hasRestoredRef.current = true;
     try {
       const params = new URLSearchParams(window.location.search);
       const previewStepId = params.get('step');

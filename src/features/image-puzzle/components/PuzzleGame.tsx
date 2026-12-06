@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
+import { fireConfetti } from '@/lib/effects/confettiBurst';
 import Image from 'next/image';
 import { PuzzlePieceData, PuzzleBoardSlot, PuzzleGameStatus } from '../types/puzzle.types';
 import {
@@ -38,10 +38,13 @@ export function PuzzleGame({
     shufflePieceIds([0, 1, 2, 3, 4, 5, 6, 7, 8])
   );
 
-  // Drag state
+  // Drag state (pointer coordinates stored in ref to avoid full-grid re-renders on every pointermove)
   const [draggedPieceId, setDraggedPieceId] = useState<number | null>(null);
-  const [dragPointerPos, setDragPointerPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [hoveredSlotIndex, setHoveredSlotIndex] = useState<number | null>(null);
+  const initialDragPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const floatingPreviewRef = useRef<HTMLDivElement | null>(null);
+  const hoveredSlotRef = useRef<number | null>(null);
+  const cachedSlotRectsRef = useRef<Array<{ index: number; left: number; right: number; top: number; bottom: number }>>([]);
 
   // Tap-to-select accessible state
   const [selectedPieceId, setSelectedPieceId] = useState<number | null>(null);
@@ -116,8 +119,7 @@ export function PuzzleGame({
         setIsAllCompleted(true);
         puzzleAudio.playCelebration();
 
-        // Confetti burst
-        confetti({
+        fireConfetti({
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
@@ -135,70 +137,87 @@ export function PuzzleGame({
     [boardSlots, completedCount]
   );
 
-  // Pointer drag start
-  const handlePointerDownPiece = (e: React.PointerEvent, pieceId: number) => {
-    e.preventDefault();
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  // Pointer drag start (cache board slot bounds once on drag start)
+  const handlePointerDownPiece = useCallback(
+    (e: React.PointerEvent, pieceId: number) => {
+      e.preventDefault();
+      try {
+        (e.target as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture is unsupported
+      }
 
-    setDraggedPieceId(pieceId);
-    setSelectedPieceId(pieceId);
-    setDragPointerPos({ x: e.clientX, y: e.clientY });
-  };
+      const cached: Array<{ index: number; left: number; right: number; top: number; bottom: number }> = [];
+      if (boardRef.current) {
+        const slotElements = boardRef.current.querySelectorAll('[data-slot-index]');
+        slotElements.forEach((el) => {
+          const idx = parseInt(el.getAttribute('data-slot-index') || '-1', 10);
+          if (idx >= 0 && boardSlots[idx].placedPieceId === null) {
+            const rect = el.getBoundingClientRect();
+            cached.push({
+              index: idx,
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
+            });
+          }
+        });
+      }
+      cachedSlotRectsRef.current = cached;
+      initialDragPosRef.current = { x: e.clientX, y: e.clientY };
+      hoveredSlotRef.current = null;
+      setDraggedPieceId(pieceId);
+      setSelectedPieceId(pieceId);
+    },
+    [boardSlots]
+  );
 
-  // Pointer move global tracking
+  // Pointer move global tracking (direct GPU transform on preview node, state update only when hovered slot changes)
   useEffect(() => {
     if (draggedPieceId === null) return;
 
     const handlePointerMove = (e: PointerEvent) => {
-      setDragPointerPos({ x: e.clientX, y: e.clientY });
+      if (floatingPreviewRef.current) {
+        floatingPreviewRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      }
 
-      // Hit test board slots
-      if (boardRef.current) {
-        const boardRect = boardRef.current.getBoundingClientRect();
+      let foundSlot: number | null = null;
+      const slots = cachedSlotRectsRef.current;
+      for (let i = 0; i < slots.length; i++) {
+        const r = slots[i];
         if (
-          e.clientX >= boardRect.left &&
-          e.clientX <= boardRect.right &&
-          e.clientY >= boardRect.top &&
-          e.clientY <= boardRect.bottom
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom
         ) {
-          const slotElements = boardRef.current.querySelectorAll('[data-slot-index]');
-          let foundSlot: number | null = null;
-
-          slotElements.forEach((el) => {
-            const rect = el.getBoundingClientRect();
-            if (
-              e.clientX >= rect.left &&
-              e.clientX <= rect.right &&
-              e.clientY >= rect.top &&
-              e.clientY <= rect.bottom
-            ) {
-              const idx = parseInt(el.getAttribute('data-slot-index') || '-1', 10);
-              if (idx >= 0 && boardSlots[idx].placedPieceId === null) {
-                foundSlot = idx;
-              }
-            }
-          });
-
-          setHoveredSlotIndex(foundSlot);
-          return;
+          foundSlot = r.index;
+          break;
         }
       }
 
-      setHoveredSlotIndex(null);
+      if (foundSlot !== hoveredSlotRef.current) {
+        hoveredSlotRef.current = foundSlot;
+        setHoveredSlotIndex(foundSlot);
+      }
     };
 
     const handlePointerUp = () => {
-      if (hoveredSlotIndex !== null) {
-        placePieceIntoSlot(draggedPieceId, hoveredSlotIndex);
+      const targetSlot = hoveredSlotRef.current;
+      if (targetSlot !== null) {
+        placePieceIntoSlot(draggedPieceId, targetSlot);
       } else {
         setSelectedPieceId(null);
       }
 
+      hoveredSlotRef.current = null;
+      cachedSlotRectsRef.current = [];
       setDraggedPieceId(null);
       setHoveredSlotIndex(null);
     };
 
-    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
 
@@ -207,7 +226,7 @@ export function PuzzleGame({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [draggedPieceId, hoveredSlotIndex, boardSlots, placePieceIntoSlot]);
+  }, [draggedPieceId, placePieceIntoSlot]);
 
   // Tap-to-select accessible piece placement
   const handleSlotClick = (slotIndex: number) => {
@@ -328,16 +347,18 @@ export function PuzzleGame({
         />
       </div>
 
-      {/* Floating Dragged Piece Preview following pointer */}
+      {/* Floating Dragged Piece Preview following pointer via GPU transform */}
       {draggedPieceId !== null && (
         <div
+          ref={floatingPreviewRef}
           style={{
             position: 'fixed',
-            left: `${dragPointerPos.x}px`,
-            top: `${dragPointerPos.y}px`,
-            transform: 'translate(-50%, -50%)',
+            left: 0,
+            top: 0,
+            transform: `translate3d(${initialDragPosRef.current.x}px, ${initialDragPosRef.current.y}px, 0) translate(-50%, -50%)`,
             pointerEvents: 'none',
             zIndex: 9999,
+            willChange: 'transform',
           }}
         >
           <PuzzlePiece

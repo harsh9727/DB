@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
+import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { Heart, Sparkles, ArrowRight, Trophy } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { quizAudio } from '../utils/quizAudio';
@@ -43,42 +43,16 @@ export function QuizResultScreen({
   // Trigger confetti celebration & audio chime on mount
   useEffect(() => {
     quizAudio.playCelebration().catch(() => {});
-
     if (reducedMotion) return;
 
-    const colors = ['#ffd6e0', '#fb7185', '#f43f5e', '#d4af37', '#fff8f0'];
-    const end = Date.now() + 1400;
-
-    confetti({
-      particleCount: 65,
-      spread: 78,
-      origin: { y: 0.56 },
-      colors,
+    return fireSideConfetti({
+      durationMs: 1400,
+      initialBurstCount: 65,
+      particleCount: 2,
+      spread: 52,
+      originXOffset: 0.1,
+      originY: 0.7,
     });
-
-    let rafId = 0;
-    const frame = () => {
-      confetti({
-        particleCount: 2,
-        angle: 60,
-        spread: 52,
-        origin: { x: 0.1, y: 0.7 },
-        colors,
-      });
-      confetti({
-        particleCount: 2,
-        angle: 120,
-        spread: 52,
-        origin: { x: 0.9, y: 0.7 },
-        colors,
-      });
-      if (Date.now() < end) {
-        rafId = requestAnimationFrame(frame);
-      }
-    };
-
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
   }, [reducedMotion]);
 
   // Smooth score count-up animation

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
+import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { Sparkles, Heart } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 
@@ -17,41 +17,14 @@ export function GiftCelebration({ reducedMotion = false }: GiftCelebrationProps)
   const { gift } = useSiteContent();
   useEffect(() => {
     if (reducedMotion) return;
-
-    const colors = ['#ffd6e0', '#fb7185', '#f43f5e', '#d4af37', '#fff8f0'];
-    const end = Date.now() + 1400;
-
-    // Initial centered burst
-    confetti({
-      particleCount: 60,
-      spread: 80,
-      origin: { y: 0.52 },
-      colors,
+    return fireSideConfetti({
+      durationMs: 1400,
+      initialBurstCount: 60,
+      particleCount: 2,
+      spread: 50,
+      originXOffset: 0.12,
+      originY: 0.68,
     });
-
-    let rafId = 0;
-    const frame = () => {
-      confetti({
-        particleCount: 2,
-        angle: 60,
-        spread: 50,
-        origin: { x: 0.12, y: 0.68 },
-        colors,
-      });
-      confetti({
-        particleCount: 2,
-        angle: 120,
-        spread: 50,
-        origin: { x: 0.88, y: 0.68 },
-        colors,
-      });
-      if (Date.now() < end) {
-        rafId = requestAnimationFrame(frame);
-      }
-    };
-
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
   }, [reducedMotion]);
 
   return (

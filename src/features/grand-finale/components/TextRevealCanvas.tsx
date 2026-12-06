@@ -42,12 +42,14 @@ export function TextRevealCanvas({
   const stageRef = useRef<FireworksStage>(stage);
   const reducedMotionRef = useRef<boolean>(reducedMotion);
   const revealStartAtRef = useRef<number | null>(null);
+  const syncLoopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     stageRef.current = stage;
     if (stage === 'text-reveal' && revealStartAtRef.current === null) {
       revealStartAtRef.current = performance.now();
     }
+    syncLoopRef.current?.();
   }, [stage]);
 
   useEffect(() => {
@@ -62,7 +64,12 @@ export function TextRevealCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isLowPower =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency > 0 &&
+      navigator.hardwareConcurrency <= 4;
 
     const particles: TextSparkleParticle[] = [];
 
@@ -138,9 +145,10 @@ export function TextRevealCanvas({
       }
 
       const imgData = oCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
-      const step = isCompact
+      const baseStep = isCompact
         ? FIREWORKS_CONFIG.particles.mobileTextSampleStep
         : FIREWORKS_CONFIG.particles.desktopTextSampleStep;
+      const step = isLowPower ? baseStep + 1 : baseStep;
 
       // Track horizontal min/max for exact left-to-right progressive ignition
       let minX = offCanvas.width;
@@ -186,32 +194,53 @@ export function TextRevealCanvas({
       }
     };
 
-    const resize = () => {
+    const setupCanvasSize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+      const isCompact = width < 640;
+      dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPower ? 1.25 : 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const resize = () => {
+      setupCanvasSize();
       sampleTextParticles();
     };
 
-    resize();
+    // Setup canvas dimensions immediately, defer expensive getImageData sampling off initial mount frame
+    setupCanvasSize();
+    const initSampleTimer = window.setTimeout(() => {
+      sampleTextParticles();
+    }, 120);
     window.addEventListener('resize', resize);
     window.visualViewport?.addEventListener('resize', resize);
 
     let rafId = 0;
+    let isRunning = false;
+
+    const shouldRenderStage = () => {
+      const s = stageRef.current;
+      return s === 'text-reveal' || s === 'grand-finale';
+    };
 
     const render = (now: number) => {
+      if (document.hidden || !shouldRenderStage()) {
+        isRunning = false;
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
       rafId = requestAnimationFrame(render);
       ctx.clearRect(0, 0, width, height);
 
-      const s = stageRef.current;
-      if (s !== 'text-reveal' && s !== 'grand-finale') {
-        return;
+      if (particles.length === 0) {
+        sampleTextParticles();
       }
+
+      const s = stageRef.current;
 
       const startAt = revealStartAtRef.current ?? now;
       const duration = reducedMotionRef.current
@@ -285,10 +314,31 @@ export function TextRevealCanvas({
       ctx.restore();
     };
 
-    rafId = requestAnimationFrame(render);
+    const syncLoop = () => {
+      if (document.hidden || !shouldRenderStage()) {
+        if (isRunning) {
+          cancelAnimationFrame(rafId);
+          isRunning = false;
+          ctx.clearRect(0, 0, width, height);
+        }
+        return;
+      }
+      if (!isRunning) {
+        isRunning = true;
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    syncLoopRef.current = syncLoop;
+    document.addEventListener('visibilitychange', syncLoop);
+    syncLoop();
 
     return () => {
+      syncLoopRef.current = null;
+      window.clearTimeout(initSampleTimer);
       cancelAnimationFrame(rafId);
+      isRunning = false;
+      document.removeEventListener('visibilitychange', syncLoop);
       window.removeEventListener('resize', resize);
       window.visualViewport?.removeEventListener('resize', resize);
     };

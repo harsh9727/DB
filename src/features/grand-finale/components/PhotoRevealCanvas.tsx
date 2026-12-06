@@ -50,12 +50,14 @@ export function PhotoRevealCanvas({
   const stageRef = useRef<FireworksStage>(stage);
   const reducedMotionRef = useRef<boolean>(reducedMotion);
   const revealStartAtRef = useRef<number | null>(null);
+  const syncLoopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     stageRef.current = stage;
     if (stage === 'photo-reveal' && revealStartAtRef.current === null) {
       revealStartAtRef.current = performance.now();
     }
+    syncLoopRef.current?.();
   }, [stage]);
 
   useEffect(() => {
@@ -70,7 +72,12 @@ export function PhotoRevealCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isLowPower =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency > 0 &&
+      navigator.hardwareConcurrency <= 4;
 
     // Offscreen image source (either loaded birthday-girl.jpg or graceful golden heart fallback)
     const sourceCanvas = document.createElement('canvas');
@@ -78,9 +85,27 @@ export function PhotoRevealCanvas({
     let imageAspect = 1.4;
     let isSourceReady = false;
     let currentRect: RectBounds = computePhotoRect(width, height, imageAspect);
+    let cachedAura: CanvasGradient | null = null;
 
     const particles: PhotoParticle[] = [];
     const edgeSparks: EdgeSpark[] = [];
+
+    const buildAuraGradient = () => {
+      const { x: rx, y: ry, w: rw, h: rh } = currentRect;
+      const auraRadius = Math.max(rw, rh) * 0.92;
+      const aura = ctx.createRadialGradient(
+        rx + rw / 2,
+        ry + rh / 2,
+        Math.min(rw, rh) * 0.18,
+        rx + rw / 2,
+        ry + rh / 2,
+        auraRadius
+      );
+      aura.addColorStop(0, 'rgba(254, 240, 138, 0.52)');
+      aura.addColorStop(0.45, 'rgba(244, 63, 94, 0.24)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      cachedAura = aura;
+    };
 
     const drawFallbackArtwork = () => {
       sourceCanvas.width = 480;
@@ -114,6 +139,7 @@ export function PhotoRevealCanvas({
       particles.length = 0;
 
       currentRect = computePhotoRect(width, height, imageAspect);
+      buildAuraGradient();
       const { x: rx, y: ry, w: rw, h: rh } = currentRect;
       if (rw <= 0 || rh <= 0) return;
 
@@ -127,9 +153,10 @@ export function PhotoRevealCanvas({
       const imgData = sCtx.getImageData(0, 0, rw, rh).data;
 
       const isCompact = width < 640;
-      const step = isCompact
+      const baseStep = isCompact
         ? FIREWORKS_CONFIG.particles.mobilePhotoSampleStep
         : FIREWORKS_CONFIG.particles.desktopPhotoSampleStep;
+      const step = isLowPower ? baseStep + 1 : baseStep;
 
       const originX = width / 2;
       const originY = ry + rh + 48;
@@ -191,7 +218,8 @@ export function PhotoRevealCanvas({
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+      const isCompact = width < 640;
+      dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPower ? 1.25 : 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -246,9 +274,21 @@ export function PhotoRevealCanvas({
     };
 
     let rafId = 0;
+    let isRunning = false;
     let prevTs = performance.now();
 
+    const shouldRenderStage = () => {
+      const s = stageRef.current;
+      return s === 'photo-reveal' || s === 'text-reveal' || s === 'grand-finale';
+    };
+
     const render = (now: number) => {
+      if (document.hidden || !shouldRenderStage()) {
+        isRunning = false;
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+
       rafId = requestAnimationFrame(render);
       const dt = Math.min((now - prevTs) / 16.6667, 2.5);
       prevTs = now;
@@ -256,10 +296,7 @@ export function PhotoRevealCanvas({
       ctx.clearRect(0, 0, width, height);
 
       const s = stageRef.current;
-      const isVisibleStage =
-        s === 'photo-reveal' || s === 'text-reveal' || s === 'grand-finale';
-
-      if (!isVisibleStage || !isSourceReady) return;
+      if (!isSourceReady) return;
 
       const startAt = revealStartAtRef.current ?? now;
       const duration = reducedMotionRef.current
@@ -274,27 +311,18 @@ export function PhotoRevealCanvas({
       const revealHeight = rh * horizonProgress;
       const revealTopY = ry + rh - revealHeight;
 
-      // 1. Seamless Warm Golden & Rose Halo Behind Photograph (full-bleed so zero rectangular edge appears)
+      // 1. Seamless Warm Golden & Rose Halo Behind Photograph (cached gradient)
       const glowAlpha = Math.min(1, rawProgress * 1.3);
-      ctx.save();
-      ctx.globalAlpha = glowAlpha * 0.7;
-      const auraRadius = Math.max(rw, rh) * 0.92;
-      const aura = ctx.createRadialGradient(
-        rx + rw / 2,
-        ry + rh / 2,
-        Math.min(rw, rh) * 0.18,
-        rx + rw / 2,
-        ry + rh / 2,
-        auraRadius
-      );
-      aura.addColorStop(0, 'rgba(254, 240, 138, 0.52)');
-      aura.addColorStop(0.45, 'rgba(244, 63, 94, 0.24)');
-      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(rx + rw / 2, ry + rh / 2, auraRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      if (cachedAura) {
+        ctx.save();
+        ctx.globalAlpha = glowAlpha * 0.7;
+        const auraRadius = Math.max(rw, rh) * 0.92;
+        ctx.fillStyle = cachedAura;
+        ctx.beginPath();
+        ctx.arc(rx + rw / 2, ry + rh / 2, auraRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // 2. Progressive Bottom-to-Top Image Reveal Clipped cleanly to Frame
       if (revealHeight > 2) {
@@ -358,21 +386,25 @@ export function PhotoRevealCanvas({
         ctx.restore();
       }
 
-      // 4. Double Luxury Champagne & Rose-Gold Rim + Twinkling Corner Stars
+      // 4. Double Luxury Champagne & Rose-Gold Rim + Twinkling Corner Stars (zero costly shadowBlur)
       if (rawProgress > 0.2) {
         const frameAlpha = Math.min(0.92, (rawProgress - 0.2) * 1.15);
         ctx.save();
+        ctx.globalAlpha = frameAlpha * 0.35;
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, rw, rh, 16);
+        ctx.stroke();
+
         ctx.globalAlpha = frameAlpha;
         ctx.strokeStyle = 'rgba(248, 241, 229, 0.9)';
         ctx.lineWidth = 3;
-        ctx.shadowColor = 'rgba(254, 240, 138, 0.75)';
-        ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.roundRect(rx, ry, rw, rh, 16);
         ctx.stroke();
 
         // Inner thin rose-gold hairline accent
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = 'rgba(230, 198, 135, 0.75)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -393,8 +425,6 @@ export function PhotoRevealCanvas({
             ctx.save();
             ctx.translate(c.cx, c.cy);
             ctx.fillStyle = '#fef08a';
-            ctx.shadowColor = '#ffd700';
-            ctx.shadowBlur = 12;
             ctx.beginPath();
             for (let k = 0; k < 8; k++) {
               const rad = k % 2 === 0 ? rOuter : rInner;
@@ -411,7 +441,7 @@ export function PhotoRevealCanvas({
       }
 
       if (rawProgress >= 0.85 && !reducedMotionRef.current) {
-        if (Math.random() < (s === 'photo-reveal' ? 0.85 : 0.35)) {
+        if (edgeSparks.length < 36 && Math.random() < (s === 'photo-reveal' ? 0.75 : 0.3)) {
           spawnPerimeterSpark();
         }
         ctx.save();
@@ -422,7 +452,8 @@ export function PhotoRevealCanvas({
           sp.y += sp.vy * dt;
           sp.alpha -= 0.025 * dt;
           if (sp.alpha <= 0) {
-            edgeSparks.splice(i, 1);
+            edgeSparks[i] = edgeSparks[edgeSparks.length - 1];
+            edgeSparks.pop();
             continue;
           }
           ctx.globalAlpha = sp.alpha;
@@ -435,10 +466,31 @@ export function PhotoRevealCanvas({
       }
     };
 
-    rafId = requestAnimationFrame(render);
+    const syncLoop = () => {
+      if (document.hidden || !shouldRenderStage()) {
+        if (isRunning) {
+          cancelAnimationFrame(rafId);
+          isRunning = false;
+          ctx.clearRect(0, 0, width, height);
+        }
+        return;
+      }
+      if (!isRunning) {
+        isRunning = true;
+        prevTs = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    syncLoopRef.current = syncLoop;
+    document.addEventListener('visibilitychange', syncLoop);
+    syncLoop();
 
     return () => {
+      syncLoopRef.current = null;
       cancelAnimationFrame(rafId);
+      isRunning = false;
+      document.removeEventListener('visibilitychange', syncLoop);
       window.removeEventListener('resize', resize);
       window.visualViewport?.removeEventListener('resize', resize);
     };

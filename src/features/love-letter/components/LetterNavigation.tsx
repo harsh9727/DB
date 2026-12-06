@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
+import { fireConfetti } from '@/lib/effects/confettiBurst';
 import { ArrowRight, Sparkles, Heart } from 'lucide-react';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 
@@ -29,7 +29,7 @@ export function LetterNavigation({
   onSkip,
 }: LetterNavigationProps) {
   const handleFinalCelebrate = () => {
-    confetti({
+    fireConfetti({
       particleCount: 70,
       spread: 85,
       origin: { y: 0.72 },

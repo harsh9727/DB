@@ -97,13 +97,20 @@ export function GiftBoxCanvas({
       return;
     }
 
+    const isCompactViewport = width < 640;
+    const isLowPower =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency > 0 &&
+      navigator.hardwareConcurrency <= 4;
+
     const handleContextLost = (e: Event) => {
       e.preventDefault();
       onWebGLErrorRef.current?.();
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompactViewport || isLowPower ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -114,11 +121,12 @@ export function GiftBoxCanvas({
     const ambientLight = new THREE.AmbientLight(0xfff1f4, 1.35);
     scene.add(ambientLight);
 
+    const shadowMapSize = isCompactViewport || isLowPower ? 512 : 1024;
     const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.2);
     keyLight.position.set(3.8, 6.5, 4.6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.mapSize.width = shadowMapSize;
+    keyLight.shadow.mapSize.height = shadowMapSize;
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 18;
     keyLight.shadow.camera.left = -3.5;
@@ -169,11 +177,17 @@ export function GiftBoxCanvas({
     const clock = new THREE.Clock();
     const lookTarget = new THREE.Vector3(0, 0.44, 0);
     let animId = 0;
+    let isDisposed = false;
+    let isAnimating = false;
 
     let hasSignaledReady = false;
     const animate = () => {
+      if (isDisposed || document.hidden) {
+        isAnimating = false;
+        return;
+      }
       animId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+      const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
       model.update(delta, elapsed);
@@ -202,10 +216,30 @@ export function GiftBoxCanvas({
       }
     };
 
-    animate();
+    const startLoop = () => {
+      if (isDisposed || isAnimating || document.hidden) return;
+      isAnimating = true;
+      clock.getDelta();
+      animId = requestAnimationFrame(animate);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animId);
+        isAnimating = false;
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startLoop();
 
     return () => {
+      isDisposed = true;
+      isAnimating = false;
       cancelAnimationFrame(animId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       resizeObserver?.disconnect();
       window.removeEventListener('resize', handleResize);
       model.dispose();
@@ -242,7 +276,7 @@ export function GiftBoxCanvas({
       {/* Animated Gift Loader until first 3D WebGL frame renders */}
       <AnimatePresence>
         {!isReady && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <div key="gift-loader-wrap" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
             <GiftLoader />
           </div>
         )}

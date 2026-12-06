@@ -9,9 +9,10 @@ export function createVanillaCakeInteriorTexture(): THREE.CanvasTexture {
   if (typeof document === 'undefined') {
     return new THREE.CanvasTexture({} as HTMLCanvasElement);
   }
+  const size = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = size;
+  canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   if (!ctx) {
@@ -20,26 +21,24 @@ export function createVanillaCakeInteriorTexture(): THREE.CanvasTexture {
 
   // Golden moist vanilla sponge cake base
   ctx.fillStyle = '#fcecc4';
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, size, size);
 
-  // Realistic moist vanilla sponge crumb texture (fine pores, golden crumb)
-  for (let i = 0; i < 4500; i++) {
-    const x = Math.random() * 512;
-    const y = Math.random() * 512;
-    const r = Math.random() * 2.2 + 0.3;
+  // Realistic moist vanilla sponge crumb texture (optimized count for fast initialization)
+  for (let i = 0; i < 950; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = Math.random() * 1.4 + 0.3;
     const tone = Math.random();
     if (tone > 0.65) {
-      ctx.fillStyle = 'rgba(235, 195, 130, 0.75)'; // Golden baked crumb
+      ctx.fillStyle = 'rgba(235, 195, 130, 0.75)';
     } else if (tone > 0.25) {
-      ctx.fillStyle = 'rgba(215, 170, 105, 0.6)'; // Sponge pore
+      ctx.fillStyle = 'rgba(215, 170, 105, 0.6)';
     } else if (tone > 0.08) {
-      ctx.fillStyle = 'rgba(255, 250, 235, 0.85)'; // Moist aerated crumb
+      ctx.fillStyle = 'rgba(255, 250, 235, 0.85)';
     } else {
-      ctx.fillStyle = 'rgba(90, 50, 20, 0.4)'; // Real vanilla bean speck
-      const beanR = Math.random() * 0.9 + 0.2;
-      ctx.beginPath();
-      ctx.arc(x, y, beanR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(90, 50, 20, 0.4)';
+      const beanR = Math.random() * 0.7 + 0.2;
+      ctx.fillRect(x, y, beanR * 1.5, beanR * 1.5);
       continue;
     }
     ctx.beginPath();
@@ -60,34 +59,27 @@ export function createVanillaCakeInteriorTexture(): THREE.CanvasTexture {
       grad.addColorStop(1, '#ffffff');
     }
     ctx.fillStyle = grad;
-    ctx.fillRect(0, y, 512, height);
+    ctx.fillRect(0, y, size, height);
 
-    // Subtle edge shading
     ctx.fillStyle = isStrawberry ? 'rgba(180, 20, 50, 0.25)' : 'rgba(220, 180, 130, 0.25)';
-    ctx.fillRect(0, y - 1, 512, 1);
-    ctx.fillRect(0, y + height, 512, 1);
+    ctx.fillRect(0, y - 1, size, 1);
+    ctx.fillRect(0, y + height, size, 1);
   };
 
-  // Layer 1: Strawberry compote ribbon
-  drawCreamLayer(160, 16, true);
-
-  // Layer 2: Sweet white vanilla cream filling
-  drawCreamLayer(250, 18, false);
-
-  // Layer 3: Strawberry compote ribbon
-  drawCreamLayer(340, 16, true);
+  drawCreamLayer(80, 8, true);
+  drawCreamLayer(125, 9, false);
+  drawCreamLayer(170, 8, true);
 
   // Top layer: Silky blush pink buttercream coating
-  const topGrad = ctx.createLinearGradient(0, 0, 0, 30);
+  const topGrad = ctx.createLinearGradient(0, 0, 0, 16);
   topGrad.addColorStop(0, '#fcdce4');
   topGrad.addColorStop(0.7, '#f9cad6');
   topGrad.addColorStop(1, '#fcdce4');
   ctx.fillStyle = topGrad;
-  ctx.fillRect(0, 0, 512, 30);
+  ctx.fillRect(0, 0, size, 16);
 
-  // Glossy highlight on top edge
   ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-  ctx.fillRect(0, 2, 512, 2);
+  ctx.fillRect(0, 1, size, 1.5);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;

@@ -14,7 +14,7 @@ interface ProgressIndicatorProps {
   onSelectStep?: (index: number) => void;
 }
 
-export function ProgressIndicator({
+export const ProgressIndicator = React.memo(function ProgressIndicator({
   steps,
   currentIndex,
   onBack,
@@ -89,4 +89,4 @@ export function ProgressIndicator({
       <div className="min-w-[44px] sm:w-28 flex justify-end flex-shrink-0" />
     </div>
   );
-}
+});

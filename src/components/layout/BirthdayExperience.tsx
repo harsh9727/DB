@@ -1,23 +1,59 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { SiteContentProvider } from '@/hooks/useSiteContent';
 import { useStepNavigation } from '@/hooks/useStepNavigation';
 import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
+import type { StepId } from '@/types/birthday.types';
 import { FloatingHearts } from '@/components/animations/FloatingHearts';
 import { ProgressIndicator } from '@/components/layout/ProgressIndicator';
 import { StepTransition } from '@/components/layout/StepTransition';
 import { PasswordScreen } from '@/features/secret-password';
-import { WelcomeScreen } from '@/features/welcome';
-import { CakeCuttingScreen } from '@/features/cake-cutting';
-import { PuzzleGame } from '@/features/image-puzzle';
-import { LoveQuizScreen } from '@/features/love-quiz';
-import { OneSpecialGiftScreen } from '@/features/special-gift';
-import { MemoriesScreen } from '@/features/memories';
-import { FireworksCelebrationScreen } from '@/features/grand-finale';
-import { VintageLetter } from '@/features/love-letter';
-import { ThankYouScreen } from '@/features/thank-you';
+
+const loadWelcomeScreen = () =>
+  import('@/features/welcome').then((m) => m.WelcomeScreen);
+const loadCakeCuttingScreen = () =>
+  import('@/features/cake-cutting').then((m) => m.CakeCuttingScreen);
+const loadPuzzleGame = () =>
+  import('@/features/image-puzzle').then((m) => m.PuzzleGame);
+const loadLoveQuizScreen = () =>
+  import('@/features/love-quiz').then((m) => m.LoveQuizScreen);
+const loadOneSpecialGiftScreen = () =>
+  import('@/features/special-gift').then((m) => m.OneSpecialGiftScreen);
+const loadMemoriesScreen = () =>
+  import('@/features/memories').then((m) => m.MemoriesScreen);
+const loadFireworksCelebrationScreen = () =>
+  import('@/features/grand-finale').then((m) => m.FireworksCelebrationScreen);
+const loadVintageLetter = () =>
+  import('@/features/love-letter').then((m) => m.VintageLetter);
+const loadThankYouScreen = () =>
+  import('@/features/thank-you').then((m) => m.ThankYouScreen);
+
+const WelcomeScreen = dynamic(loadWelcomeScreen, { loading: () => null });
+const CakeCuttingScreen = dynamic(loadCakeCuttingScreen, { loading: () => null });
+const PuzzleGame = dynamic(loadPuzzleGame, { loading: () => null });
+const LoveQuizScreen = dynamic(loadLoveQuizScreen, { loading: () => null });
+const OneSpecialGiftScreen = dynamic(loadOneSpecialGiftScreen, { loading: () => null });
+const MemoriesScreen = dynamic(loadMemoriesScreen, { loading: () => null });
+const FireworksCelebrationScreen = dynamic(loadFireworksCelebrationScreen, {
+  loading: () => null,
+});
+const VintageLetter = dynamic(loadVintageLetter, { loading: () => null });
+const ThankYouScreen = dynamic(loadThankYouScreen, { loading: () => null });
+
+const NEXT_STEP_PRELOADERS: Partial<Record<StepId, () => Promise<unknown>>> = {
+  welcome: loadWelcomeScreen,
+  cake: loadCakeCuttingScreen,
+  puzzle: loadPuzzleGame,
+  quiz: loadLoveQuizScreen,
+  gift: loadOneSpecialGiftScreen,
+  memories: loadMemoriesScreen,
+  fireworks: loadFireworksCelebrationScreen,
+  letter: loadVintageLetter,
+  thankyou: loadThankYouScreen,
+};
 
 interface BirthdayExperienceProps {
   initialContent?: SiteContentConfig;
@@ -25,7 +61,7 @@ interface BirthdayExperienceProps {
 
 /**
  * Top-level Birthday Surprise journey orchestrator rendering all 10 interactive steps
- * atop the unified Screen 1 burgundy theme, with live CMS syncing and session persistence.
+ * atop the unified Screen 1 burgundy theme, loading heavy step modules on demand.
  */
 export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) {
   const {
@@ -42,6 +78,21 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
     handlePasswordSuccess,
   } = useStepNavigation(initialContent);
 
+  // Idle-prefetch only the immediate next step chunk so navigation feels instant
+  // without downloading unrelated heavy 3D/canvas bundles on Step 01.
+  useEffect(() => {
+    const nextStep = activeSteps[safeStepIndex + 1];
+    if (!nextStep) return;
+    const preloader = NEXT_STEP_PRELOADERS[nextStep.id];
+    if (!preloader) return;
+
+    const timer = window.setTimeout(() => {
+      preloader().catch(() => {});
+    }, 850);
+
+    return () => window.clearTimeout(timer);
+  }, [activeSteps, safeStepIndex]);
+
   return (
     <SiteContentProvider content={content}>
       <main className="relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] overflow-hidden bg-burgundy-velvet select-none">
@@ -52,6 +103,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
             alt="Romantic Background"
             fill
             priority
+            sizes="100vw"
             className="object-cover object-center opacity-25 scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />

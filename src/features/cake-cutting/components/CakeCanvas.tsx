@@ -103,13 +103,20 @@ export function CakeCanvas({
       }
     }
 
+    const isCompactViewport = container.clientWidth < 640;
+    const isLowPower =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency > 0 &&
+      navigator.hardwareConcurrency <= 4;
+
     const handleContextLost = (e: Event) => {
       e.preventDefault();
       setHasWebGLError(true);
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompactViewport || isLowPower ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -120,11 +127,12 @@ export function CakeCanvas({
     const ambientLight = new THREE.AmbientLight(0xffe6eb, 1.1);
     scene.add(ambientLight);
 
+    const shadowMapSize = isCompactViewport || isLowPower ? 512 : 1024;
     const mainLight = new THREE.DirectionalLight(0xfffaee, 2.5);
     mainLight.position.set(4, 9, 5);
     mainLight.castShadow = true;
-    mainLight.shadow.mapSize.width = 1024;
-    mainLight.shadow.mapSize.height = 1024;
+    mainLight.shadow.mapSize.width = shadowMapSize;
+    mainLight.shadow.mapSize.height = shadowMapSize;
     mainLight.shadow.bias = -0.001;
     scene.add(mainLight);
 
@@ -179,15 +187,17 @@ export function CakeCanvas({
     let isCuttingActive = false;
     let cutFinished = false;
 
+    let containerRect = container.getBoundingClientRect();
+
     const handlePointerMove = (e: MouseEvent | TouchEvent) => {
       const point = 'touches' in e ? e.touches[0] : e;
       if (!point) return;
       const clientX = point.clientX;
       const clientY = point.clientY;
-      const rect = container.getBoundingClientRect();
+      const rect = containerRect;
 
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
 
       // Only allow knife cutting if stage is KNIFE_READY or CUTTING!
       if ((stageRef.current === 'KNIFE_READY' || stageRef.current === 'CUTTING') && isCuttingActive && !cutFinished) {
@@ -213,6 +223,7 @@ export function CakeCanvas({
     };
 
     const handlePointerDown = () => {
+      containerRect = container.getBoundingClientRect();
       // If clicked on "Pick Up the Cake Knife" screen, trigger knife pickup
       if (stageRef.current === 'BLOWN') {
         if (onKnifePickedUp) {
@@ -232,8 +243,8 @@ export function CakeCanvas({
       }
     };
 
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp);
 
     // 7. Resize Handler
@@ -241,21 +252,28 @@ export function CakeCanvas({
       if (!container) return;
       const width = Math.max(container.clientWidth, 1);
       const height = Math.max(container.clientHeight, 1);
+      containerRect = container.getBoundingClientRect();
       const asp = width / height;
       camera.aspect = asp;
       camera.position.z = getResponsiveCamZ(asp);
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 640 || isLowPower ? 1.5 : 2));
       renderer.setSize(width, height);
     };
     window.addEventListener('resize', handleResize);
 
-    // 8. Animation Loop
-    let clock = new THREE.Clock();
-    let animationFrameId: number;
+    // 8. Animation Loop (pauses cleanly when browser tab is hidden)
+    const clock = new THREE.Clock();
+    let animationFrameId = 0;
+    let isAnimating = false;
 
     const animate = () => {
+      if (isDisposed || document.hidden) {
+        isAnimating = false;
+        return;
+      }
       animationFrameId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+      const delta = Math.min(clock.getDelta(), 0.05);
       const time = clock.getElapsedTime();
 
       // Update Cupcake & Sparkler fireworks
@@ -320,12 +338,31 @@ export function CakeCanvas({
       renderer.render(scene, camera);
     };
 
-    animate();
+    const startLoop = () => {
+      if (isDisposed || isAnimating || document.hidden) return;
+      isAnimating = true;
+      clock.getDelta();
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animationFrameId);
+        isAnimating = false;
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startLoop();
 
     return () => {
       isDisposed = true;
+      isAnimating = false;
       window.clearTimeout(readyFallbackTimer);
       cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);

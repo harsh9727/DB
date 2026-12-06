@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import confetti from 'canvas-confetti';
+import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { AnimatePresence } from 'framer-motion';
 import type { CakeStage } from './CakeCanvas';
 import { CakeOverlayUI } from './CakeOverlayUI';
@@ -89,32 +89,14 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
 
   const handleCutComplete = () => {
     setStage('CELEBRATION');
-
-    // Trigger celebratory confetti burst
-    const end = Date.now() + 1500;
-    const colors = ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'];
-
-    const frame = () => {
-      confetti({
-        particleCount: 4,
-        angle: 60,
-        spread: 60,
-        origin: { x: 0.1, y: 0.7 },
-        colors,
-      });
-      confetti({
-        particleCount: 4,
-        angle: 120,
-        spread: 60,
-        origin: { x: 0.9, y: 0.7 },
-        colors,
-      });
-
-      if (Date.now() < end) {
-        requestAnimationFrame(frame);
-      }
-    };
-    frame();
+    fireSideConfetti({
+      durationMs: 1500,
+      particleCount: 4,
+      spread: 60,
+      originXOffset: 0.1,
+      originY: 0.7,
+      colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
+    });
   };
 
   const handleNextStep = () => {

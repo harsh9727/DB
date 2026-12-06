@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Stars, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
-import confetti from 'canvas-confetti';
+import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 import { StepModal } from '@/components/ui/StepModal';
@@ -23,19 +23,14 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    const end = Date.now() + 1200;
-    const colors = ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'];
-    let rafId = 0;
-
-    const frame = () => {
-      confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, colors });
-      confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, colors });
-      if (Date.now() < end) {
-        rafId = requestAnimationFrame(frame);
-      }
-    };
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
+    return fireSideConfetti({
+      durationMs: 1200,
+      particleCount: 3,
+      spread: 55,
+      originXOffset: 0,
+      originY: 0.7,
+      colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
+    });
   }, []);
 
   const handleNextClick = () => {
@@ -58,6 +53,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             muted
             loop
             playsInline
+            preload="metadata"
             onLoadedData={() => setVideoLoaded(true)}
             onError={() => setVideoError(true)}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
@@ -72,6 +68,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             alt="Romantic Welcome Scene"
             fill
             priority
+            sizes="100vw"
             className="object-cover object-center opacity-30 transition-opacity duration-1000"
             onError={() => setImageError(true)}
           />

@@ -7,6 +7,7 @@ const nextConfig = {
   experimental: {
     cpus: 1,
     webpackBuildWorker: false,
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
 };
 
