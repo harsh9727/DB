@@ -273,10 +273,10 @@ export function QuizQuestionScreen({
 
               <RomanticButton
                 onClick={handleNextQuestion}
-                className="min-h-[44px] sm:px-7 py-2 sm:py-2.5 text-xs sm:text-sm"
+                className="!min-h-[38px] sm:!min-h-[40px] px-5 sm:px-6 !py-2 text-xs sm:text-sm"
               >
                 <span>{isLastQuestion ? 'See Results ❤️' : 'Next Question'}</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </RomanticButton>
             </m.div>
           )}

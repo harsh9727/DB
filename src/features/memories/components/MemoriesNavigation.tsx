@@ -16,10 +16,10 @@ export function MemoriesNavigation({ onContinue }: MemoriesNavigationProps) {
       <RomanticButton
         onClick={onContinue}
         size="md"
-        className="max-w-[92vw] px-6 sm:px-9 text-xs sm:text-sm"
+        className="!min-h-[40px] sm:!min-h-[42px] max-w-[92vw] px-5 sm:px-7 !py-2 text-xs sm:text-sm"
       >
         {memories.continueButtonLabel}
-        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:translate-x-1" />
       </RomanticButton>
 
       <span className="text-[10px] sm:text-[11px] text-rose-200/85 font-sans tracking-wide flex items-center justify-center gap-1">

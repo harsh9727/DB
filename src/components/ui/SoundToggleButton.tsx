@@ -27,7 +27,7 @@ export function SoundToggleButton({
       className={`pointer-events-auto inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-all cursor-pointer ${
         variant === 'inline'
           ? 'min-h-[42px] px-3.5 py-2'
-          : 'min-h-[38px] sm:min-h-[40px] min-w-[38px] px-2.5 sm:px-3.5 py-1.5'
+          : 'min-h-[30px] sm:min-h-[32px] min-w-[32px] px-2 sm:px-3 py-1'
       }`}
     >
       {isMuted ? (

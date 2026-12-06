@@ -28,7 +28,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
       className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-1 sm:gap-3 px-2 sm:px-6 pointer-events-none"
     >
       {/* Back button */}
-      <div className="w-[64px] sm:w-28 flex items-center justify-start flex-shrink-0">
+      <div className="w-[56px] sm:w-24 flex items-center justify-start flex-shrink-0">
         {canGoBack && onBack && (
           <m.button
             initial={{ opacity: 0, x: -10 }}
@@ -37,10 +37,10 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={onBack}
-            className="pointer-events-auto inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1 rounded-full px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-colors whitespace-nowrap cursor-pointer"
+            className="pointer-events-auto inline-flex min-h-[30px] sm:min-h-[32px] items-center gap-0.5 sm:gap-1 rounded-full px-2 sm:px-3 py-1 text-[10.5px] sm:text-[11px] font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-colors whitespace-nowrap cursor-pointer"
             aria-label="Previous step"
           >
-            <ChevronLeft className="h-3.5 w-3.5 flex-shrink-0" />
+            <ChevronLeft className="h-3 w-3 sm:h-3.5 sm:w-3.5 flex-shrink-0" />
             <span>Back</span>
           </m.button>
         )}
@@ -86,7 +86,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
       </div>
 
       {/* Right spacer matching left slot width for symmetry & top-right sound toggle clearance */}
-      <div className="w-[64px] sm:w-28 flex justify-end flex-shrink-0" />
+      <div className="w-[56px] sm:w-24 flex justify-end flex-shrink-0" />
     </div>
   );
 });

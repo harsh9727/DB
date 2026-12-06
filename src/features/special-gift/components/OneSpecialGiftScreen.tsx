@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { GiftStage } from '../constants/giftContent';
 import { giftAudio } from '../utils/giftAudio';
+import { SoundToggleButton } from '@/components/ui/SoundToggleButton';
 import { GiftIntro } from './GiftIntro';
 import { GiftCelebration } from './GiftCelebration';
 import { GiftSurpriseReveal } from './GiftSurpriseReveal';
@@ -130,6 +131,13 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(90vw,480px)] w-[min(90vw,480px)] sm:h-[620px] sm:w-[620px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,228,230,0.18)_0%,_rgba(251,191,36,0.14)_35%,_transparent_72%)] blur-2xl" />
             </div>
 
+            {/* Top-Right Floating Sound Toggle matching GiftIntro & other screens */}
+            <SoundToggleButton
+              isMuted={isMuted}
+              onToggle={handleToggleMute}
+              ariaLabel={isMuted ? 'Unmute gift sound effects' : 'Mute gift sound effects'}
+            />
+
             {/* Celebration Heading */}
             <div className="relative z-20 flex-shrink-0 pt-1">
               <GiftCelebration reducedMotion={reducedMotion} />
@@ -140,13 +148,9 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
               <GiftSurpriseReveal />
             </div>
 
-            {/* Navigation: Continue CTA + Sound Toggle */}
+            {/* Navigation: Primary Continue CTA */}
             <div className="relative z-30 flex-shrink-0 pt-1">
-              <GiftNavigation
-                onContinue={onNext}
-                isMuted={isMuted}
-                onToggleMute={handleToggleMute}
-              />
+              <GiftNavigation onContinue={onNext} />
             </div>
           </m.div>
         )}
