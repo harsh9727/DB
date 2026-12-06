@@ -43,7 +43,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Background with local image & gradient overlay */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         {!imageError && (
@@ -74,7 +74,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
           ease: [0.16, 1, 0.3, 1],
           x: { duration: 0.5 },
         }}
-        className="glass-romantic-card relative z-20 my-auto w-full max-w-[520px] rounded-3xl p-5 sm:p-10 md:p-11 shadow-2xl"
+        className="glass-romantic-card relative z-20 my-auto w-full max-w-[520px] overflow-hidden rounded-3xl p-5 sm:p-10 md:p-11 shadow-2xl"
       >
         <div className="pointer-events-none absolute -top-12 -left-12 h-36 w-36 rounded-full bg-rose-500/20 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-champagne-gold/15 blur-2xl" />
@@ -155,13 +155,13 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
 
             <RomanticButton
               type="submit"
-              size="lg"
+              size="md"
               fullWidth
               hoverScale={1.02}
-              className="h-12 sm:h-14 md:h-16 font-bold"
+              className="!min-h-[44px] h-11 sm:h-12 md:h-[52px] px-5 sm:px-8 py-2 text-sm sm:text-[15px] font-bold"
             >
               <span>Unlock My Surprise</span>
-              <Heart className="h-4.5 w-4.5 sm:h-5 sm:w-5 fill-current transition-transform duration-300 group-hover:scale-125" />
+              <Heart className="h-4 w-4 sm:h-4.5 sm:w-4.5 fill-current transition-transform duration-300 group-hover:scale-125" />
             </RomanticButton>
           </form>
 
