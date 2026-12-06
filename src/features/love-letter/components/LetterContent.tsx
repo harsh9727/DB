@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { LetterParagraph } from '../constants/letterContent';
 
 interface LetterContentProps {
@@ -90,7 +90,7 @@ export function LetterContent({
         <p className="mb-2 sm:mb-3 text-[13.5px] sm:text-[16px] md:text-[17px] leading-relaxed text-[#5c2828]">
           <span>{visibleSalutation}</span>
           {isTypingSalutation && (
-            <motion.span
+            <m.span
               animate={{ opacity: [1, 0, 1] }}
               transition={{ duration: 0.7, repeat: Infinity }}
               className="ml-0.5 inline-block h-3.5 w-[1.5px] bg-[#6b3a28] align-middle"
@@ -143,7 +143,7 @@ export function LetterContent({
                 )
               )}
               {isTypingThis && (
-                <motion.span
+                <m.span
                   animate={{ opacity: [1, 0, 1] }}
                   transition={{ duration: 0.7, repeat: Infinity }}
                   className="ml-0.5 inline-block h-3.5 w-[1.5px] bg-[#6b3a28] align-middle"

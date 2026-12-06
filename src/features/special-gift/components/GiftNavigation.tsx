@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowRight, ChevronLeft } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { RomanticButton } from '@/components/ui/RomanticButton';
@@ -28,7 +28,7 @@ export function GiftNavigation({
 }: GiftNavigationProps) {
   const { gift } = useSiteContent();
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.35, duration: 0.55 }}
@@ -51,6 +51,6 @@ export function GiftNavigation({
       </RomanticButton>
 
       <SoundToggleButton isMuted={isMuted} onToggle={onToggleMute} variant="inline" />
-    </motion.div>
+    </m.div>
   );
 }

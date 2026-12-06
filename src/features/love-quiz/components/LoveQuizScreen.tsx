@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -81,7 +81,7 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(90vw,460px)] w-[min(90vw,460px)] sm:h-[600px] sm:w-[600px] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,228,230,0.20)_0%,_rgba(251,113,133,0.16)_38%,_transparent_72%)] blur-2xl" />
 
         {DECOR_HEARTS.map((item) => (
-          <motion.div
+          <m.div
             key={item.id}
             animate={
               reducedMotion
@@ -105,7 +105,7 @@ export function LoveQuizScreen({ onNext }: LoveQuizScreenProps) {
             ) : (
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold/75" />
             )}
-          </motion.div>
+          </m.div>
         ))}
       </div>
 

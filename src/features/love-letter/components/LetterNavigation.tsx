@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { fireConfetti } from '@/lib/effects/confettiBurst';
 import { ArrowRight, Sparkles, Heart } from 'lucide-react';
 import { RomanticButton } from '@/components/ui/RomanticButton';
@@ -41,7 +41,7 @@ export function LetterNavigation({
     <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-1 min-h-[44px] select-none">
       <AnimatePresence mode="popLayout">
         {!isComplete ? (
-          <motion.div
+          <m.div
             key="typing-controls"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -57,9 +57,9 @@ export function LetterNavigation({
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
               <span>{skipLabel}</span>
             </button>
-          </motion.div>
+          </m.div>
         ) : isFinalStep ? (
-          <motion.div
+          <m.div
             key="completed-final"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -79,9 +79,9 @@ export function LetterNavigation({
                 <Sparkles className="h-3.5 w-3.5 text-champagne-light" />
               </span>
             </RomanticButton>
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="completed-controls"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -100,7 +100,7 @@ export function LetterNavigation({
                 <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             </RomanticButton>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

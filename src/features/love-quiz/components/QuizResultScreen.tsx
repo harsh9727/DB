@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { Heart, Sparkles, ArrowRight, Trophy } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -76,7 +76,7 @@ export function QuizResultScreen({
   }, [score, reducedMotion]);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, scale: 0.92, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
@@ -96,7 +96,7 @@ export function QuizResultScreen({
 
       {/* Animated Circular Score Showcase */}
       <div className="relative mx-auto mb-4 flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
-        <motion.div
+        <m.div
           animate={
             reducedMotion
               ? undefined
@@ -118,14 +118,14 @@ export function QuizResultScreen({
       </div>
 
       {/* Dynamic Score-Based Heading */}
-      <motion.h2
+      <m.h2
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.5 }}
         className="mb-3 font-playfair italic text-xl sm:text-3xl font-semibold text-cream-50 leading-snug text-glow"
       >
         {scoreMessage}
-      </motion.h2>
+      </m.h2>
 
       {/* Stats Summary Pills: Correct, Wrong & Total */}
       <div className="mx-auto mb-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
@@ -151,20 +151,20 @@ export function QuizResultScreen({
       </div>
 
       {/* Final Romantic Message */}
-      <motion.p
+      <m.p
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.55 }}
         className="mx-auto mb-6 max-w-md text-xs sm:text-sm md:text-[15px] font-light text-rose-100/95 leading-relaxed font-sans"
       >
         {quiz.finalMessage}
-      </motion.p>
+      </m.p>
 
       {/* Continue to Step 09 CTA Button */}
       <RomanticButton onClick={onContinue}>
         <span>{quiz.continueButtonLabel}</span>
         <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
       </RomanticButton>
-    </motion.div>
+    </m.div>
   );
 }

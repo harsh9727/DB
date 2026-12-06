@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, Check, ArrowRight } from 'lucide-react';
 import type { QuizQuestion } from '../constants/quizContent';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -119,7 +119,7 @@ export function QuizQuestionScreen({
     (feedback === 'selected' || feedback === 'correct') && selectedIndex !== null;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -16 }}
@@ -146,7 +146,7 @@ export function QuizQuestionScreen({
 
         {/* Animated Progress Bar */}
         <div className="h-2 w-full overflow-hidden rounded-full bg-burgundy-velvet/80 border border-rose-300/20">
-          <motion.div
+          <m.div
             initial={false}
             animate={{ width: `${progressPercentage}%` }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -157,7 +157,7 @@ export function QuizQuestionScreen({
 
       {/* Animated Question Content Transition */}
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={question.id}
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 22 }}
           animate={{ opacity: 1, x: 0 }}
@@ -180,7 +180,7 @@ export function QuizQuestionScreen({
               const wasWrongAttempt = wrongAttempts.includes(idx);
 
               return (
-                <motion.button
+                <m.button
                   key={`${question.id}-opt-${idx}`}
                   type="button"
                   disabled={isInteractionLocked}
@@ -233,27 +233,27 @@ export function QuizQuestionScreen({
 
                   {/* Selected / Correct Heart Pop Effect */}
                   {isHighlighted && (
-                    <motion.span
+                    <m.span
                       initial={{ scale: 0, rotate: -15 }}
                       animate={{ scale: [0, 1.3, 1], rotate: 0 }}
                       transition={{ duration: 0.4 }}
                       className="flex-shrink-0 text-rose-300"
                     >
                       <Heart className="h-4 w-4 fill-current drop-shadow" />
-                    </motion.span>
+                    </m.span>
                   )}
-                </motion.button>
+                </m.button>
               );
             })}
           </div>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       {/* Live Feedback & Next Question Button */}
       <div className="relative z-10 mt-5 flex min-h-[46px] flex-col sm:flex-row items-center justify-center gap-3">
         <AnimatePresence mode="wait">
           {canAdvance && (
-            <motion.div
+            <m.div
               key="feedback-confirmed"
               initial={{ opacity: 0, scale: 0.94, y: 6 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -278,11 +278,11 @@ export function QuizQuestionScreen({
                 <span>{isLastQuestion ? 'See Results ❤️' : 'Next Question'}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </RomanticButton>
-            </motion.div>
+            </m.div>
           )}
 
           {feedback === 'incorrect' && (
-            <motion.div
+            <m.div
               key="feedback-incorrect"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -294,11 +294,11 @@ export function QuizQuestionScreen({
               {quiz.allowUnlimitedRetries && (
                 <span className="text-[11px] text-rose-200/70">• Try another one</span>
               )}
-            </motion.div>
+            </m.div>
           )}
 
           {feedback === 'idle' && (
-            <motion.p
+            <m.p
               key="feedback-idle"
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.8 }}
@@ -306,10 +306,10 @@ export function QuizQuestionScreen({
               className="text-[11px] sm:text-xs font-light text-rose-200/75"
             >
               Pick the answer straight from your heart ✨
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

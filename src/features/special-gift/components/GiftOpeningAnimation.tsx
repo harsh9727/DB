@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import type { GiftStage } from '../constants/giftContent';
 
@@ -33,7 +33,7 @@ export function GiftOpeningAnimation({ stage }: GiftOpeningAnimationProps) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible">
       {/* Conical Golden Light Beam emerging upward from the open box */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scaleY: 0.2, scaleX: 0.4 }}
         animate={{ opacity: [0, 0.95, 0.78], scaleY: [0.2, 1.15, 1.05], scaleX: [0.4, 1.1, 1] }}
         transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
@@ -45,7 +45,7 @@ export function GiftOpeningAnimation({ stage }: GiftOpeningAnimationProps) {
       />
 
       {/* Warm Central Golden Glow Halo */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.4 }}
         animate={{ opacity: [0, 1, 0.85], scale: [0.4, 1.4, 1.25] }}
         transition={{ duration: 1.1, ease: 'easeOut' }}
@@ -54,7 +54,7 @@ export function GiftOpeningAnimation({ stage }: GiftOpeningAnimationProps) {
 
       {/* Rising Golden Sparkles & Floating Hearts */}
       {FLOATING_SPARKS.map((spark) => (
-        <motion.div
+        <m.div
           key={spark.id}
           initial={{ opacity: 0, x: 0, y: 10, scale: 0.3 }}
           animate={{
@@ -79,7 +79,7 @@ export function GiftOpeningAnimation({ stage }: GiftOpeningAnimationProps) {
           ) : (
             <Sparkles className={`${spark.size} text-amber-200 drop-shadow-[0_0_8px_rgba(253,224,71,0.9)]`} />
           )}
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

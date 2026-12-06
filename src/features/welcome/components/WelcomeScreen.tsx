@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Sparkles, Stars, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { fireSideConfetti } from '@/lib/effects/confettiBurst';
@@ -80,13 +80,13 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
       </div>
 
       {/* Main Glass Content Box */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.9, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="glass-romantic-card relative z-20 mx-auto my-auto w-full max-w-2xl rounded-3xl px-5 sm:px-10 md:px-12 py-6 sm:py-9 text-center shadow-2xl"
       >
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
@@ -95,18 +95,18 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
           <span className="truncate">{general.welcomeBadge}</span>
           <Stars className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold" />
-        </motion.div>
+        </m.div>
 
-        <motion.h1
+        <m.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.7 }}
           className="mb-3 sm:mb-5 font-playfair italic text-[clamp(1.75rem,7.2vw,3.75rem)] font-semibold tracking-normal text-cream-50 leading-[1.18] sm:leading-[1.22] text-glow"
         >
           {general.welcomeMessage}
-        </motion.h1>
+        </m.h1>
 
-        <motion.div
+        <m.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.45, duration: 0.7 }}
@@ -115,18 +115,18 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           <div className="h-px w-12 sm:w-24 bg-gradient-to-r from-transparent via-rose-400/50 to-rose-400" />
           <Heart className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-rose-400 animate-heart-pulse drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" fill="currentColor" />
           <div className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent via-rose-400/50 to-rose-400" />
-        </motion.div>
+        </m.div>
 
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.7 }}
           className="mx-auto max-w-lg text-sm sm:text-base md:text-lg font-light text-rose-100/90 leading-relaxed font-sans"
         >
           {general.welcomeSubtitle}
-        </motion.p>
+        </m.p>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.65, duration: 0.7 }}
@@ -136,8 +136,8 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             <span className="whitespace-nowrap">{general.welcomeCtaLabel}</span>
             <ArrowRight className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
           </RomanticButton>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
 
       <StepModal
         isOpen={showCelebrationModal}

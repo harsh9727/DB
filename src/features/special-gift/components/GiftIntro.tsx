@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import type { GiftStage } from '../constants/giftContent';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -66,7 +66,7 @@ export function GiftIntro({
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
@@ -84,7 +84,7 @@ export function GiftIntro({
 
         {/* Subtle Floating Golden Sparkles & Small Hearts */}
         {AMBIENT_ACCENTS.map((item) => (
-          <motion.div
+          <m.div
             key={item.id}
             animate={
               reducedMotion
@@ -108,7 +108,7 @@ export function GiftIntro({
             ) : (
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold/75" />
             )}
-          </motion.div>
+          </m.div>
         ))}
       </div>
 
@@ -120,7 +120,7 @@ export function GiftIntro({
       />
 
       {/* Top Heading & Subtitle (fades gently when gift rises above box to give full center stage) */}
-      <motion.header
+      <m.header
         initial={{ opacity: 0, y: -14 }}
         animate={
           isGiftRisingOrRotating
@@ -136,7 +136,7 @@ export function GiftIntro({
         <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-base font-light text-rose-100/90 leading-relaxed max-w-md">
           {gift.introSubtitle}
         </p>
-      </motion.header>
+      </m.header>
 
       {/* Center 3D Gift Box Stage + Golden Light Burst */}
       <div className="relative z-20 flex flex-1 items-center justify-center w-full my-1 sm:my-2">
@@ -153,7 +153,7 @@ export function GiftIntro({
       {/* Bottom Tap Instruction (no unnecessary buttons) */}
       <div className="relative z-20 flex flex-col items-center justify-center min-h-[44px] flex-shrink-0">
         {isIntro && (
-          <motion.button
+          <m.button
             type="button"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: [0.8, 1, 0.8], y: 0 }}
@@ -165,20 +165,20 @@ export function GiftIntro({
             className="glass-romantic cursor-pointer inline-flex min-h-[44px] max-w-[92vw] items-center justify-center rounded-full px-4 sm:px-5 py-2 text-center text-xs sm:text-sm font-medium text-champagne-light border border-champagne/30 shadow-lg"
           >
             {gift.tapInstruction}
-          </motion.button>
+          </m.button>
         )}
 
         {isUnwrapping && (
-          <motion.p
+          <m.p
             key={stage}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-xs sm:text-sm font-serif italic text-champagne tracking-wide"
           >
             {getStatusMessage()}
-          </motion.p>
+          </m.p>
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

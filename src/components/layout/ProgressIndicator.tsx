@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ChevronLeft, Heart } from 'lucide-react';
 import type { StepDefinition } from '@/types/birthday.types';
 
@@ -30,7 +30,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
       {/* Back button */}
       <div className="min-w-[56px] sm:w-28 flex items-center justify-start flex-shrink-0">
         {canGoBack && onBack && (
-          <motion.button
+          <m.button
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -10 }}
@@ -42,7 +42,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
           >
             <ChevronLeft className="h-3.5 w-3.5 flex-shrink-0" />
             <span>Back</span>
-          </motion.button>
+          </m.button>
         )}
       </div>
 

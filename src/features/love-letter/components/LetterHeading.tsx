@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart } from 'lucide-react';
 
 interface LetterHeadingProps {
@@ -14,7 +14,7 @@ interface LetterHeadingProps {
  */
 export function LetterHeading({ title }: LetterHeadingProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.75, delay: 0.25, ease: 'easeOut' }}
@@ -32,6 +32,6 @@ export function LetterHeading({ title }: LetterHeadingProps) {
         />
         <span className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent via-[#8c5e42]/55 to-[#8c5e42]/75" />
       </div>
-    </motion.div>
+    </m.div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Sparkles, ArrowRight } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { RomanticButton } from '@/components/ui/RomanticButton';
@@ -17,7 +17,7 @@ interface QuizIntroScreenProps {
 export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScreenProps) {
   const { quiz } = useSiteContent();
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, scale: 0.94, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: -16 }}
@@ -29,7 +29,7 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
       <div className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-champagne-gold/15 blur-2xl" />
 
       {/* Top Decorative Badge */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.5 }}
@@ -38,11 +38,11 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
         <span className="truncate">{quiz.introBadge}</span>
         <Heart className="h-3.5 w-3.5 flex-shrink-0 text-rose-400 fill-current" />
-      </motion.div>
+      </m.div>
 
       {/* Animated Heart-Themed Visual */}
       <div className="relative mx-auto mb-4 sm:mb-5 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center">
-        <motion.div
+        <m.div
           animate={
             reducedMotion
               ? undefined
@@ -56,20 +56,20 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
         />
 
         {/* Floating mini orbiting sparkles/hearts */}
-        <motion.div
+        <m.div
           animate={reducedMotion ? undefined : { y: [0, -6, 0], opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
           className="absolute -top-1 -left-2 text-champagne-gold"
         >
           <Sparkles className="h-4 w-4" />
-        </motion.div>
-        <motion.div
+        </m.div>
+        <m.div
           animate={reducedMotion ? undefined : { y: [0, -5, 0], opacity: [0.6, 1, 0.6] }}
           transition={{ duration: 2.5, delay: 0.6, repeat: Infinity, ease: 'easeInOut' }}
           className="absolute -bottom-1 -right-2 text-rose-300"
         >
           <Heart className="h-4 w-4 fill-current" />
-        </motion.div>
+        </m.div>
 
         <div className="relative flex h-18 w-18 h-[72px] w-[72px] items-center justify-center rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-pink-400 text-white shadow-xl shadow-rose-500/40 ring-1 ring-white/35">
           <Heart
@@ -84,14 +84,14 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
       </div>
 
       {/* Quiz Heading */}
-      <motion.h1
+      <m.h1
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.22, duration: 0.6 }}
         className="mb-2.5 font-playfair italic text-[clamp(1.4rem,6vw,2.25rem)] font-semibold tracking-normal text-cream-50 leading-tight text-glow"
       >
         {quiz.title}
-      </motion.h1>
+      </m.h1>
 
       {/* Ornamental Divider */}
       <div className="my-3.5 flex items-center justify-center gap-3">
@@ -101,20 +101,20 @@ export function QuizIntroScreen({ onStart, reducedMotion = false }: QuizIntroScr
       </div>
 
       {/* Description */}
-      <motion.p
+      <m.p
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.6 }}
         className="mx-auto mb-5 sm:mb-6 max-w-md text-xs sm:text-base font-light text-rose-100/90 leading-relaxed font-sans"
       >
         {quiz.introDescription}
-      </motion.p>
+      </m.p>
 
       {/* Primary Button */}
       <RomanticButton onClick={onStart}>
         <span>{quiz.startButtonLabel}</span>
         <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
       </RomanticButton>
-    </motion.div>
+    </m.div>
   );
 }

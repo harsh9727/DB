@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { useLoveLetter } from '../hooks/useLoveLetter';
@@ -39,7 +39,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
   } = useLoveLetter(letter);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.65, ease: 'easeOut' }}
@@ -52,7 +52,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
       <LetterDecorations />
 
       <div className="relative z-20 flex-1 w-full flex items-center justify-center min-h-0 py-1">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -82,7 +82,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
               className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
             >
               <AnimatePresence mode="popLayout">
-                <motion.div
+                <m.div
                   key={safePageIndex}
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -109,7 +109,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
                       visible={isCurrentPageComplete}
                     />
                   )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
 
@@ -126,7 +126,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
               onSelectPage={goToPage}
             />
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       <div className="relative z-30 w-full flex justify-center flex-shrink-0 pt-1">
@@ -139,6 +139,6 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
           onSkip={handleSkip}
         />
       </div>
-    </motion.div>
+    </m.div>
   );
 }

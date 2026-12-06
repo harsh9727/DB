@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 interface StepTransitionProps {
   stepKey: string | number;
@@ -42,7 +42,7 @@ export function StepTransition({ stepKey, direction, children }: StepTransitionP
   return (
     <div className="relative h-full w-full overflow-hidden">
       <AnimatePresence initial={false} custom={direction}>
-        <motion.div
+        <m.div
           key={stepKey}
           custom={direction}
           variants={variants}
@@ -52,7 +52,7 @@ export function StepTransition({ stepKey, direction, children }: StepTransitionP
           className="absolute inset-0 flex h-full w-full flex-col items-center justify-center overflow-hidden"
         >
           {children}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
     </div>
   );

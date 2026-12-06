@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import type { GiftStage } from '../constants/giftContent';
 import { GiftLid } from './GiftLid';
 import { GiftRibbon } from './GiftRibbon';
@@ -68,7 +68,7 @@ export function GiftBox({ stage, onTapGift, reducedMotion = false }: GiftBoxProp
       style={{ perspective: '1200px' }}
       className="relative flex items-center justify-center [--box-w:164px] [--box-h:124px] [--box-d:164px] sm:[--box-w:204px] sm:[--box-h:152px] sm:[--box-d:204px] lg:[--box-w:232px] lg:[--box-h:172px] lg:[--box-d:232px]"
     >
-      <motion.div
+      <m.div
         animate={
           isOpening
             ? { scale: 1.28, opacity: 0.75 }
@@ -94,7 +94,7 @@ export function GiftBox({ stage, onTapGift, reducedMotion = false }: GiftBoxProp
           isInteractive ? 'cursor-pointer' : 'cursor-default'
         }`}
       >
-        <motion.div
+        <m.div
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 26, scale: 0.9 }}
           animate={
             isGiftActive
@@ -197,7 +197,7 @@ export function GiftBox({ stage, onTapGift, reducedMotion = false }: GiftBoxProp
 
             <GiftRibbon stage={stage} />
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

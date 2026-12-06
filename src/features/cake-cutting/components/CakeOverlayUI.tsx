@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Flame, Wind, Sparkles, Heart, ArrowRight } from 'lucide-react';
 import { CakeStage } from './CakeCanvas';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -37,7 +37,7 @@ export function CakeOverlayUI({
       <div className="flex justify-center pt-1 sm:pt-2">
         <AnimatePresence mode="wait">
           {stage === 'UNLIT' && (
-            <motion.div
+            <m.div
               key="unlit-msg"
               initial={{ opacity: 0, y: -15 }}
               animate={{ opacity: 1, y: 0 }}
@@ -46,11 +46,11 @@ export function CakeOverlayUI({
             >
               <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-rose-400 animate-heart-pulse" fill="currentColor" />
               <span>{cake.unlitMessage}</span>
-            </motion.div>
+            </m.div>
           )}
 
           {stage === 'LIT' && (
-            <motion.div
+            <m.div
               key="lit-msg"
               initial={{ opacity: 0, y: -15 }}
               animate={{ opacity: 1, y: 0 }}
@@ -59,11 +59,11 @@ export function CakeOverlayUI({
             >
               <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-champagne-gold animate-sparkle" />
               <span>{cake.litMessage}</span>
-            </motion.div>
+            </m.div>
           )}
 
           {(stage === 'BLOWN' || stage === 'KNIFE_READY' || stage === 'CUTTING') && (
-            <motion.div
+            <m.div
               key="cut-msg"
               initial={{ opacity: 0, y: -15 }}
               animate={{ opacity: 1, y: 0 }}
@@ -72,11 +72,11 @@ export function CakeOverlayUI({
             >
               <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-rose-400" fill="currentColor" />
               <span>{cake.cutMessage}</span>
-            </motion.div>
+            </m.div>
           )}
 
           {stage === 'CELEBRATION' && (
-            <motion.div
+            <m.div
               key="celebration-badge"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -84,7 +84,7 @@ export function CakeOverlayUI({
             >
               <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 text-champagne-gold animate-spin-slow" />
               <span>{cake.celebrationBadge}</span>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -94,7 +94,7 @@ export function CakeOverlayUI({
         <AnimatePresence mode="wait">
           {/* Interaction 1: Light the Sparkler */}
           {stage === 'UNLIT' && (
-            <motion.button
+            <m.button
               key="btn-light"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -106,12 +106,12 @@ export function CakeOverlayUI({
             >
               <Sparkles className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 text-champagne-gold animate-sparkle" />
               <span className="whitespace-nowrap">{cake.lightButtonLabel}</span>
-            </motion.button>
+            </m.button>
           )}
 
           {/* Interaction 2: Blow/Extinguish the Sparkler */}
           {stage === 'LIT' && (
-            <motion.button
+            <m.button
               key="btn-blow"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -123,42 +123,42 @@ export function CakeOverlayUI({
             >
               <Wind className="h-4.5 w-4.5 sm:h-5 sm:w-5 flex-shrink-0 text-rose-200" />
               <span>{cake.blowButtonLabel}</span>
-            </motion.button>
+            </m.button>
           )}
 
           {/* Interaction 3: Pick up knife */}
           {stage === 'BLOWN' && (
-            <motion.div
+            <m.div
               key="btn-knife-pickup"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               className="flex flex-col items-center gap-1.5 text-center"
             >
-              <motion.button
+              <m.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onPickUpKnife}
                 className="pointer-events-auto btn-romantic group relative flex min-h-[46px] max-w-[92vw] items-center justify-center gap-2 overflow-hidden rounded-full px-6 sm:px-10 py-2.5 sm:py-3.5 text-sm sm:text-lg font-semibold text-white shadow-2xl cursor-pointer"
               >
                 <span>{cake.pickKnifeLabel}</span>
-              </motion.button>
+              </m.button>
               <p className="text-[11px] sm:text-xs text-rose-200/80 font-light">
                 Tap to hold the knife and prepare the cut
               </p>
-            </motion.div>
+            </m.div>
           )}
 
           {/* Interaction 4: Drag knife down to cut */}
           {(stage === 'KNIFE_READY' || stage === 'CUTTING') && (
-            <motion.div
+            <m.div
               key="btn-knife-cutting"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               className="flex flex-col items-center gap-1.5 text-center"
             >
-              <motion.button
+              <m.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onCutCake}
@@ -166,23 +166,23 @@ export function CakeOverlayUI({
               >
                 <span>{cake.cutButtonLabel}</span>
                 <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-              </motion.button>
+              </m.button>
               <p className="text-[11px] sm:text-xs text-rose-200/80 font-light animate-pulse">
                 Tap the button or drag down to cut
               </p>
-            </motion.div>
+            </m.div>
           )}
 
           {/* Interaction 5: Celebration & Continue */}
           {stage === 'CELEBRATION' && (
-            <motion.div
+            <m.div
               key="btn-celebrate"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               className="flex flex-col items-center"
             >
-              <motion.button
+              <m.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={onNextStep}
@@ -193,8 +193,8 @@ export function CakeOverlayUI({
                   <ArrowRight className="h-4.5 w-4.5 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
                 <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-              </motion.button>
-            </motion.div>
+              </m.button>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

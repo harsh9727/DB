@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 interface CakeLoaderProps {
   message?: string;
@@ -16,7 +16,7 @@ export function CakeLoader({
   subMessage = 'Preparing the frosting, strawberry & sparkler just for you ❤️',
 }: CakeLoaderProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
@@ -40,7 +40,7 @@ export function CakeLoader({
         />
 
         {/* Center frosted cupcake SVG icon */}
-        <motion.div
+        <m.div
           animate={{ y: [0, -4, 0], scale: [1, 1.04, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
           className="relative flex h-16 w-16 sm:h-18 sm:w-18 items-center justify-center"
@@ -94,7 +94,7 @@ export function CakeLoader({
             <line x1="32" y1="40.5" x2="32" y2="57.5" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.2" />
             <line x1="38.5" y1="40.5" x2="37" y2="57.5" stroke="#f59e0b" strokeOpacity="0.45" strokeWidth="1.2" />
           </svg>
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Loading Message Text */}
@@ -108,6 +108,6 @@ export function CakeLoader({
           </p>
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

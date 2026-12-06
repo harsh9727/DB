@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 interface PetalSpec {
   id: number;
@@ -53,7 +53,7 @@ export function LetterDecorations() {
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden select-none">
       {/* Warm sunlit glowing dust particles floating softly */}
       {DUST_PARTICLES.map((particle) => (
-        <motion.span
+        <m.span
           key={particle.id}
           style={{
             left: particle.left,
@@ -78,7 +78,7 @@ export function LetterDecorations() {
 
       {/* Gentle floating ivory/dried botanical flower petals around outer edges */}
       {PETALS.map((petal) => (
-        <motion.div
+        <m.div
           key={petal.id}
           style={{
             left: petal.left,
@@ -113,7 +113,7 @@ export function LetterDecorations() {
               strokeLinecap="round"
             />
           </svg>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

@@ -1,12 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { useMemoriesGallery } from '../hooks/useMemoriesGallery';
 import { HangingPolaroid } from './HangingPolaroid';
-import { MemoryLightbox } from './MemoryLightbox';
 import { MemoriesNavigation } from './MemoriesNavigation';
+
+const MemoryLightbox = dynamic(
+  () => import('./MemoryLightbox').then((m) => m.MemoryLightbox),
+  { ssr: false, loading: () => null }
+);
 
 interface MemoriesWallProps {
   onContinue: () => void;
@@ -18,8 +23,7 @@ interface MemoriesWallProps {
  * Single Row Horizontal Scrolling Memory Wall
  *
  * Recreates the romantic room wall with ONE SINGLE continuous horizontal fairy-light
- * string holding all Polaroid photographs. Supports mouse wheel scrolling, mouse click & drag,
- * mobile touch swipe, and romantic floating arrow controls.
+ * string holding all Polaroid photographs. Lazy-loads MemoryLightbox only upon selection.
  */
 export function MemoriesWall({ onContinue }: MemoriesWallProps) {
   const { memories } = useSiteContent();
@@ -44,6 +48,14 @@ export function MemoriesWall({ onContinue }: MemoriesWallProps) {
     handlePrevMemory,
     handleNextMemory,
   } = useMemoriesGallery(memoriesList);
+
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
+
+  useEffect(() => {
+    if (selectedMemory && !hasOpenedLightbox) {
+      setHasOpenedLightbox(true);
+    }
+  }, [selectedMemory, hasOpenedLightbox]);
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden select-none bg-transparent">
@@ -124,14 +136,16 @@ export function MemoriesWall({ onContinue }: MemoriesWallProps) {
         <MemoriesNavigation onContinue={onContinue} />
       </footer>
 
-      <MemoryLightbox
-        memory={selectedMemory}
-        onClose={handleCloseLightbox}
-        onPrev={handlePrevMemory}
-        onNext={handleNextMemory}
-        hasPrev={hasPrev}
-        hasNext={hasNext}
-      />
+      {hasOpenedLightbox && (
+        <MemoryLightbox
+          memory={selectedMemory}
+          onClose={handleCloseLightbox}
+          onPrev={handlePrevMemory}
+          onNext={handleNextMemory}
+          hasPrev={hasPrev}
+          hasNext={hasNext}
+        />
+      )}
     </div>
   );
 }

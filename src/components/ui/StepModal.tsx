@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 interface StepModalProps {
   isOpen: boolean;
@@ -27,7 +27,7 @@ export function StepModal({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.88, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.88, y: 20 }}
@@ -50,7 +50,7 @@ export function StepModal({
             >
               {actionLabel}
             </button>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

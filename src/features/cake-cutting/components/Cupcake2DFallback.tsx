@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import type { CakeStage } from './CakeCanvas';
 
 interface Cupcake2DFallbackProps {
@@ -81,7 +81,7 @@ export function Cupcake2DFallback({
         <div className="relative h-52 w-52 sm:h-72 sm:w-72">
           {!isCut ? (
             /* Whole Cupcake */
-            <motion.div
+            <m.div
               animate={{ y: [0, -4, 0] }}
               transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
               className="relative h-full w-full"
@@ -95,12 +95,12 @@ export function Cupcake2DFallback({
                 onError={notifyReady}
                 className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
               />
-            </motion.div>
+            </m.div>
           ) : (
             /* Cut Cupcake: Split into two halves sliding gracefully apart */
             <div className="relative h-full w-full flex items-center justify-center">
               {/* Left Half */}
-              <motion.div
+              <m.div
                 initial={{ x: 0 }}
                 animate={{ x: -28, rotate: -3 }}
                 transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -114,10 +114,10 @@ export function Cupcake2DFallback({
                     className="object-contain object-left drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
                   />
                 </div>
-              </motion.div>
+              </m.div>
 
               {/* Right Half */}
-              <motion.div
+              <m.div
                 initial={{ x: 0 }}
                 animate={{ x: 28, rotate: 3 }}
                 transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -131,13 +131,13 @@ export function Cupcake2DFallback({
                     className="object-contain object-right drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
                   />
                 </div>
-              </motion.div>
+              </m.div>
             </div>
           )}
 
           {/* Interactive Birthday Knife */}
           {showKnife && !isCut && (
-            <motion.div
+            <m.div
               onPointerDown={handlePointerDown}
               style={{
                 top: `${15 + dragProgress * 55}%`,
@@ -153,7 +153,7 @@ export function Cupcake2DFallback({
                 fill
                 className="object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]"
               />
-            </motion.div>
+            </m.div>
           )}
         </div>
       </div>

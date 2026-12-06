@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { Sparkles, Heart } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -28,7 +28,7 @@ export function GiftCelebration({ reducedMotion = false }: GiftCelebrationProps)
   }, [reducedMotion]);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: -14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -43,6 +43,6 @@ export function GiftCelebration({ reducedMotion = false }: GiftCelebrationProps)
       <h1 className="font-playfair italic text-xl sm:text-3xl lg:text-4xl font-semibold tracking-normal text-cream-50 leading-tight text-glow">
         {gift.celebrationHeading}
       </h1>
-    </motion.div>
+    </m.div>
   );
 }

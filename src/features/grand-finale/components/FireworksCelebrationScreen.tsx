@@ -1,14 +1,22 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { FireworksStage } from '../constants/fireworksConfig';
 import { fireworksAudio } from '../utils/fireworksAudio';
 import { FireworksSkyCanvas } from './FireworksSkyCanvas';
-import { PhotoRevealCanvas } from './PhotoRevealCanvas';
-import { TextRevealCanvas } from './TextRevealCanvas';
 import { FireworksOverlayUI } from './FireworksOverlayUI';
+
+const PhotoRevealCanvas = dynamic(
+  () => import('./PhotoRevealCanvas').then((m) => m.PhotoRevealCanvas),
+  { ssr: false, loading: () => null }
+);
+const TextRevealCanvas = dynamic(
+  () => import('./TextRevealCanvas').then((m) => m.TextRevealCanvas),
+  { ssr: false, loading: () => null }
+);
 
 interface FireworksCelebrationScreenProps {
   onNext: () => void;
@@ -16,12 +24,8 @@ interface FireworksCelebrationScreenProps {
 
 /**
  * STEP 08: Midnight Fireworks Celebration 🎆❤️
- * Orchestrates the 5 strictly sequential stages:
- * 1. Night Sky Introduction (`sky-intro`)
- * 2. Realistic Fireworks Celebration (`fireworks-show`)
- * 3. Birthday Girl Photograph Pixel-Particle Reveal (`photo-reveal`)
- * 4. "HAPPY BIRTHDAY" Firework-Sparkle Text Reveal (`text-reveal`)
- * 5. Grand Celebration & Romantic Final Message (`grand-finale`) -> unlocks Step 09
+ * Orchestrates the 5 strictly sequential stages while dynamically loading
+ * photo & sparkle typography reveal canvases once the show begins.
  */
 export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScreenProps) {
   const { fireworks } = useSiteContent();
@@ -93,11 +97,17 @@ export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScree
     setIsMuted(fireworksAudio.toggleMute());
   }, []);
 
+  const shouldMountRevealCanvases = stage !== 'sky-intro';
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-transparent select-none">
       <FireworksSkyCanvas stage={stage} reducedMotion={reducedMotion} />
-      <PhotoRevealCanvas stage={stage} reducedMotion={reducedMotion} />
-      <TextRevealCanvas stage={stage} reducedMotion={reducedMotion} />
+      {shouldMountRevealCanvases && (
+        <>
+          <PhotoRevealCanvas stage={stage} reducedMotion={reducedMotion} />
+          <TextRevealCanvas stage={stage} reducedMotion={reducedMotion} />
+        </>
+      )}
       <FireworksOverlayUI
         stage={stage}
         showFinalMessage={showFinalMessage}

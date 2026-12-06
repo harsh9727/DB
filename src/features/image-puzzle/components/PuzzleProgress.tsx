@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, RotateCcw, Eye } from 'lucide-react';
 
 interface PuzzleProgressProps {
@@ -32,7 +32,7 @@ export function PuzzleProgress({
 
         {/* Mini progress bar */}
         <div className="h-2 w-16 sm:w-24 overflow-hidden rounded-full bg-burgundy-950/70 border border-rose-400/30 flex-shrink-0">
-          <motion.div
+          <m.div
             initial={false}
             animate={{ width: `${percentage}%` }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { GiftStage } from '../constants/giftContent';
 import { giftAudio } from '../utils/giftAudio';
@@ -113,7 +113,7 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
             reducedMotion={reducedMotion}
           />
         ) : (
-          <motion.div
+          <m.div
             key="gift-revealed-stage"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -149,7 +149,7 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
                 onToggleMute={handleToggleMute}
               />
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

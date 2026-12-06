@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { SoundToggleButton } from '@/components/ui/SoundToggleButton';
@@ -62,7 +62,7 @@ export function FireworksOverlayUI({
       <div className="flex flex-col items-center justify-end pb-1 sm:pb-4 min-h-[125px] sm:min-h-[145px]">
         <AnimatePresence mode="wait">
           {!showFinalMessage && whisper && (
-            <motion.p
+            <m.p
               key={`whisper-${stage}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 0.9, y: 0 }}
@@ -71,11 +71,11 @@ export function FireworksOverlayUI({
               className="glass-romantic max-w-[92vw] rounded-full px-4 sm:px-5 py-1.5 text-center text-xs sm:text-sm font-serif italic text-champagne-light border border-champagne/25 shadow-lg"
             >
               {whisper}
-            </motion.p>
+            </m.p>
           )}
 
           {showFinalMessage && (
-            <motion.div
+            <m.div
               key="fireworks-finale-message"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -99,7 +99,7 @@ export function FireworksOverlayUI({
                 {fireworks.finalSubtitle}
               </p>
 
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35, duration: 0.55 }}
@@ -113,8 +113,8 @@ export function FireworksOverlayUI({
                   <span>{fireworks.continueButtonLabel}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </RomanticButton>
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

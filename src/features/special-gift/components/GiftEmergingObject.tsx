@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles } from 'lucide-react';
 import { GIFT_CONTENT, type GiftStage } from '../constants/giftContent';
@@ -51,7 +51,7 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
       className="pointer-events-none absolute inset-0 flex items-center justify-center sm:[--gift-w:172px] sm:[--gift-h:136px] lg:[--gift-w:196px] lg:[--gift-h:154px]"
     >
       {/* Wrapper 1: Vertical Bottom-to-Top Emergence + Horizontal Camera Alignment (rotateY: 0 -> 25deg) */}
-      <motion.div
+      <m.div
         style={{ transformStyle: 'preserve-3d' }}
         initial={{
           y: '34%',
@@ -95,7 +95,7 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
         className="relative flex items-center justify-center"
       >
         {/* Wrapper 2: Vertical Camera Alignment (cancels camera rotateX(-19deg) smoothly) + Floating Pause */}
-        <motion.div
+        <m.div
           style={{ transformStyle: 'preserve-3d' }}
           initial={{ rotateX: 0, y: 0 }}
           animate={{
@@ -115,7 +115,7 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
           className="relative flex items-center justify-center"
         >
           {/* Ambient Golden Halo behind the floating gift (intensifies during rotation & settling) */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.6 }}
             animate={
               isSettling
@@ -132,7 +132,7 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
           />
 
           {/* Wrapper 3: Pure 360-Degree Vertical Y-Axis 3D Rotation */}
-          <motion.div
+          <m.div
             style={{
               width: 'var(--gift-w)',
               height: 'var(--gift-h)',
@@ -250,9 +250,9 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
               }}
               className="absolute rounded-sm bg-gradient-to-r from-champagne-dark via-champagne-gold to-champagne-dark border-x border-cream-50/40"
             />
-          </motion.div>
-        </motion.div>
-      </motion.div>
+          </m.div>
+        </m.div>
+      </m.div>
     </div>
   );
 }

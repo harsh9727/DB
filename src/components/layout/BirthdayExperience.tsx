@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import { SiteContentProvider } from '@/hooks/useSiteContent';
 import { useStepNavigation } from '@/hooks/useStepNavigation';
 import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
@@ -94,7 +95,8 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
   }, [activeSteps, safeStepIndex]);
 
   return (
-    <SiteContentProvider content={content}>
+    <LazyMotion features={domAnimation} strict>
+      <SiteContentProvider content={content}>
       <main className="relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] overflow-hidden bg-burgundy-velvet select-none">
         {/* Master Background Theme (Same romantic theme from Screen 1 across ALL screens) */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -178,5 +180,6 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
         </StepTransition>
       </main>
     </SiteContentProvider>
+    </LazyMotion>
   );
 }

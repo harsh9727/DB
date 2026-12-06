@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 interface RomanticButtonProps {
   children: React.ReactNode;
@@ -33,7 +33,7 @@ export function RomanticButton({
       : 'min-h-[46px] px-6 sm:px-9 py-2.5 sm:py-3 text-xs sm:text-sm md:text-base';
 
   return (
-    <motion.button
+    <m.button
       type={type}
       disabled={disabled}
       whileHover={disabled ? undefined : { scale: hoverScale }}
@@ -45,6 +45,6 @@ export function RomanticButton({
     >
       <span className="relative z-10 flex items-center gap-2">{children}</span>
       <div className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-    </motion.button>
+    </m.button>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import type { GiftStage } from '../constants/giftContent';
 
 interface GiftRibbonProps {
@@ -26,7 +26,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
   }
 
   return (
-    <motion.div
+    <m.div
       style={{ transformStyle: 'preserve-3d' }}
       className="pointer-events-none absolute inset-0"
       initial={{ opacity: 1 }}
@@ -41,7 +41,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
         }}
         className="absolute left-1/2 -top-4 bottom-0 w-7 sm:w-8"
       >
-        <motion.div
+        <m.div
           animate={
             isUntying
               ? { y: [0, 14, 90], z: 18, rotateX: [0, -18, -32], opacity: [1, 0.85, 0] }
@@ -60,7 +60,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
         }}
         className="absolute left-1/2 -top-4 bottom-0 w-7 sm:w-8"
       >
-        <motion.div
+        <m.div
           animate={
             isUntying
               ? { y: [0, 14, 90], opacity: [1, 0.8, 0] }
@@ -84,7 +84,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
         }}
         className="absolute"
       >
-        <motion.div
+        <m.div
           animate={
             isUntying
               ? { z: [0, 16, 44], scaleX: [1, 1.08, 0.82], opacity: [1, 0.8, 0] }
@@ -103,7 +103,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
         }}
         className="absolute left-1/2 -top-4 bottom-0 w-7 sm:w-8"
       >
-        <motion.div
+        <m.div
           animate={
             isUntying
               ? { z: [0, 16, 56], y: [0, 18, 70], opacity: [1, 0.85, 0] }
@@ -122,7 +122,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
         }}
         className="absolute left-1/2 -top-4 bottom-0 w-7 sm:w-8"
       >
-        <motion.div
+        <m.div
           animate={
             isUntying
               ? { z: [0, 16, 56], y: [0, 18, 70], opacity: [1, 0.85, 0] }
@@ -145,7 +145,7 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
         }}
         className="absolute"
       >
-        <motion.div
+        <m.div
           animate={
             isUntying
               ? { z: [0, 16, 44], scaleY: [1, 1.08, 0.82], opacity: [1, 0.8, 0] }
@@ -155,6 +155,6 @@ export function GiftRibbon({ stage }: GiftRibbonProps) {
           className={RIBBON_LID_TOP_SURFACE}
         />
       </div>
-    </motion.div>
+    </m.div>
   );
 }

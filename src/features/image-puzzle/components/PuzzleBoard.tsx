@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { PuzzlePieceData, PuzzleBoardSlot } from '../types/puzzle.types';
 import { PuzzlePiece } from './PuzzlePiece';
@@ -172,7 +172,7 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
             {/* Seamless Full Photo Reveal upon All Completed */}
             <AnimatePresence>
               {isAllCompleted && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.8, ease: 'easeOut' }}
@@ -185,7 +185,7 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
                 >
                   {/* Subtle golden shimmer shine */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-rose-500/10 via-transparent to-champagne/25" />
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Check } from 'lucide-react';
 import { PuzzlePieceData } from '../types/puzzle.types';
 
@@ -53,14 +53,14 @@ export const PuzzlePiece = React.memo(function PuzzlePiece({
       } ${className}`}
     >
       {showPlacedIndicator && isLocked && (
-        <motion.div
+        <m.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 25 }}
           className="absolute top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500/85 text-white shadow-sm"
         >
           <Check className="h-2 w-2 stroke-[3]" />
-        </motion.div>
+        </m.div>
       )}
 
       {isSelected && !isLocked && (

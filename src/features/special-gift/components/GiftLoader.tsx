@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 interface GiftLoaderProps {
   message?: string;
@@ -17,7 +17,7 @@ export function GiftLoader({
   subMessage = 'Preparing the satin ribbon, sparkle & surprise just for you ❤️',
 }: GiftLoaderProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
@@ -41,7 +41,7 @@ export function GiftLoader({
         />
 
         {/* Floating Gift Box SVG */}
-        <motion.div
+        <m.div
           animate={{ y: [0, -5, 0], scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
           className="relative flex h-16 w-16 sm:h-18 sm:w-18 items-center justify-center"
@@ -113,7 +113,7 @@ export function GiftLoader({
               strokeWidth="1.2"
             />
           </svg>
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Loading Message Text */}
@@ -127,6 +127,6 @@ export function GiftLoader({
           </p>
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

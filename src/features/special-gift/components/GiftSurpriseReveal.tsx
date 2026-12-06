@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles, Camera, Film } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -53,7 +53,7 @@ export function GiftSurpriseReveal() {
   }, [videoUrl]);
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 24, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.7, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
@@ -99,7 +99,7 @@ export function GiftSurpriseReveal() {
       <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[390px]">
         <AnimatePresence mode="wait">
           {activeTab === 'video' && hasValidVideo && videoUrl ? (
-            <motion.div
+            <m.div
               key="gift-video"
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -113,9 +113,9 @@ export function GiftSurpriseReveal() {
                 playsInline
                 className="h-full w-full object-cover"
               />
-            </motion.div>
+            </m.div>
           ) : (
-            <motion.div
+            <m.div
               key="gift-photo"
               initial={{ opacity: 0, scale: 0.94, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -157,13 +157,13 @@ export function GiftSurpriseReveal() {
                   {gift.media.photoCaption}
                 </p>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
 
       {/* Special Romantic Message */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.6 }}
@@ -178,7 +178,7 @@ export function GiftSurpriseReveal() {
         <p className="mx-auto max-w-lg font-sans text-xs sm:text-sm md:text-[15px] font-light text-cream-100/95 leading-relaxed">
           {gift.specialMessage}
         </p>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

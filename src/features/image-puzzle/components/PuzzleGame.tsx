@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { fireConfetti } from '@/lib/effects/confettiBurst';
 import Image from 'next/image';
 import { PuzzlePieceData, PuzzleBoardSlot, PuzzleGameStatus } from '../types/puzzle.types';
@@ -270,13 +270,13 @@ export function PuzzleGame({
 
       {/* Top Header Section */}
       <div className="relative z-10 flex flex-col items-center pt-0.5 sm:pt-2 text-center flex-shrink-0">
-        <motion.h2
+        <m.h2
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="font-playfair italic text-[clamp(1.05rem,4.5vw,1.5rem)] font-bold text-cream-50 text-glow leading-tight"
         >
           {puzzle.gameHeading}
-        </motion.h2>
+        </m.h2>
         <p className="text-[11px] sm:text-sm font-light text-rose-200/85 mt-0.5">
           {puzzle.gameSubtitle}
         </p>
@@ -297,7 +297,7 @@ export function PuzzleGame({
         {/* Peek Original Image Overlay Modal */}
         <AnimatePresence>
           {isPeeking && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
@@ -308,7 +308,7 @@ export function PuzzleGame({
                 <Image src={photoUrl} alt="Original Reference" fill className="object-cover" />
               </div>
               <span className="text-[11px] text-rose-200/80 mt-2">Tap anywhere to close peek</span>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import type { GiftStage } from '../constants/giftContent';
 
 interface GiftLidProps {
@@ -20,7 +20,7 @@ export function GiftLid({ stage, children }: GiftLidProps) {
   const isOpening = stage !== 'intro' && stage !== 'ribbon-untying';
 
   return (
-    <motion.div
+    <m.div
       style={{
         width: 'calc(var(--box-w) + 14px)',
         height: '38px',
@@ -120,6 +120,6 @@ export function GiftLid({ stage, children }: GiftLidProps) {
       >
         <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-champagne/40 via-champagne-gold/80 to-champagne/40" />
       </div>
-    </motion.div>
+    </m.div>
   );
 }

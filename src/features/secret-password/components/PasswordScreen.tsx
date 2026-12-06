@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Heart, Eye, EyeOff, Sparkles, KeyRound, AlertCircle, HelpCircle } from 'lucide-react';
 import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -61,7 +61,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
       </div>
 
       {/* Main Glass Card */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 24, scale: 0.94 }}
         animate={{
           opacity: 1,
@@ -82,7 +82,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
         <div className="relative flex flex-col items-center text-center">
           {/* Animated Heart Icon Badge */}
           <div className="relative mb-4 sm:mb-6 flex items-center justify-center">
-            <motion.div
+            <m.div
               animate={{ scale: [1, 1.25, 1], opacity: [0.3, 0.7, 0.3] }}
               transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
               className="absolute h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-gradient-to-r from-rose-500/30 to-pink-500/20 blur-md"
@@ -141,7 +141,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
 
             <AnimatePresence>
               {error && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, height: 0, y: -6 }}
                   animate={{ opacity: 1, height: 'auto', y: 0 }}
                   exit={{ opacity: 0, height: 0, y: -6 }}
@@ -149,7 +149,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
                 >
                   <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
                   <p>{error}</p>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 
@@ -177,19 +177,19 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
 
             <AnimatePresence>
               {showHint && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   className="mt-2 text-xs italic text-champagne font-serif"
                 >
                   {general.passwordHint}
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

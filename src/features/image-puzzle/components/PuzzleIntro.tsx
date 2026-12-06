@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Sparkles, Stars, Puzzle } from 'lucide-react';
 import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -17,7 +17,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-y-auto px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Main Glass Card */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.92, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: -20 }}
@@ -25,7 +25,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
         className="glass-romantic-card relative z-20 mx-auto my-auto w-full max-w-xl rounded-3xl p-5 sm:p-8 text-center shadow-2xl"
       >
         {/* Decorative Top Badge */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15, duration: 0.5 }}
@@ -34,30 +34,30 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
           <span className="truncate">{puzzle.introBadge}</span>
           <Stars className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold" />
-        </motion.div>
+        </m.div>
 
         {/* Heading */}
-        <motion.h1
+        <m.h1
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25, duration: 0.6 }}
           className="mb-2 font-playfair italic text-[clamp(1.35rem,5.5vw,2.25rem)] font-semibold tracking-normal text-cream-50 leading-tight text-glow"
         >
           {puzzle.introHeading}
-        </motion.h1>
+        </m.h1>
 
         {/* Subtitle */}
-        <motion.p
+        <m.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.6 }}
           className="mx-auto mb-4 sm:mb-5 max-w-md text-xs sm:text-sm font-light text-rose-100/90 leading-relaxed font-sans"
         >
           {puzzle.introSubtitle}
-        </motion.p>
+        </m.p>
 
         {/* Blurred Photo Preview in White Gift Box Frame with Pink Ribbon */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.45, duration: 0.6 }}
@@ -111,10 +111,10 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
               </span>
             </div>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* CTA Button */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55, duration: 0.6 }}
@@ -122,8 +122,8 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           <RomanticButton size="lg" onClick={onStartGame}>
             {puzzle.introStartLabel}
           </RomanticButton>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart, Sparkles, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
@@ -15,7 +15,7 @@ interface PuzzleCompletionProps {
 export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
   const { puzzle } = useSiteContent();
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -25,7 +25,7 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-burgundy-velvet/85 via-burgundy-900/70 to-burgundy-950/80" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.20)_0%,_transparent_70%)]" />
 
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.88, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
@@ -99,7 +99,7 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
           <span>{puzzle.completionButtonLabel}</span>
           <ArrowRight className="h-4.5 w-4.5 transition-transform duration-300 group-hover:translate-x-1" />
         </RomanticButton>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

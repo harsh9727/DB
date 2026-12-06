@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import type { GiftStage } from '../constants/giftContent';
 
 interface GiftBowProps {
@@ -21,7 +21,7 @@ export function GiftBow({ stage }: GiftBowProps) {
   }
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 1, y: 0, scale: 1, rotateZ: 0 }}
       animate={
         isUntying
@@ -106,6 +106,6 @@ export function GiftBow({ stage }: GiftBowProps) {
           <div className="absolute inset-0 rounded-lg bg-gradient-to-tr from-transparent via-white/30 to-transparent animate-pulse" />
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

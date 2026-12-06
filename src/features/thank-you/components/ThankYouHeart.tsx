@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Heart } from 'lucide-react';
 
 interface ThankYouHeartProps {
@@ -14,7 +14,7 @@ interface ThankYouHeartProps {
  */
 export function ThankYouHeart({ reducedMotion = false }: ThankYouHeartProps) {
   return (
-    <motion.div
+    <m.div
       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
       animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
       transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
@@ -42,6 +42,6 @@ export function ThankYouHeart({ reducedMotion = false }: ThankYouHeartProps) {
           }`}
         />
       </div>
-    </motion.div>
+    </m.div>
   );
 }
