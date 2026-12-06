@@ -123,7 +123,7 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
               paddingTop: 'max(3.6rem, calc(env(safe-area-inset-top) + 3.1rem))',
               paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
             }}
-            className="relative flex h-full w-full flex-col items-center justify-between px-3.5 sm:px-8 overflow-y-auto overflow-x-hidden"
+            className="relative flex h-full w-full flex-col items-center justify-between px-3.5 sm:px-8 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
             {/* Warm golden & blush pink celebration glow harmonized with Screen 1 background */}
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -140,11 +140,10 @@ export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenPro
               <GiftSurpriseReveal />
             </div>
 
-            {/* Navigation: Back + "One More Surprise 💗" + Sound Toggle */}
+            {/* Navigation: Continue CTA + Sound Toggle */}
             <div className="relative z-30 flex-shrink-0 pt-1">
               <GiftNavigation
                 onContinue={onNext}
-                onBack={onBack}
                 isMuted={isMuted}
                 onToggleMute={handleToggleMute}
               />

@@ -25,10 +25,10 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
   return (
     <div
       style={{ paddingTop: 'max(0.65rem, env(safe-area-inset-top))' }}
-      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-1 sm:gap-3 px-2 sm:px-6 pointer-events-none"
     >
       {/* Back button */}
-      <div className="min-w-[56px] sm:w-28 flex items-center justify-start flex-shrink-0">
+      <div className="w-[64px] sm:w-28 flex items-center justify-start flex-shrink-0">
         {canGoBack && onBack && (
           <m.button
             initial={{ opacity: 0, x: -10 }}
@@ -47,9 +47,9 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
       </div>
 
       {/* Center step indicator */}
-      <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 glass-romantic min-w-0 max-w-full">
+      <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 rounded-full px-2 sm:px-4 py-1.5 glass-romantic min-w-0 max-w-full">
         <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-rose-400 animate-pulse flex-shrink-0" fill="currentColor" />
-        <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex items-center gap-[3px] sm:gap-1.5">
           {steps.map((step, idx) => {
             const isActive = idx === currentIndex;
             const isCompleted = idx < currentIndex;
@@ -67,7 +67,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
                 disabled={!isUnlocked}
                 className={`h-1.5 sm:h-2 rounded-full transition-all duration-500 shadow-sm p-0 border-0 flex-shrink-0 ${
                   isActive
-                    ? 'w-3.5 sm:w-6 bg-[#f43f5e]'
+                    ? 'w-3 sm:w-6 bg-[#f43f5e]'
                     : isCompleted
                     ? 'w-1.5 sm:w-2 bg-[#fb7185]'
                     : 'w-1.5 sm:w-2 bg-white/25'
@@ -80,13 +80,13 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
             );
           })}
         </div>
-        <span className="ml-0.5 sm:ml-1 text-[10px] sm:text-[11px] font-medium tracking-wider text-rose-200/80 uppercase whitespace-nowrap flex-shrink-0">
+        <span className="ml-0.5 sm:ml-1 text-[9.5px] sm:text-[11px] font-medium tracking-wider text-rose-200/80 uppercase whitespace-nowrap flex-shrink-0">
           {currentIndex + 1} / {steps.length}
         </span>
       </div>
 
-      {/* Right spacer for symmetry & sound toggle clearance */}
-      <div className="min-w-[44px] sm:w-28 flex justify-end flex-shrink-0" />
+      {/* Right spacer matching left slot width for symmetry & top-right sound toggle clearance */}
+      <div className="w-[64px] sm:w-28 flex justify-end flex-shrink-0" />
     </div>
   );
 });

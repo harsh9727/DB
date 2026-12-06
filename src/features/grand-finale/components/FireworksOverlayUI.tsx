@@ -49,17 +49,14 @@ export function FireworksOverlayUI({
       className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-3 sm:px-6 select-none"
     >
       {/* Top-Right Minimal Sound Toggle */}
-      <div className="flex justify-end">
-        <SoundToggleButton
-          variant="inline"
-          isMuted={isMuted}
-          onToggle={onToggleMute}
-          ariaLabel={isMuted ? 'Unmute firework sound effects' : 'Mute firework sound effects'}
-        />
-      </div>
+      <SoundToggleButton
+        isMuted={isMuted}
+        onToggle={onToggleMute}
+        ariaLabel={isMuted ? 'Unmute firework sound effects' : 'Mute firework sound effects'}
+      />
 
       {/* Bottom Status Whisper (Stages 1-4) or Final Romantic Dedication + Step 09 Unlock Button */}
-      <div className="flex flex-col items-center justify-end pb-1 sm:pb-4 min-h-[125px] sm:min-h-[145px]">
+      <div className="mt-auto flex flex-col items-center justify-end pb-1 sm:pb-4 min-h-[125px] sm:min-h-[145px]">
         <AnimatePresence mode="wait">
           {!showFinalMessage && whisper && (
             <m.p

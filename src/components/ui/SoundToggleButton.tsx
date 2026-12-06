@@ -24,10 +24,10 @@ export function SoundToggleButton({
       type="button"
       onClick={onToggle}
       aria-label={ariaLabel ?? (isMuted ? 'Unmute audio' : 'Mute audio')}
-      className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-all cursor-pointer ${
+      className={`pointer-events-auto inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-all cursor-pointer ${
         variant === 'inline'
           ? 'min-h-[42px] px-3.5 py-2'
-          : 'min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5'
+          : 'min-h-[38px] sm:min-h-[40px] min-w-[38px] px-2.5 sm:px-3.5 py-1.5'
       }`}
     >
       {isMuted ? (
@@ -48,7 +48,7 @@ export function SoundToggleButton({
   return (
     <div
       style={{ paddingTop: 'max(0.65rem, env(safe-area-inset-top))' }}
-      className="fixed right-2.5 sm:right-6 top-0 z-40"
+      className="fixed right-2 sm:right-6 top-0 z-40"
     >
       {button}
     </div>
