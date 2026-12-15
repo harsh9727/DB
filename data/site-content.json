@@ -871,16 +871,10 @@
         ]
       },
       {
-        "id": "p-1797357267479-262",
-        "text": "Chapter Title: A Special Memory...",
-        "role": "chapter",
-        "page": 22
-      },
-      {
         "id": "p-1797357611221-685",
         "text": "",
         "role": "chapter",
-        "page": 23,
+        "page": 22,
         "highlights": [
           "Dear Bulbul ❤️"
         ]
@@ -889,47 +883,40 @@
         "id": "p-1797357630386-28",
         "text": "Pata nahi kahan se shuru karun aur kya likhun...\n\nBas itna jaanta hoon ki meri life mein tumhara aana ek bahut hi khoobsurat coincidence tha. Kabhi socha nahi tha ki school ki ek chhoti si friendship itni saari yaadon ka hissa ban jayegi.\n\nHamari woh chhoti-chhoti baatein, saath bitaye hue pal, bina kisi wajah ke hasna, ek dusre ko chidhana aur woh special moments... Aaj bhi jab yaad aate hain toh chehre par smile aa jaati hai.\n\nTumhare saath bitaya hua har pal mere liye special raha hai. Shayad har moment perfect nahi tha, lekin tumhare saath hone ki wajah se woh moments mere liye priceless ban gaye.\n\nMain nahi jaanta future mein kya likha hai, lekin itna zaroor jaanta hoon ki hamari kahani ke kuch panne hamesha mere dil ke kareeb rahenge.\n\nThank you meri life mein itni saari beautiful memories add karne ke liye.\n\nHamesha khush rehna, haste rehna aur apni woh cute si smile kabhi mat khona.",
         "role": "body",
-        "page": 23
-      },
-      {
-        "id": "p-1797357726903-316",
-        "text": "",
-        "role": "chapter",
-        "page": 24
+        "page": 22
       },
       {
         "id": "p-1797357729621-347",
         "text": "Kabhi-kabhi happiness kisi expensive gift mein nahi hoti...\n\nHappiness hoti hai kisi ke saath bina wajah hasne mein.\n\nKisi ki silly baaton par smile karne mein.\n\nChhoti-chhoti baaton ko yaad rakhne mein.\n\nEk dusre ko tease karne mein.\n\nAur kabhi-kabhi sirf ek message dekhkar khush ho jaane mein.\n\nMere liye khoobsurat moments ka matlab hamesha kuch bada hona nahi tha...\n\nKabhi ek chhoti si meeting, kabhi ek cute si smile aur kabhi tumhare saath bitaya hua thoda sa waqt hi kaafi tha. ❤️",
         "role": "body",
-        "page": 24
-      },
-      {
-        "id": "p-1797357800761-671",
-        "text": "",
-        "role": "chapter",
-        "page": 25
+        "page": 23
       },
       {
         "id": "p-1797357805576-747",
         "text": "Kuch log hamari life mein aate hain aur humein pata bhi nahi chalta ki kab woh hamari story ka itna important part ban jaate hain.\n\nTum bhi unhi logon mein se ek ho.\n\nShayad main har baar apni feelings words mein express nahi kar paaya, lekin iska matlab kabhi ye nahi tha ki woh moments mere liye important nahi the.\n\nAaj bhi kuch memories aisi hain jinhe yaad karke dil khush bhi hota hai aur aankhein thodi nam bhi.\n\nWaqt badal sakta hai, situations badal sakti hain, lekin kuch yaadein kabhi purani nahi hoti.\n\nAur tumhare saath judi kuch yaadein hamesha meri favourite rahengi. ❤️",
         "role": "body",
-        "page": 25
-      },
-      {
-        "id": "p-1797357989695-649",
-        "text": "",
-        "role": "chapter",
-        "page": 26
+        "page": 24
       },
       {
         "id": "p-1797357994724-3",
         "text": "Kabhi-kabhi sochta hoon ki waqt kitni jaldi badal jaata hai...\n\nJo log kabhi roz ki zindagi ka hissa hua karte the, kabhi-kabhi unse baat karne ke liye bhi waqt aur mauka dhoondhna padta hai.\n\nWoh pehle jaisi baatein, woh hasi-mazaak, woh saath bitaya hua waqt... Sab kuch yaad aata hai.\n\nShayad har kahani ka ending hum apni marzi se nahi likh sakte.\n\nKuch log hamesha saath rehne ke liye nahi, balki zindagi ko khoobsurat yaadein dene ke liye milte hain.\n\nAur agar kabhi tumhe hamare purane din yaad aayein, toh bas itna yaad rakhna...\n\nKisi ke liye woh pal bahut special hua karte the. 🥺",
         "role": "body",
-        "page": 26
+        "page": 25
+      },
+      {
+        "id": "p-final-birthday-wish",
+        "role": "wish",
+        "page": 25,
+        "text": "Chahe zindagi humein aage kahin bhi le jaaye, dil se bas yahi dua hai ki tum hamesha muskurati raho, khush raho, aur tumhari har ek khwahish poori ho. Tumhari muskaan aur woh saari pyari yaadein hamesha mere dil ke sabse kareeb rahengi. May this year bring endless happiness, peace, and success into your life! ❤️✨",
+        "highlights": [
+          "hamesha muskurati raho",
+          "tumhari har ek khwahish poori ho"
+        ]
       }
     ],
-    "closing": "With All My Love,",
+    "closing": "With Lots of Love,",
     "signature": "Forever Yours ❤️",
+    "finalWish": "Happy Birthday Once Again! 🎂✨",
     "continueButtonLabel": "One More Surprise ❤️",
     "skipButtonLabel": "Skip ✨",
     "charsPerTick": 2,

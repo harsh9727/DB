@@ -106,6 +106,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
                     <LetterSignature
                       closing={letter.closing}
                       signature={letter.signature}
+                      finalWish={letter.finalWish}
                       visible={isCurrentPageComplete}
                     />
                   )}

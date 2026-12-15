@@ -30,6 +30,7 @@ export interface LetterContentConfig {
   paragraphs: LetterParagraph[];
   closing: string;
   signature: string;
+  finalWish?: string;
   continueButtonLabel: string;
   skipButtonLabel: string;
   /** Characters revealed per tick */
@@ -96,8 +97,9 @@ export const LETTER_CONTENT: LetterContentConfig = {
       page: 2,
     },
   ],
-  closing: 'With All My Love,',
+  closing: 'With Lots of Love,',
   signature: 'Forever Yours ❤️',
+  finalWish: 'Happy Birthday Once Again! 🎂✨',
   continueButtonLabel: 'One More Surprise ❤️',
   skipButtonLabel: 'Skip ✨',
   charsPerTick: 2,

@@ -666,6 +666,12 @@ export function LetterEditor({
             onChange={(val) => updateLetter({ signature: val })}
           />
           <FieldInput
+            label="Final Right-Side Wish Line"
+            value={lt.finalWish ?? ''}
+            onChange={(val) => updateLetter({ finalWish: val })}
+            placeholder="Happy Birthday Once Again! 🎂✨"
+          />
+          <FieldInput
             label="Skip Button Label"
             value={lt.skipButtonLabel}
             onChange={(val) => updateLetter({ skipButtonLabel: val })}

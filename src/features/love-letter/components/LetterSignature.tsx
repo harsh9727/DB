@@ -2,19 +2,25 @@
 
 import React from 'react';
 import { m } from 'framer-motion';
-import { Heart } from 'lucide-react';
+import { Heart, Sparkles } from 'lucide-react';
 
 interface LetterSignatureProps {
   closing: string;
   signature: string;
+  finalWish?: string;
   visible: boolean;
 }
 
 /**
- * Romantic closing & handwritten signature revealed once the letter finishes writing,
- * punctuated with a soft glowing heart emblem.
+ * Romantic closing, handwritten signature, and final Happy Birthday wish
+ * right-aligned at the bottom of the final page once typing completes.
  */
-export function LetterSignature({ closing, signature, visible }: LetterSignatureProps) {
+export function LetterSignature({
+  closing,
+  signature,
+  finalWish,
+  visible,
+}: LetterSignatureProps) {
   if (!visible) {
     return null;
   }
@@ -47,6 +53,15 @@ export function LetterSignature({ closing, signature, visible }: LetterSignature
           {signature}
         </p>
       </div>
+
+      {finalWish?.trim() && (
+        <div className="mt-1 inline-flex w-full items-center justify-end gap-1.5">
+          <Sparkles className="h-3 w-3 text-[#9b5d2b] flex-shrink-0" />
+          <p className="font-playfair italic font-semibold text-[12px] sm:text-[13.5px] md:text-[14.5px] text-[#7c292b] tracking-wide">
+            {finalWish}
+          </p>
+        </div>
+      )}
     </m.div>
   );
 }
