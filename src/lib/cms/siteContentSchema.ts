@@ -51,8 +51,11 @@ export interface MemoriesSectionConfig {
   items: MemoryItem[];
 }
 
+export type StepNavigationMode = 'after-password' | 'always-free' | 'sequential';
+
 export interface SiteContentConfig {
   adminPasscode: string;
+  navigationMode?: StepNavigationMode;
   steps: ManagedStepItem[];
   general: GeneralContentConfig;
   cake: CakeContentConfig;
@@ -67,6 +70,7 @@ export interface SiteContentConfig {
 
 export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
   adminPasscode: 'admin123',
+  navigationMode: 'after-password',
   steps: STEP_DEFINITIONS.map((step) => ({
     id: step.id,
     title: step.title,
@@ -183,6 +187,12 @@ export function mergeSiteContent(
       typeof incoming.adminPasscode === 'string' && incoming.adminPasscode.trim().length > 0
         ? incoming.adminPasscode.trim()
         : base.adminPasscode,
+    navigationMode:
+      incoming.navigationMode === 'always-free' ||
+      incoming.navigationMode === 'sequential' ||
+      incoming.navigationMode === 'after-password'
+        ? incoming.navigationMode
+        : base.navigationMode,
     steps: mergedSteps,
     general: {
       ...base.general,

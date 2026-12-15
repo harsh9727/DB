@@ -429,6 +429,10 @@ export function AdminDashboard() {
             {activeTab === 'steps' && (
               <StepManagerTab
                 steps={content.steps}
+                navigationMode={content.navigationMode ?? 'after-password'}
+                onNavigationModeChange={(mode) =>
+                  handleContentChange({ ...content, navigationMode: mode })
+                }
                 onChange={(nextSteps) =>
                   handleContentChange({ ...content, steps: nextSteps })
                 }

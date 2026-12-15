@@ -71,6 +71,21 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
   const safeStepIndex = Math.min(currentStepIndex, Math.max(0, activeSteps.length - 1));
   const currentStep = activeSteps[safeStepIndex];
 
+  const navigationMode = content.navigationMode ?? 'after-password';
+  const effectiveUnlockedSteps = useMemo(() => {
+    if (navigationMode === 'always-free') {
+      return activeSteps.map((_, idx) => idx);
+    }
+    if (navigationMode === 'after-password') {
+      const hasPasswordStep = activeSteps.some((s) => s.id === 'password');
+      const hasPassedPassword = !hasPasswordStep || unlockedSteps.some((idx) => idx > 0) || safeStepIndex > 0;
+      if (hasPassedPassword) {
+        return activeSteps.map((_, idx) => idx);
+      }
+    }
+    return unlockedSteps;
+  }, [navigationMode, activeSteps, unlockedSteps, safeStepIndex]);
+
   // Restore step progress or handle ?step=<id> preview link once on mount
   useEffect(() => {
     if (hasRestoredRef.current) return;
@@ -154,7 +169,7 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
     currentStep,
     safeStepIndex,
     direction,
-    unlockedSteps,
+    unlockedSteps: effectiveUnlockedSteps,
     hasNextStep: safeStepIndex < activeSteps.length - 1,
     goToStep,
     handleNext,

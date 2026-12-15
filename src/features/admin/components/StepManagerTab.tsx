@@ -9,13 +9,20 @@ import {
   ExternalLink,
   GripVertical,
   Music,
+  Target,
+  CheckCheck,
 } from 'lucide-react';
-import type { ManagedStepItem } from '@/lib/cms/siteContentSchema';
+import type {
+  ManagedStepItem,
+  StepNavigationMode,
+} from '@/lib/cms/siteContentSchema';
 import { MediaField } from './AdminFormPrimitives';
 import type { MediaPickerKind } from './MediaPickerModal';
 
 interface StepManagerTabProps {
   steps: ManagedStepItem[];
+  navigationMode: StepNavigationMode;
+  onNavigationModeChange: (mode: StepNavigationMode) => void;
   onChange: (nextSteps: ManagedStepItem[]) => void;
   onPickMedia: (
     currentUrl: string,
@@ -39,10 +46,25 @@ const STEP_DESCRIPTIONS: Record<string, string> = {
 
 export function StepManagerTab({
   steps,
+  navigationMode,
+  onNavigationModeChange,
   onChange,
   onPickMedia,
 }: StepManagerTabProps) {
   const enabledCount = steps.filter((s) => s.enabled).length;
+
+  const activateAllSteps = () => {
+    onChange(steps.map((s) => ({ ...s, enabled: true })));
+  };
+
+  const focusOnlyStep = (targetIndex: number) => {
+    onChange(
+      steps.map((s, idx) => ({
+        ...s,
+        enabled: idx === targetIndex,
+      }))
+    );
+  };
 
   const moveStep = (index: number, delta: -1 | 1) => {
     const targetIndex = index + delta;
@@ -77,15 +99,62 @@ export function StepManagerTab({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-rose-300/20 bg-burgundy-950/60 p-4 sm:p-5">
-        <h2 className="font-serif text-xl font-semibold text-cream-50">
-          Journey Steps & Sequence
-        </h2>
-        <p className="mt-1 text-xs sm:text-sm text-rose-200/75">
-          Reorder steps, toggle visibility on or off, customize step titles shown in progress tooltips, or preview any step directly. Currently{' '}
-          <span className="font-semibold text-champagne">{enabledCount}</span> of{' '}
-          <span className="font-semibold text-champagne">{steps.length}</span> steps active.
-        </p>
+      <div className="rounded-2xl border border-rose-300/20 bg-burgundy-950/60 p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-xl font-semibold text-cream-50">
+              Journey Steps & Sequence
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-rose-200/75">
+              Set each screen Active or Inactive (active screens appear in the live journey; inactive screens are skipped), reorder steps, or jump straight to any dot. Currently{' '}
+              <span className="font-semibold text-champagne">{enabledCount}</span> of{' '}
+              <span className="font-semibold text-champagne">{steps.length}</span> active.
+            </p>
+          </div>
+          {enabledCount < steps.length && (
+            <button
+              type="button"
+              onClick={activateAllSteps}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 transition-colors cursor-pointer"
+            >
+              <CheckCheck className="h-3.5 w-3.5" />
+              <span>Activate All Screens</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-rose-300/15 pt-3">
+          <div>
+            <span className="block text-xs font-semibold text-champagne-light">
+              Top Progress Dot Navigation Mode
+            </span>
+            <span className="text-[11px] text-rose-200/70">
+              Allow clicking any step dot (1–{steps.length}) directly without repeating earlier steps.
+            </span>
+          </div>
+          <div className="inline-flex flex-wrap rounded-xl border border-rose-300/25 bg-burgundy-900/80 p-1 gap-1">
+            {(
+              [
+                { id: 'after-password', label: 'Unlock All After Password' },
+                { id: 'always-free', label: 'Always Clickable (Test)' },
+                { id: 'sequential', label: 'Step-by-Step Lock' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onNavigationModeChange(opt.id)}
+                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  navigationMode === opt.id
+                    ? 'bg-rose-500 text-white shadow'
+                    : 'text-rose-200/75 hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -163,7 +232,18 @@ export function StepManagerTab({
                     </a>
                   )}
 
-                  {/* Enable / Disable Toggle */}
+                  {/* Only This Screen Active (Quick Solo Focus for testing/editing one screen) */}
+                  <button
+                    type="button"
+                    onClick={() => focusOnlyStep(index)}
+                    title="Make ONLY this screen active and set others inactive"
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-500/15 px-2.5 py-1.5 text-xs font-medium text-champagne-light hover:bg-amber-500/25 transition-colors cursor-pointer"
+                  >
+                    <Target className="h-3.5 w-3.5" />
+                    <span>Only This</span>
+                  </button>
+
+                  {/* Active / Inactive Toggle */}
                   <button
                     type="button"
                     disabled={isLastEnabled}
@@ -182,7 +262,7 @@ export function StepManagerTab({
                     ) : (
                       <>
                         <EyeOff className="h-3.5 w-3.5" />
-                        <span>Hidden</span>
+                        <span>Inactive</span>
                       </>
                     )}
                   </button>

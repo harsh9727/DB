@@ -65,17 +65,19 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
                   }
                 }}
                 disabled={!isUnlocked}
-                className={`h-1.5 sm:h-2 rounded-full transition-all duration-500 shadow-sm p-0 border-0 flex-shrink-0 ${
+                className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 shadow-sm p-0 border-0 flex-shrink-0 ${
                   isActive
                     ? 'w-3 sm:w-6 bg-[#f43f5e]'
                     : isCompleted
                     ? 'w-1.5 sm:w-2 bg-[#fb7185]'
-                    : 'w-1.5 sm:w-2 bg-white/25'
+                    : isUnlocked
+                    ? 'w-1.5 sm:w-2 bg-rose-200/45 hover:bg-rose-300/80'
+                    : 'w-1.5 sm:w-2 bg-white/20'
                 } ${
-                  isUnlocked ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
+                  isUnlocked ? 'cursor-pointer hover:scale-125' : 'cursor-default'
                 }`}
-                title={step.title}
-                aria-label={step.title}
+                title={`${idx + 1}. ${step.title}${isUnlocked ? ' (Click to open)' : ' (Locked)'}`}
+                aria-label={`${step.title} (${idx + 1} of ${steps.length})`}
               />
             );
           })}
