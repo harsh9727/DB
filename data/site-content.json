@@ -1,5 +1,6 @@
 {
   "adminPasscode": "admin123",
+  "navigationMode": "after-password",
   "steps": [
     {
       "id": "password",
@@ -12,35 +13,35 @@
       "id": "welcome",
       "title": "Happy Birthday",
       "subtitle": "Welcome to your journey",
-      "enabled": true,
+      "enabled": false,
       "music": ""
     },
     {
       "id": "cake",
       "title": "Birthday Cupcake",
       "subtitle": "Make a wish & cut the cupcake",
-      "enabled": true,
+      "enabled": false,
       "music": ""
     },
     {
       "id": "puzzle",
       "title": "Memory Puzzle",
       "subtitle": "Piece our memories together",
-      "enabled": true,
+      "enabled": false,
       "music": ""
     },
     {
       "id": "quiz",
       "title": "How Well Do You Know Us?",
       "subtitle": "A playful little love quiz",
-      "enabled": true,
+      "enabled": false,
       "music": ""
     },
     {
       "id": "gift",
       "title": "One Special Gift",
       "subtitle": "Unwrap your romantic surprise",
-      "enabled": true,
+      "enabled": false,
       "music": ""
     },
     {
