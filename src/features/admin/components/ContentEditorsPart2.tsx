@@ -19,7 +19,10 @@ import {
 } from '@/lib/cms/siteContentSchema';
 import type { QuizQuestion } from '@/features/love-quiz/constants/quizContent';
 import type { MemoryItem } from '@/features/memories/constants/memoriesData';
-import type { LetterParagraph } from '@/features/love-letter/constants/letterContent';
+import type {
+  LetterParagraph,
+  LetterParagraphRole,
+} from '@/features/love-letter/constants/letterContent';
 import {
   SectionCard,
   FieldInput,
@@ -581,14 +584,43 @@ export function LetterEditor({
     updateLetter({ paragraphs: nextList });
   };
 
-  const addParagraph = () => {
+  const getMaxPageNumber = () =>
+    lt.paragraphs.reduce((max, p) => {
+      const n = typeof p.page === 'number' && p.page >= 1 ? Math.floor(p.page) : 1;
+      return Math.max(max, n);
+    }, 1);
+
+  const addParagraph = (options?: { role?: LetterParagraphRole; page?: number }) => {
+    const targetPage = options?.page ?? getMaxPageNumber();
+    const role = options?.role ?? 'body';
     const nextPara: LetterParagraph = {
-      id: `p-${Date.now()}`,
-      text: 'Write a new paragraph from your heart...',
-      role: 'body',
+      id: `p-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      text:
+        role === 'chapter'
+          ? 'Chapter Title: A Special Memory...'
+          : 'Write a new paragraph from your heart...',
+      role,
+      page: targetPage,
     };
     updateLetter({ paragraphs: [...lt.paragraphs, nextPara] });
   };
+
+  const isCustomPagination = lt.paginationMode === 'custom';
+
+  const pageSummary = React.useMemo(() => {
+    const map = new Map<number, { count: number; chars: number }>();
+    for (const p of lt.paragraphs) {
+      const pageNum = typeof p.page === 'number' && p.page >= 1 ? Math.floor(p.page) : 1;
+      const existing = map.get(pageNum);
+      if (existing) {
+        existing.count += 1;
+        existing.chars += p.text.length;
+      } else {
+        map.set(pageNum, { count: 1, chars: p.text.length });
+      }
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+  }, [lt.paragraphs]);
 
   const removeParagraph = (index: number) => {
     if (lt.paragraphs.length <= 1) return;
@@ -667,30 +699,106 @@ export function LetterEditor({
       </SectionCard>
 
       <SectionCard
-        title={`Letter Paragraphs (${lt.paragraphs.length})`}
-        description="Edit, reorder, or add paragraphs. Highlighted phrases appear with a warm sepia underline."
+        title={`Letter Chapters, Pages & Paragraphs (${lt.paragraphs.length})`}
+        description="Choose Auto Balanced or Custom Page-by-Page pagination. In Custom mode, assign any Page # (e.g. Page 1 heavy content, Page 2 short lines, Page 3 medium) and add Chapter headings."
       >
+        <div className="rounded-xl border border-champagne/25 bg-burgundy-950/75 p-3.5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <label className="block text-xs font-semibold text-champagne-light">
+                Pagination Mode
+              </label>
+              <p className="text-[11px] text-rose-200/70">
+                Use Custom Page-by-Page to control exactly how much content appears on Page 1, Page 2, Page 3, etc.
+              </p>
+            </div>
+            <div className="inline-flex rounded-xl border border-rose-300/25 bg-burgundy-900/80 p-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => updateLetter({ paginationMode: 'auto' })}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  !isCustomPagination
+                    ? 'bg-rose-500 text-white shadow'
+                    : 'text-rose-200/75 hover:text-white'
+                }`}
+              >
+                Auto Balanced
+              </button>
+              <button
+                type="button"
+                onClick={() => updateLetter({ paginationMode: 'custom' })}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  isCustomPagination
+                    ? 'bg-rose-500 text-white shadow'
+                    : 'text-rose-200/75 hover:text-white'
+                }`}
+              >
+                Custom Page-by-Page
+              </button>
+            </div>
+          </div>
+
+          {isCustomPagination && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-rose-300/15 pt-2.5">
+              <span className="text-[11px] font-medium text-rose-200/80">Page Summary:</span>
+              {pageSummary.map(([pageNum, stats]) => (
+                <span
+                  key={pageNum}
+                  className="inline-flex items-center gap-1 rounded-full border border-champagne/30 bg-burgundy-900/70 px-2.5 py-0.5 text-[11px] text-champagne-light"
+                >
+                  Page {pageNum}: {stats.count} {stats.count === 1 ? 'block' : 'blocks'} ({stats.chars} chars)
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="space-y-4">
           {lt.paragraphs.map((p, idx) => (
             <div
               key={p.id}
               className="rounded-xl border border-rose-300/20 bg-burgundy-950/60 p-4 space-y-3"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200">
-                  Paragraph #{idx + 1}
-                </span>
-                <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200">
+                    {p.role === 'chapter' ? `Chapter • #${idx + 1}` : `Block #${idx + 1}`}
+                  </span>
+                  {isCustomPagination && (
+                    <span className="rounded-lg bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-champagne-light border border-amber-400/30">
+                      Page {typeof p.page === 'number' && p.page >= 1 ? Math.floor(p.page) : 1}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {isCustomPagination && (
+                    <label className="inline-flex items-center gap-1.5 rounded-lg border border-champagne/30 bg-burgundy-900 px-2 py-1 text-xs text-champagne-light">
+                      <span>Page</span>
+                      <input
+                        type="number"
+                        min={1}
+                        value={typeof p.page === 'number' && p.page >= 1 ? Math.floor(p.page) : 1}
+                        onChange={(e) => {
+                          const n = parseInt(e.target.value, 10);
+                          updateParagraph(idx, {
+                            page: Number.isFinite(n) && n >= 1 ? n : 1,
+                          });
+                        }}
+                        className="w-12 rounded bg-burgundy-950 px-1.5 py-0.5 text-center text-xs text-cream-50 outline-none"
+                      />
+                    </label>
+                  )}
                   <select
                     value={p.role ?? 'body'}
                     onChange={(e) =>
                       updateParagraph(idx, {
-                        role: e.target.value as 'body' | 'wish',
+                        role: e.target.value as LetterParagraphRole,
                       })
                     }
                     className="rounded-lg border border-rose-300/25 bg-burgundy-900 px-2.5 py-1 text-xs text-cream-50 outline-none"
                   >
                     <option value="body">Normal Body</option>
+                    <option value="chapter">Chapter Heading</option>
                     <option value="wish">Wish Highlight</option>
                   </select>
                   <button
@@ -721,8 +829,8 @@ export function LetterEditor({
               </div>
 
               <FieldTextArea
-                label="Paragraph Text"
-                rows={3}
+                label={p.role === 'chapter' ? 'Chapter Heading Text' : 'Paragraph Text'}
+                rows={p.role === 'chapter' ? 1 : 3}
                 value={p.text}
                 onChange={(val) => updateParagraph(idx, { text: val })}
               />
@@ -743,14 +851,38 @@ export function LetterEditor({
             </div>
           ))}
 
-          <button
-            type="button"
-            onClick={addParagraph}
-            className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-600/25 px-4 py-2.5 text-xs font-semibold text-rose-100 hover:bg-rose-600/40 transition-colors cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Paragraph</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => addParagraph({ role: 'body' })}
+              className="inline-flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-600/25 px-4 py-2.5 text-xs font-semibold text-rose-100 hover:bg-rose-600/40 transition-colors cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Paragraph</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => addParagraph({ role: 'chapter' })}
+              className="inline-flex items-center gap-2 rounded-xl border border-champagne/35 bg-amber-500/15 px-4 py-2.5 text-xs font-semibold text-champagne-light hover:bg-amber-500/25 transition-colors cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Chapter Heading</span>
+            </button>
+
+            {isCustomPagination && (
+              <button
+                type="button"
+                onClick={() =>
+                  addParagraph({ role: 'chapter', page: getMaxPageNumber() + 1 })
+                }
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Start New Page (Page {getMaxPageNumber() + 1})</span>
+              </button>
+            )}
+          </div>
         </div>
       </SectionCard>
 

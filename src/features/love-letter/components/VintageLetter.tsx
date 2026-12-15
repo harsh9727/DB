@@ -79,7 +79,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
           <div className="relative z-10 flex h-full w-full flex-col justify-between px-[15%] pt-[clamp(96px,17.5dvh,138px)] pb-[14%] sm:px-[16.5%] sm:pt-[9%] sm:pb-[8%]">
             <div
               ref={scrollAreaRef}
-              className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
+              className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden touch-pan-y pr-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
             >
               <AnimatePresence mode="popLayout">
                 <m.div

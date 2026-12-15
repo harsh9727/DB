@@ -125,7 +125,9 @@ export function LetterContent({
             <p
               key={paragraph.id}
               className={
-                paragraph.role === 'wish'
+                paragraph.role === 'chapter'
+                  ? 'pt-2 sm:pt-2.5 pb-0.5 font-playfair italic font-semibold text-[13px] sm:text-[15px] md:text-[16px] leading-snug text-[#7c292b]'
+                  : paragraph.role === 'wish'
                   ? 'pt-0.5 text-[12.5px] sm:text-[14.5px] md:text-[15.5px] leading-[1.55] text-[#6d272c]'
                   : 'text-[11.5px] sm:text-[13px] md:text-[14px] leading-[1.55] sm:leading-[1.6] text-[#3b2519]'
               }

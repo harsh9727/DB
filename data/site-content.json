@@ -1,0 +1,944 @@
+{
+  "adminPasscode": "admin123",
+  "steps": [
+    {
+      "id": "password",
+      "title": "The Secret Key",
+      "subtitle": "Unlock the surprise",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "welcome",
+      "title": "Happy Birthday",
+      "subtitle": "Welcome to your journey",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "cake",
+      "title": "Birthday Cupcake",
+      "subtitle": "Make a wish & cut the cupcake",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "puzzle",
+      "title": "Memory Puzzle",
+      "subtitle": "Piece our memories together",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "quiz",
+      "title": "How Well Do You Know Us?",
+      "subtitle": "A playful little love quiz",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "gift",
+      "title": "One Special Gift",
+      "subtitle": "Unwrap your romantic surprise",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "memories",
+      "title": "Memories With You",
+      "subtitle": "Every picture holds a little piece of my heart",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "fireworks",
+      "title": "Midnight Fireworks",
+      "subtitle": "A sky full of sparkles just for you",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "letter",
+      "title": "A Letter From My Heart",
+      "subtitle": "Words from my soul",
+      "enabled": true,
+      "music": ""
+    },
+    {
+      "id": "thankyou",
+      "title": "Thank You",
+      "subtitle": "With lots of love",
+      "enabled": true,
+      "music": ""
+    }
+  ],
+  "general": {
+    "recipientName": "My Special Person",
+    "romanticTitle": "A Little Surprise Awaits You ❤️",
+    "welcomeMessage": "Happy Birthday, Madam ji! ❤️",
+    "welcomeSubtitle": "Today is entirely dedicated to celebrating the most wonderful soul who makes every single moment brighter, softer, and infinitely more beautiful.",
+    "passwords": [
+      "HD@0731!"
+    ],
+    "passwordHint": "Hint: A word that lasts for eternity (\"admin@123\") or today's celebration (\"birthday@123\")",
+    "media": {
+      "passwordBackground": "/images/birthday-bg.jpg",
+      "welcomeBackground": "/images/welcome-bg.jpg",
+      "welcomeVideo": "/videos/birthday-background.mp4",
+      "romanticPhoto": "/images/romantic-photo-1.jpg",
+      "cupcakeImage": "/images/cupcake.png",
+      "puzzlePhoto": "/images/puzzle-photo.jpg",
+      "puzzleBackground": "/images/puzzle-background.jpg"
+    },
+    "welcomeBadge": "A Dedicated Celebration For You",
+    "welcomeCtaLabel": "Let's Begin Our Journey ❤️"
+  },
+  "cake": {
+    "unlitMessage": "Before we cut the cupcake, let's make a wish! ❤️",
+    "litMessage": "Watch the fireworks! Close your eyes & make a wish... ✨",
+    "cutMessage": "Your wish is now in the universe! Now let's cut your cupcake! 🧁",
+    "celebrationBadge": "Your first birthday cupcake slice is ready! ❤️",
+    "lightButtonLabel": "Light the Sparkler ✨",
+    "blowButtonLabel": "Make a Wish & Blow the Sparkler 💗",
+    "pickKnifeLabel": "Pick Up the Cake Knife 🎂",
+    "cutButtonLabel": "Drag Down to Cut the Cupcake 🧁",
+    "nextButtonLabel": "Continue Our Surprise 💕"
+  },
+  "puzzle": {
+    "introBadge": "Chapter 4 • Romantic Challenge",
+    "introHeading": "A Little Memory Puzzle ❤️",
+    "introSubtitle": "Every beautiful memory is made of little pieces. Put them together to reveal something special.",
+    "introStartLabel": "Start Our Little Game 💗",
+    "gameHeading": "Let's Complete This Memory ❤️",
+    "gameSubtitle": "Drag each piece into its correct place.",
+    "completionHeading": "You Did It! ❤️",
+    "completionSubtitle": "Every little piece found its place, just like every beautiful moment has a special place in my heart.",
+    "completionButtonLabel": "Take Our Special Bond Quiz 💕"
+  },
+  "quiz": {
+    "title": "How Well Do You Know Us? 💕",
+    "introBadge": "Memory Lane • Chapter 5",
+    "introDescription": "Let's take a little trip through our memories and see how much you remember about us!",
+    "startButtonLabel": "Start Our Love Quiz ❤️",
+    "correctFeedback": "Awww! You Remember! ❤️",
+    "incorrectFeedback": "Oops! That's Not It! 😜",
+    "selectionSavedFeedback": "Answer Saved! ❤️",
+    "revealAnswersAtEnd": true,
+    "allowUnlimitedRetries": true,
+    "nextQuestionDelayMs": 650,
+    "retryResetDelayMs": 900,
+    "questions": [
+      {
+        "id": "q1",
+        "question": "Where did our story begin after the family moved?",
+        "options": [
+          "surat",
+          "Rajkot",
+          "Vadodara",
+          "Ahmedabad"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "q2",
+        "question": "In which standard did we first meet at school?",
+        "options": [
+          "6th Standard",
+          "4th Standard",
+          "5th Standard",
+          "3th Standard"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "q3",
+        "question": "After approximately how many years did we meet again at a wedding?",
+        "options": [
+          "5-6 Years",
+          "4-5 Years",
+          "7-8 Years",
+          "10-12 Years"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "q4",
+        "question": "Why did we decide to visit Lal Darwaja market that day?",
+        "options": [
+          "We were looking for a restaurant",
+          "We had planned a shopping trip",
+          "We wanted to meet some freinds",
+          "We reached the bus stand early and had time"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "q5",
+        "question": "What was my first small gift to you?",
+        "options": [
+          "Necklace",
+          "Ring",
+          "Jumkhe (Earings)",
+          "Bracelet"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "q6",
+        "question": "What did you gift me on my birthday?",
+        "options": [
+          "Shirt",
+          "Watch",
+          "Perfume",
+          "Wallet"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "q7",
+        "question": "How did you propose to me for a relationship?",
+        "options": [
+          "During a phone conversation",
+          "Through a whatsapp message",
+          "Through a hand write letter",
+          "During a bus journey"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "q8",
+        "question": "Which place did we visit during our first special outing after the relationship began?",
+        "options": [
+          "Kankariya Lake",
+          "Palladium Mall",
+          "Sabarmati riverfront",
+          "Iskon Temple"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "q9",
+        "question": "What were our special nicknames for each other?",
+        "options": [
+          "Chulbul & Mooda",
+          "Bulbul & Chulbul",
+          "Mithu & Mooda",
+          "Bulbul & Mooda"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "q10",
+        "question": "What do I love most about us?",
+        "options": [
+          "How effortless and real every moment feels",
+          "How we turn tiny days into lifelong memories",
+          "The comfort of knowing we always have each other",
+          "All of it, today and every tomorrow"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "q-1797354051751",
+        "question": "Whenever we meet, which food have we eaten most often together so far?",
+        "options": [
+          "Pizza",
+          "Momos",
+          "Burger",
+          "Panipuri"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "id": "q-1797354318265",
+        "question": "What makes a relationship stronger?",
+        "options": [
+          "Trust",
+          "Understanding",
+          "Communication",
+          "All of these"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "q-1797354446450",
+        "question": "Who is more likely to say sorry first after a fight?",
+        "options": [
+          "Me",
+          "You",
+          "Neither of us 😅",
+          "Both of us"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "id": "q-1797354626262",
+        "question": "What is the most beautiful part of spending time together?",
+        "options": [
+          "Talking for hours",
+          "Going on dates",
+          "Sharing little moments",
+          "Just being together"
+        ],
+        "correctIndex": 3
+      },
+      {
+        "id": "q-1797354687992",
+        "question": "What do I miss the most when we are apart?",
+        "options": [
+          "Our conversations",
+          "Your voice",
+          "Your hugs",
+          "Your smile"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "q-1797354801698",
+        "question": "If our relationship were a movie, what genre would it be?",
+        "options": [
+          "Romantic",
+          "Comedy",
+          "Emotional",
+          "A mixture of everything"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "q-1797354867741",
+        "question": "What is the one thing I never want to lose between us?",
+        "options": [
+          "Our friendship",
+          "Our trust",
+          "Our connection",
+          "Our memories"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "id": "q-1797354943138",
+        "question": "If I could relive one moment with you, what would I choose?",
+        "options": [
+          "Our first meeting",
+          "Our first outing",
+          "Our happiest memory",
+          "Any moment spent together"
+        ],
+        "correctIndex": 3
+      }
+    ],
+    "scoreMessages": [
+      {
+        "minScore": 10,
+        "maxScore": 10,
+        "message": "Perfect! You Know Me Better Than Anyone! ❤️"
+      },
+      {
+        "minScore": 8,
+        "maxScore": 9,
+        "message": "Awww! You Know Us So Well! 💕"
+      },
+      {
+        "minScore": 6,
+        "maxScore": 7,
+        "message": "Not Bad! We Have More Memories To Make! 🥰"
+      },
+      {
+        "minScore": 4,
+        "maxScore": 5,
+        "message": "Looks Like We Need More Memory-Making Dates! 😜"
+      },
+      {
+        "minScore": 0,
+        "maxScore": 3,
+        "message": "Don't Worry! Our Story Is Just Getting Started! ❤️"
+      }
+    ],
+    "finalMessage": "Every little memory with you is special to me. And I can't wait to create a thousand more memories together. ❤️",
+    "continueButtonLabel": "Unwrap Your Special Gift 🎁",
+    "audio": {
+      "successUrl": "/audio/quiz-success.mp3",
+      "celebrationUrl": "/audio/celebration.mp3"
+    }
+  },
+  "gift": {
+    "introHeading": "Something Special Is Waiting For You! ❤️",
+    "introSubtitle": "I have one more little surprise for you. Are you ready to open it?",
+    "tapInstruction": "Tap the gift to unwrap your surprise 🎁",
+    "celebrationHeading": "Surprise! You Deserve All The Happiness ❤️",
+    "specialMessage": "The best gifts aren't always wrapped in boxes. Sometimes, the most beautiful gift is the happiness and memories we create together. ❤️",
+    "continueButtonLabel": "Unlock Our Beautiful Memories 💕",
+    "backButtonLabel": "Back to Love Quiz",
+    "media": {
+      "photoUrl": "/gifts/gift-surprise-photo.jpg",
+      "photoAlt": "A cherished romantic memory keepsake",
+      "photoCaption": "Forever my favourite gift ✨",
+      "videoUrl": "/gifts/gift-surprise-video.mp4",
+      "boxTextureUrl": "/gifts/gift-box-texture.webp"
+    },
+    "audio": {
+      "giftOpenUrl": "/audio/gift-open.mp3",
+      "giftCelebrationUrl": "/audio/gift-celebration.mp3"
+    }
+  },
+  "memories": {
+    "heading": "Memories With You ❤️",
+    "subtitle": "Every picture holds a little piece of my heart.",
+    "continueButtonLabel": "Continue Our Story 💕",
+    "items": [
+      {
+        "id": 1,
+        "image": "/memories/memory-01.jpg",
+        "title": "The Smile That Started It All",
+        "date": "Our Beginning",
+        "description": "Some moments are etched in time. The very first moment your smile lit up the whole room, everything felt warmer, softer, and brighter.",
+        "caption": "A memory forever in my heart ❤️",
+        "row": 1,
+        "rotation": -2.4
+      },
+      {
+        "id": 2,
+        "image": "/memories/memory-02.jpg",
+        "title": "Under a Thousand Stars",
+        "date": "A Magical Evening",
+        "description": "Underneath the quiet night sky, talking about everything and nothing at all. Time stood completely still with you.",
+        "caption": "Lost in the magic of our conversation ✨",
+        "row": 1,
+        "rotation": 1.8
+      },
+      {
+        "id": 3,
+        "image": "/memories/memory-03.jpg",
+        "title": "Warmth and Gentle Laughter",
+        "date": "Cozy Moments",
+        "description": "The sweetest kind of laughter that comes so easily when we are together. Every worry just melts away in your presence.",
+        "caption": "Your happiness is my favourite sight 💕",
+        "row": 1,
+        "rotation": -1.5
+      },
+      {
+        "id": 4,
+        "image": "/memories/memory-04.jpg",
+        "title": "Those Unfiltered Giggles",
+        "date": "Pure Happiness",
+        "description": "A candid moment of joy. Life feels so effortlessly beautiful when you are smiling with your whole heart.",
+        "caption": "Every smile has a story, and this is my favourite 🥰",
+        "row": 1,
+        "rotation": 2.2
+      },
+      {
+        "id": 5,
+        "image": "/memories/memory-05.jpg",
+        "title": "A Picture-Perfect Day",
+        "date": "Golden Memories",
+        "description": "No fancy plans needed, just good vibes, quiet glances, and the comforting feeling that I am exactly where I belong.",
+        "caption": "Home is wherever you are 🏡❤️",
+        "row": 2,
+        "rotation": 2
+      },
+      {
+        "id": 6,
+        "image": "/memories/memory-06.jpg",
+        "title": "Walking Hand in Hand",
+        "date": "Together Always",
+        "description": "Side by side, step by step. Even the simplest stroll turns into an unforgettable adventure with you by my side.",
+        "caption": "Every step is sweeter with you 🌹",
+        "row": 2,
+        "rotation": -1.8
+      },
+      {
+        "id": 7,
+        "image": "/memories/memory-07.jpg",
+        "title": "Golden Sunset Glow",
+        "date": "Sunset Whispers",
+        "description": "As the sun dipped below the horizon painting the sky in gold and rose, I realized how lucky I am to share this life with you.",
+        "caption": "Golden hours are made for us 🌅",
+        "row": 2,
+        "rotation": 1.6
+      },
+      {
+        "id": 8,
+        "image": "/memories/memory-08.jpg",
+        "title": "Sweet Celebrations",
+        "date": "Special Milestone",
+        "description": "Celebrating you today, celebrating us tomorrow, and celebrating every single memory we will create in the future.",
+        "caption": "Life feels sweeter with you 🍰",
+        "row": 2,
+        "rotation": -2.2
+      },
+      {
+        "id": 9,
+        "image": "/memories/memory-09.jpg",
+        "title": "Quiet Comfort & Gentle Hugs",
+        "date": "Peaceful Moments",
+        "description": "In a loud and busy world, you are my quiet peace. Just being near you brings a stillness that words cannot describe.",
+        "caption": "My calm in every storm 🕊️",
+        "row": 3,
+        "rotation": -1.6
+      },
+      {
+        "id": 10,
+        "image": "/memories/memory-10.jpg",
+        "title": "Chasing Dreams Together",
+        "date": "Unbreakable Bond",
+        "description": "With your hand in mine, any challenge feels conquerable and any horizon feels within reach.",
+        "caption": "Better together, in every way 💫",
+        "row": 3,
+        "rotation": 2
+      },
+      {
+        "id": 11,
+        "image": "/memories/memory-11.jpg",
+        "title": "The Little Things",
+        "date": "Cherished Days",
+        "description": "Sharing a cup of tea, a shared secret glance across the room, or a sudden burst of laughter. The small moments are the biggest treasures.",
+        "caption": "Treasuring every tiny second with you ☕✨",
+        "row": 3,
+        "rotation": -1.2
+      },
+      {
+        "id": 12,
+        "image": "/memories/memory-12.jpg",
+        "title": "Forever and Always",
+        "date": "Our Unwritten Future",
+        "description": "Every chapter with you is my favourite, but I know the best ones are still waiting to be written. Here is to our endless story.",
+        "caption": "To countless memories yet to come 🥂💖",
+        "row": 3,
+        "rotation": 1.8
+      }
+    ]
+  },
+  "fireworks": {
+    "photoPath": "/images/birthday-girl.jpg",
+    "celebrationText": "HAPPY BIRTHDAY",
+    "finalHeading": "You're My Most Beautiful Firework ❤️",
+    "finalSubtitle": "May your life always shine brighter than the stars.",
+    "continueButtonLabel": "Open My Heart's Letter 💌",
+    "palette": {
+      "gold": [
+        "#FFD700",
+        "#FDE047",
+        "#FACC15",
+        "#FEF08A"
+      ],
+      "roseGold": [
+        "#F6AD7B",
+        "#E8998D",
+        "#F4A261",
+        "#E6C687"
+      ],
+      "pink": [
+        "#FB7185",
+        "#FDA4AF",
+        "#F472B6",
+        "#FF8FAB"
+      ],
+      "champagne": [
+        "#F8F1E5",
+        "#FDE68A",
+        "#F3D5B5",
+        "#FFF8F0"
+      ],
+      "white": [
+        "#FFFFFF",
+        "#FFFDF9",
+        "#FFF1F2"
+      ],
+      "all": [
+        "#FFD700",
+        "#FDE047",
+        "#F6AD7B",
+        "#E6C687",
+        "#FB7185",
+        "#FDA4AF",
+        "#F8F1E5",
+        "#FFFFFF"
+      ]
+    },
+    "timings": {
+      "skyIntroMs": 1600,
+      "fireworksShowMs": 2800,
+      "photoRevealMs": 4200,
+      "textRevealMs": 4200,
+      "finaleMessageDelayMs": 900,
+      "launchIntervalShowMs": 500,
+      "launchIntervalFinaleMs": 950
+    },
+    "particles": {
+      "desktopStars": 320,
+      "mobileStars": 180,
+      "ambientGoldMotes": 48,
+      "desktopBurstMin": 72,
+      "desktopBurstMax": 115,
+      "mobileBurstMin": 46,
+      "mobileBurstMax": 72,
+      "desktopPhotoSampleStep": 4,
+      "mobilePhotoSampleStep": 5,
+      "desktopTextSampleStep": 2,
+      "mobileTextSampleStep": 2
+    },
+    "audio": {
+      "launchUrl": "/audio/firework-launch.mp3",
+      "explosionUrl": "/audio/firework-explosion.mp3",
+      "celebrationUrl": "/audio/celebration.mp3"
+    }
+  },
+  "letter": {
+    "backgroundImage": "/images/vintage-letter-paper.webp",
+    "mobileBackgroundImage": "/images/vintage-letter-paper-portrait.webp",
+    "heading": "A Letter From My Heart",
+    "salutation": "My Dearest ❤️",
+    "paginationMode": "custom",
+    "paragraphs": [
+      {
+        "id": "p1",
+        "text": "Today is all about you, but I wish you could see how special you make every ordinary day feel.",
+        "highlights": [
+          "every ordinary day"
+        ],
+        "role": "body",
+        "page": 1
+      },
+      {
+        "id": "p2",
+        "text": "Some people enter our lives and make everything a little more beautiful. Your smile, your happiness, and even the smallest moments become memories worth keeping.",
+        "highlights": [
+          "memories worth keeping"
+        ],
+        "role": "body",
+        "page": 1
+      },
+      {
+        "id": "p3",
+        "text": "I may not have the perfect words to express everything, but I want you to know that you deserve all the happiness, love, and beautiful surprises in the world.",
+        "highlights": [
+          "all the happiness, love, and beautiful surprises"
+        ],
+        "role": "body",
+        "page": 1
+      },
+      {
+        "id": "p-1797355816071-91",
+        "text": "Ek Adhoori Kahani... ",
+        "role": "chapter",
+        "page": 3,
+        "highlights": [
+          "Some stories never really end..."
+        ]
+      },
+      {
+        "id": "p-1797355890470-617",
+        "text": "",
+        "role": "chapter",
+        "page": 3,
+        "highlights": [
+          "Woh bas yaadon mein zinda reh jaati hain. ❤"
+        ]
+      },
+      {
+        "id": "p-1797356024724-779",
+        "text": "A story of childhood friendship, unexpected love,\nlittle memories and an unfinished journey.",
+        "role": "body",
+        "page": 3
+      },
+      {
+        "id": "p-1797356038565-47",
+        "text": "Ek Shehar Se Doosre Shehar Tak... Aur Ek Nayi Pehchaan",
+        "role": "chapter",
+        "page": 4
+      },
+      {
+        "id": "p-1797356060784-162",
+        "text": "Kehte hain ki zindagi mein kuch badlav aise hote hain, jinka asli matlab humein us waqt samajh\nnahi aata. Lekin saalon baad samajh aata hai ki shayad wahi badlav hamari zindagi ki sabse\nkhoobsurat yaadon ki shuruaat the. Pehle hum Surat mein rehte the, lekin baad mein apni family\nke saath Ahmedabad shift ho gaye. Ahmedabad mein nayi jagah, nayi society, nayi school aur\nnaye logon ke beech meri zindagi ki ek nayi shuruaat hui.\nUssi school mein 5th standard mein meri mulaqat ek aisi ladki se hui, jo aage chalkar meri zindagi\nki ek khaas insaan banne wali thi. Woh bhi hamari hi society mein rehti thi. Shuruaat mein hamari\nzyada baat nahi hoti thi. Bas kabhi school mein saamne milna, kabhi books ki exchange karna aur\nusi bahane thodi bahut baatein ho jaati thi. Dheere-dheere hamari friendship hone lagi. Aise hi\nkarte-karte hum 6th standard tak saath padhe.\nLekin shayad kismat ko hamari friendship ki aage ki kahani ke liye thoda waqt chahiye tha. Kuch\nsamay baad woh log doosri jagah shift ho gaye aur hamara contact poori tarah se toot gaya. Na\nkoi phone number, na koi message, na milna aur na hi koi baat. Us waqt kahan pata tha ki jis ladki\nke saath kabhi school mein books exchange karta tha, usi ladki ke saath saalon baad zindagi ki\nsabse khaas yaadein banne wali thi.ew paragraph from your heart...",
+        "role": "body",
+        "page": 4
+      },
+      {
+        "id": "p-1797356085494-138",
+        "text": "7-8 Saal Baad Phir Se Mulaqat",
+        "role": "chapter",
+        "page": 5
+      },
+      {
+        "id": "p-1797356118548-425",
+        "text": "Waqt guzarta gaya. Lagbhag 7-8 saal baad ek din mere friend ki sister ki shaadi mein achanak\nusse dobara milna hua. Saalon baad saamne mile the, isliye shuruaat mein thoda alag feel ho\nraha tha. Lekin jaise hi baatein shuru hui, laga jaise purani pehchaan phir se zinda ho gayi ho.\nHumne ek-doosre ke phone numbers aur social media accounts share kiye. Uske baad\nkabhi-kabhi padhai ko lekar baatein hone lagi. Ek-doosre ki studies ke baare mein poochhna,\nexams ke baare mein baat karna aur aise hi dobara contact badhne laga.\nDheere-dheere hum dono ne 12th standard complete kar liya. Maine S.V. College mein admission\nliya aur usne Swami Vivekanand College mein. Ek baar phir hamari zindagi alag-alag raaston par\naage badh rahi thi, lekin is baar ek-doosre ka contact hamare paas tha.",
+        "role": "body",
+        "page": 5
+      },
+      {
+        "id": "p-1797356162089-654",
+        "text": "College, Job Aur Bus Ka Ek Khoobsurat Safar",
+        "role": "chapter",
+        "page": 6
+      },
+      {
+        "id": "p-1797356190758-483",
+        "text": "College ka pehla saal aise hi nikal gaya. Hum kabhi mile nahi, lekin kabhi-kabhi phone par baat ho jaati thi. Second year mein hum dono ne padhai ke saath job bhi start kar di. Main Navrangpura mein job karta tha aur woh Maninagar mein job karti thi. Third semester ke exams ke time hamara exam centre ek hi college mein aaya. Tab exam ke baad hum lagbhag 10-15 minutes ke liye milte aur thodi baatein karte.\nThird semester ke baad uski job Ashram Road area mein transfer ho gayi. Interesting baat ye thi ki main bhi office jaane ke liye jis bus route ka use karta tha, usi route par uska office bhi aata tha. \nMera office time subah 9:30 baje ka tha aur mujhe raat ko 9:30 baje tuition pahunchna hota tha.\nUska office mujhse pehle chhoot jaata tha. Isliye shaam ko woh bus stand par aakar khadi ho jaati\naur mera wait karti. Main aata aur phir hum dono ek hi bus mein ghar jaane ke liye nikalte.\nAise hi hamari daily routine ban gayi. Kabhi woh late hoti toh main uska wait karta. Kabhi main late\nhota toh woh mera wait karti. Haan, kabhi-kabhi woh itni late ho jaati ki mujhe tuition pahunchne\nmein late hone ki tension hone lagti aur main us par gussa kar deta. Lekin ghar pahunchne ke\nbaad mujhe apne gusse ka bahut regret hota. Aaj bhi dil se us waqt ke apne gusse ke liye sorry\nhoon. Kyunki shayad us waqt mujhe samajh nahi aata tha ki woh bhi apne poore din mein se mere\nliye thoda waqt nikaalti thi. Dheere-dheere bus ka woh safar sirf ghar pahunchne ka ek zariya nahi\nraha. Woh hamari daily chhoti si khushi ban gaya tha.",
+        "role": "body",
+        "page": 6
+      },
+      {
+        "id": "p-1797356353566-567",
+        "text": "Jhumke, Panipuri Aur Bus Ki Masti",
+        "role": "chapter",
+        "page": 7
+      },
+      {
+        "id": "p-1797356364944-833",
+        "text": "Ek baar hum dono bus stand par jaldi pahunch gaye the. Hamari bus aane mein abhi thoda waqt\ntha, toh humne socha ki kyun na tab tak Lal Darwaja market chale jaayein. Bas isi tarah hum Lal\nDarwaja market gaye aur wahan thoda ghoome. Usi din maine uske liye pehenne ke jhumke\nkharide the. Woh meri taraf se uske liye pehla chhota sa gift tha. Halaanki baad mein woh jhumke\nkho gaye ya usne kisi ko de diye, ye mujhe nahi pata. Lekin jhumke lene ka woh pal aaj bhi yaad\nhai.\nUske baad kabhi hum Panipuri khane jaate. Kabhi-kabhi bus mein khaane ke liye woh mujhe\nsingh-chana dilati thi. Lekin bus mein baithne ke baad hum baaton mein itne kho jaate ki\nsingh-chana khana hi bhool jaate. Phir main use ghar le aata tha.\nBus mein hamari masti ka toh alag hi level tha. Uski awaaz itni tez thi ki woh kuch bolti toh poori\nbus ke log uski taraf dekhne lagte! Dheere-dheere bus ka conductor bhi use pehchaanne laga tha.\nJab uska stop aata toh use pichhle darwaze se utarne ki permission bhi de deta tha. Hamari in\nchhoti-chhoti masti mein kitni khushi thi, shayad us waqt humein samajh nahi aata tha. Lekin aaj\nsochta hoon toh lagta hai ki bus ka woh safar hi hamari kahani ka sabse khoobsurat hissa tha.",
+        "role": "body",
+        "page": 7
+      },
+      {
+        "id": "p-1797356435589-736",
+        "text": "Ek Shirt, Jo Aaj Bhi Yaad Hai",
+        "role": "chapter",
+        "page": 8
+      },
+      {
+        "id": "p-1797356451476-937",
+        "text": "Phir mera birthday aaya. Us din usne mujhe ek shirt gift ki thi. Mujhe woh shirt bahut pasand aayi\nthi. Maine us shirt ko apni almari mein sambhalkar rakh diya tha. Kabhi-kabhi woh shirt pehenta\nbhi tha, lekin use pata nahi tha ki maine uske diye hue shirt ko itne pyaar se sambhalkar rakha hai.\nEk din meri mummy almari saaf kar rahi thi. Tab unhe ek jaise do shirts dikh gaye. Unhe samajh\naa gaya ki inmein se ek shirt kisi ne gift kiya hoga. Phir maine mummy ko bata diya ki woh shirt\nmeri ek friend ne diya hai. Woh shirt mujhe itna pasand tha ki main hafte mein do baar pehenta\ntha. Shayad uske liye woh ek normal birthday gift tha, lekin mere liye us shirt ki value kuch alag hi\nthi. Kyunki us shirt mein sirf kapda nahi tha, balki uski di hui ek chhoti si yaad thi.",
+        "role": "body",
+        "page": 8
+      },
+      {
+        "id": "p-1797356459976-869",
+        "text": "Exams, Gussa Aur Kuch Narazgiyan",
+        "role": "chapter",
+        "page": 9
+      },
+      {
+        "id": "p-1797356479826-482",
+        "text": "Third semester ke exams khatam hue aur result aaya. Main ek subject mein fail ho gaya tha.\nFourth semester mein bhi kuch aisa hi hua. Main ek subject mein aur woh do subjects mein fail ho\ngayi. In sabke beech hamari friendship aur daily bus ka safar chalta raha. Lekin us saal kuch aisi\nincidents hui, jinki wajah se hamare beech chhoti-chhoti narazgiyan hone lagi.\nEk din uski wajah se meri bus chhootne wali thi. Main uska wait kar raha tha, lekin woh apni\nfriends ke saath masti karne mein itni busy ho gayi ki bahut late ho gaya. Agar meri bus chhoot\njaati toh mera tuition bhi miss ho jaata. Isliye us din mujhe bahut gussa aaya.\nPhir ek baar maine use ek aisi ladki ke baare mein bataya tha, jisne mujhe propose karne ki baat\nkahi thi. Use ye baat achhi nahi lagi. Usne mere phone se us ladki ko sister wala message bhi kar\ndiya tha. Mera friend aur woh dono mujhe us ladki ke naam se chidhate the.\nPhir ek aur baar, meri company mein kaam karte hue meri ek dost bani thi. Dheere-dheere us dost\nke saath meri bonding achhi hone lagi. Ek din usne mujhe propose kiya, lekin maine use mana kar\ndiya. Jab maine ye saari baat use batayi, toh woh is baat se bhi naraz ho gayi. Shayad use ye jaan\nkar insecurity aur jealousy feel hui ki mujhe do baar propose kiya gaya tha. Us waqt shayad hum\ndono ek-doosre ki feelings ko poori tarah samajh nahi paate the.",
+        "role": "body",
+        "page": 9
+      },
+      {
+        "id": "p-1797356485861-999",
+        "text": "Jab Friendship Pyaar Mein Badalne Lagi",
+        "role": "chapter",
+        "page": 10
+      },
+      {
+        "id": "p-1797356523630-543",
+        "text": "Waqt ke saath-saath uske office mein ek madam thi, jin ke saath uski bonding achhi hone lagi.\nPhir ek waqt aaya jab un madam ki job transfer ho gayi aur unhone use bhi apni nayi jagah par job\noffer ki. Usne is baare mein mujhe bataya aur poochha ki use wahan jaana chahiye ya nahi. Maine\nuse haan kaha. Uske baad usne wahan interview diya aur woh interview pass bhi ho gayi. Is tarah\nuski bhi job wahan lag gayi.\nNayi job ki location bahut door thi, isliye ab woh metro se aane-jaane lagi. Dheere-dheere hamari\nbus ki journey band ho gayi aur isi wajah se hum pehle ki tarah mil bhi nahi paate the. Ab hum sirf\nexams ke time kabhi-kabhi 10-15 minutes ke liye milte the.\nAur phir ek din... usne office se chhutti li thi. Mujhe uski chhutti ke baare mein Snapchat se pata\nchala, toh maine office se use call kiya. Hum normal hi general baatein kar rahe the. Usi\nconversation ke beech usne mujhe relationship mein aane ke liye propose kiya. Woh moment\nmere liye bahut special tha. Maine bhi use haan keh di, kyunki itne saalon ki friendship ke baad\nmujhe bhi woh dheere-dheere pasand aane lagi thi. Jis ladki ko main 5th standard se jaanta tha,\njiske saath kabhi books exchange karta tha aur bus mein masti karta tha, wahi insaan ab meri\nzindagi mein ek alag hi jagah rakhne lagi thi. Friendship se pyaar tak ka hamara safar aakhir\nyahan pahunch gaya tha. Lekin pyaar mein aana aasaan tha, use sambhalkar rakhna shayad utna\naasaan nahi tha.",
+        "role": "body",
+        "page": 10
+      },
+      {
+        "id": "p-1797356536766-620",
+        "text": "Pyaar Tha, Lekin Waqt Kam Padne Laga",
+        "role": "chapter",
+        "page": 11
+      },
+      {
+        "id": "p-1797356567706-270",
+        "text": "Relationship mein aane ke baad mujhe laga tha ki ab hamari baatein zyada hongi. Lekin aisa nahi\nhua. Pehle woh mujhe daily phone karti thi, ab kabhi-kabhi hi phone karti thi. Mujhe ye baat achhi\nnahi lagti thi. Jis din uska phone nahi aata, mera poora din alag-alag thoughts mein nikal jaata.\nWoh kiske saath hogi? Kya kar rahi hogi? Kya use meri yaad nahi aati hogi?\nDheere-dheere mere andar bhi insecurity aane lagi. Phir mere andar ek ego bhi aa gaya. Mujhe\nlagta tha ki main hi kyun phone karun? Use bhi toh mujhse baat karne ka mann hona chahiye.\nMujhe ek aur baat ka bhi gussa aata tha. Uske paas apne friends ke liye time tha, lekin mere liye\nnahi. Ek din maine usse kaha ki hum daily toh mil nahi sakte, lekin week mein ek baar toh mil hi\nsakte hain na? Usne jawab diya ki woh poore week bahut busy rehti hai aur apni ek khaas friend\nse bhi nahi mil paati. Isliye Sunday ki chhutti woh apni us friend ke saath bitana chahti hai. Phir\nusne mujhe bataya ki uski priority list mein woh friend pehle number par hai aur uske baad baaki\nsab.\nUski ye baat mujhe bahut buri lagi. Kyunki us waqt main bhi uski zindagi mein apni ek khaas jagah\nchahta tha. Is baat se mujhe aur gussa aaya. Maine bhi apni taraf se phone karna kam kar diya.\nWoh bhi mujhe phone nahi karti thi. Aur dheere-dheere hamari baatein band hone lagi.\nKabhi-kabhi mahine mein sirf ek-do baar hi baat hoti thi. Do logon ke beech pyaar toh tha, lekin\ndono apni feelings samjhane ke bajaye ek-doosre se door hone lage the.",
+        "role": "body",
+        "page": 11
+      },
+      {
+        "id": "p-1797356578386-856",
+        "text": "Badalti Zindagi Aur Door Hoti Feelings",
+        "role": "chapter",
+        "page": 12
+      },
+      {
+        "id": "p-1797356597099-658",
+        "text": "5th semester se uski zindagi mein naye-naye friends aane lage. Woh apne naye friends ki baaton\naur unki lifestyle se kaafi influence hone lagi thi. Mujhe kabhi-kabhi aisa lagta tha ki woh apni real\nlife se zyada reels mein dikhne wali lifestyle jeene lagi hai. Usne 5th semester se tuition bhi start\nkar diya. Office se aane ke baad woh tuition jaati thi. Isliye ab uske paas waqt bahut kam rehne\nlaga. Halaanki 5th aur 6th dono semesters mein hum pass ho gaye. Waqt aage badh raha tha,\nlekin hamare beech ki dooriyan bhi dheere-dheere badh rahi thi. Phir bhi kuch moments aise the,\njo aaj bhi mere dil ke bahut kareeb hain.",
+        "role": "body",
+        "page": 12
+      },
+      {
+        "id": "p-1797356611500-758",
+        "text": "ISKCON Ki Aarti Aur Ek Khoobsurat Shaam",
+        "role": "chapter",
+        "page": 13
+      },
+      {
+        "id": "p-1797356624277-399",
+        "text": "6th semester ke exams ke dauraan ek din paper ke beech chhutti thi. Shaam ko paper dene ke\nbaad hum dono metro se ghoomne gaye. Hamari pehli jagah thi ISKCON Temple. Uske saath\nISKCON jaane ka experience mere liye bahut special tha. Maine pehli baar wahan aarti ki saari\nactivities itne kareeb se dekhi thi. Mandir ka atmosphere, aarti, bhakti aur uske saath bitaye hue\nwoh moments mujhe bahut achhe lage the.\nUske baad hum seedhe KT ke exam ke liye hi mile. Us waqt maine usse kaha ki hum saath chalte\nhain. Usne phone par haan keh di thi, lekin last moment par kaha ki woh late aayegi, isliye main\nchala jaun. Maine uske liye chocolate lene ka bhi socha tha, lekin phir mann mein aaya ki woh\naayegi ya nahi, iska kuch fix nahi hai. Lekin phir woh aa gayi. Aur sabse khaas baat ye thi ki exam\nmein uski seat meri seat ke bilkul aage, bagal wali seat par thi. Use dekhkar mujhe bahut achha\nlaga. Maine pehle paper complete kiya.\nPhir woh bhi bahar aayi aur hum dono bus stand par gaye. Bus aane mein bahut der ho rahi thi,\ntoh usne kaha ki hum auto se chale jaate hain. Lekin mujhe uske saath aur waqt bitana tha, isliye\nmaine auto se jaane ke liye mana kar diya aur bus se hi jaane ki zid ki. Kuch der baad bus aa gayi\naur hum ghar chale gaye. Woh din normal tha, lekin uske saath bitayi hui woh shaam mere liye ek\nkhaas yaad ban gayi",
+        "role": "body",
+        "page": 13
+      },
+      {
+        "id": "p-1797356656747-89",
+        "text": "Ek Saal Baad Phir Wahi ISKCON, Phir Wahi Ehsaas",
+        "role": "chapter",
+        "page": 14
+      },
+      {
+        "id": "p-1797356690690-356",
+        "text": "Shayad ek saal ka waqt guzar gaya hoga. Ek din achanak uska phone aaya. Usne kaha ki hum\nmilte hain. Maine turant haan keh di. Humne phir se ISKCON Temple aur uske baad Palladium\nMall jaane ka plan banaya.\nISKCON Temple gaye, Bhagwan ke aashirwad liye. Jab hum mandir se bahar nikle, toh wahan\nmandir ki taraf se khichdi ka prasad baanta ja raha tha. Humne prasad liya, saath baithkar khaya\naur baatein ki. Uske baad hum Palladium Mall gaye. Main use Thaltej Metro se paidal lekar gaya,\ntaaki wahan tak ke safar mein bhi uske saath zyada se zyada waqt bita sakun aur baatein kar\nsakun.\nPalladium Mall mein hum ghoome, snaps mein photos khinche aur videos bhi banaye. Phir wahan\nhumne momos aur Chinese food khaya, halaanki mujhe woh khaana kuch khaas pasand nahi\naaya. Lekin uske saath ghoomne ka maza alag hi tha. Kuch moments camera mein capture hue\naur kuch seedhe dil mein. Us din mujhe phir laga ki shayad hamare beech sab kuch pehle jaisa ho\nsakta hai.\nUske saath zyada waqt bitane ke liye maine ek decision bhi liya. Maine socha ki ab main bhi metro\nse office jaunga, taaki usse milna ho sake aur shaam ko ghar bhi saath ja sakein. Lekin jab maine\nuse ye baat batayi toh usne kaha ki woh mere saath nahi aa sakti. Isliye maine metro se jaane ka\napna plan bhi chhod diya. Shayad us waqt mujhe samajh aaya ki main jitna waqt aur effort is\nrelationship ke liye dena chahta tha, utna effort doosri taraf se nahi ho raha tha.",
+        "role": "body",
+        "page": 14
+      },
+      {
+        "id": "p-1797356700025-579",
+        "text": "Adhoora Reh Gaya Bus Ka Woh Safar",
+        "role": "chapter",
+        "page": 15
+      },
+      {
+        "id": "p-1797356728199-825",
+        "text": "Waqt ke saath hum dono apne-apne kaam mein busy ho gaye. Ek-doosre ko waqt dena kam hota\ngaya. Hamare beech jo relationship tha, woh dheere-dheere sirf naam ka relationship bankar reh\ngaya. Aur aakhir mein hamara relationship pehle jaisa nahi raha. Is sab mein meri galti sabse\nzyada thi, aisa mujhe aaj lagta hai. Mere gusse, meri insecurity aur mere ego ne bhi shayad\nhamare relationship ko nuksaan pahunchaya. Shayad mujhe thodi aur samajhdari dikhani chahiye\nthi. Thoda aur patience rakhna chahiye tha. Aur kuch baatein gusse se nahi, balki pyaar se\nsamjhani chahiye thi.\nLekin waqt wapas nahi aata. Zindagi mein kuch yaadein aisi hoti hain, jinhe hum dobara jee nahi\nsakte, sirf yaad kar sakte hain. Aaj bhi kabhi-kabhi uski yaad aati hai. Uske saath bitaya hua bus\nka safar yaad aata hai. Uski tez awaaz yaad aati hai. Bus mein ki hui masti yaad aati hai. Lal\nDarwaja ke jhumke yaad aate hain. Uske diye hue shirt ki yaad aati hai. ISKCON ki aarti yaad aati\nhai. Aur woh din bhi yaad aata hai jab humne Palladium Mall mein saath photos liye the. Ye saari\nyaadein aaj bhi mere dil mein kahin sambhalkar rakhi hui hain.",
+        "role": "body",
+        "page": 15
+      },
+      {
+        "id": "p-1797356778945-77",
+        "text": "Aaj Bhi Yaad Hain Woh Momos...",
+        "role": "chapter",
+        "page": 16
+      },
+      {
+        "id": "p-1797356784162-469",
+        "text": "Hamare beech dooriyan badhne ke bawajood hum do-teen baar mile the. Use mere office ke paas\nmilne wale momos bahut pasand the. Jab bhi hum milte, main use usi jagah momos khilane le\njaata. Phir bus mein masti karte-karte ghar jaate. Recently bhi jab hum mile toh main uske liye usi\njagah ke momos lekar gaya tha. Shayad kisi aur ke liye woh sirf momos honge. Lekin mere liye un\nmomos ke saath bahut saari purani yaadein judi hui hain. Wahi jagah, wahi taste aur wahi insaan...\nBas farq itna tha ki pehle hamare beech roz baatein hoti thi, aur aaj usi insaan ke saath hui har\nmulaqat ek khaas yaad ban gayi hai.",
+        "role": "body",
+        "page": 16
+      },
+      {
+        "id": "p-1797356894308-775",
+        "text": "Rozmarra Ke Chhote-Chhote Pal",
+        "role": "chapter",
+        "page": 17
+      },
+      {
+        "id": "p-1797356924164-307",
+        "text": "Bus ka safar sirf ek jagah se doosri jagah pahunchne ka zariya nahi tha. Us safar mein hum office,\nghar, padhai aur din bhar ki chhoti-badi baatein karte the. Uska stop mujhse pehle aata tha. Woh\nbus se utar jaati, aur main apne ghar ki taraf aage ka safar jaari rakhta.\nUs waqt shayad ye sab ek normal routine lagta tha. Lekin aaj peeche mudkar dekhta hoon toh\nsamajh aata hai ki wahi aam se lagne wale pal kitne khaas the. Na koi special destination hota tha,\nna koi bada plan. Bas uske saath bitaya hua bus ka woh waqt achha lagta tha.\nKabhi woh office nahi aati thi ya kisi wajah se hum saath bus mein nahi ja paate the, toh mujhe\nuski kami mehsoos hoti thi. Main uske baare mein sochta rehta tha. Tab samajh nahi aata tha ki\nroz milne ki aadat kab kisi ki maujoodgi ki zaroorat jaisi lagne lagti hai.\nUski care karne ka bhi apna ek andaaz tha. Kabhi-kabhi woh mera pasina poch deti thi. Office ke\nworkload ki wajah se jab main tension mein hota, toh woh mujhe support karti thi. Ye bahut bade\ngestures nahi the, lekin mere liye unki apni value thi.",
+        "role": "body",
+        "page": 17
+      },
+      {
+        "id": "p-1797356943969-676",
+        "text": "Bulbul, Mooda Aur Chhoti Si Duniya",
+        "role": "chapter",
+        "page": 18
+      },
+      {
+        "id": "p-1797356963176-823",
+        "text": "Hamari baaton mein kuch chhoti-chhoti cheezein thi jo sirf hamari lagti thi. “Bulbul” naam ki bhi\napni ek chhoti si kahani thi. Uski ek best friend thi, jiske saath woh kaafi close thi. Kabhi-kabhi woh\napni us dost ki wajah se mujhse mil bhi nahi paati thi. Us dost ne uska naam “Bulbul” rakha tha,\naur usne apni dost ka naam “Chulbul” rakha hua tha. Mujhe uska Bulbul naam pasand tha, isliye\nmain bhi kabhi-kabhi use chidhane ke liye Bulbul keh deta tha.\nUsne mera naam “Mooda” bhi usi dost ki wajah se rakha tha. Uski dost ki language mein ladke ko\n“Mooda” kaha jaata tha, isliye usne mujhe bhi Mooda bulana shuru kar diya. Main use chats aur\ncalls mein Bulbul kehta tha aur woh mujhe Mooda. Kabhi-kabhi hum ek-doosre ko saamne bhi in\nnaamon se bula lete the.\nHum Good Morning aur Good Night ke messages bhi bheja karte the. Dheere-dheere ye\nmessages kam hote gaye aur phir lagbhag band ho gaye. Woh reels banana aur photos ya snaps\nlena pasand karti thi. Hum ek-doosre ke snaps save bhi karte the. Main kabhi-kabhi apni stories\npar uske views aur likes dekhta tha. Phir ek waqt aaya jab uske views aur likes aane band ho\ngaye. Mujhe pehle pata nahi tha ki usne Snapchat par mujhe block kar diya hai. Jab maine apne\nfriend se poochha, tab mujhe ye baat pata chali. Baad mein usne mujhe Instagram par bhi block\nkar diya.\nIsse mujhe dukh aur surprise hua. Mann mein sawaal aaye ki aisa kyun hua hoga, kya woh apni\nzindagi mein aage badhna chahti hai. Lekin mujhe uski taraf se koi wajah pata nahi thi. Isliye main\nuske faisle ke peeche koi kahani ya reason nahi jod sakta. Bas itna jaanta hoon ki social media par\nbhi dheere-dheere ek doori nazar aane lagi.",
+        "role": "body",
+        "page": 18
+      },
+      {
+        "id": "p-1797356995895-690",
+        "text": "Kuch Baatein Jo Keh Nahi Paaya",
+        "role": "chapter",
+        "page": 19
+      },
+      {
+        "id": "p-1797357018127-846",
+        "text": "Relationship ke dauraan kabhi-kabhi woh mere female friends ko lekar insecure ho jaati thi. Aise \nwaqt par woh kabhi chup ho jaati aur kam baat karti. Phir main khud conversation shuru karne ki\nkoshish karta, taaki baat dobara normal ho sake. Main apni taraf se usse chhoti-badi har baat\nshare karta tha. Mere liye loyalty aur transparency important thi.\nLekin sach kahun toh mujhe bhi uske kuch doston ko lekar bahut shikayatein rehti thi. Kai baar\nmann karta tha ki use kuch kahun, lekin phir sochta tha ki shayad use achha nahi lagega aur kahin\nhamari dosti bhi na toot jaaye. Main use khona nahi chahta tha, isliye maine use kabhi roka-toka\nnahi. Usne bhi kabhi mujhse permission nahi maangi ki use kahin jaana chahiye ya nahi; aur\nmaine bhi usse kabhi aisi permission maangne ko nahi kaha.\nMujhe kabhi-kabhi lagta tha ki uska apne doston ke saath jo behaviour tha, mere saath bhi\nlagbhag waisa hi tha. Is wajah se mere mann mein confusion rehta tha ki main uske liye uske\ndoston se badhkar hoon ya sirf ek dost. Mujhe pehle jaisa connection mehsoos nahi hota tha.\nDheere-dheere hamare beech communication gap badhta gaya.\nMera maanna hai ki koi bhi insaan dobara nahi mil sakta. Samay ke saath insaan ke bhaav badal\nsakte hain, kabhi-kabhi poora insaan hi badal jaata hai. Isliye kisi ke saath bitaya hua waqt hi\naakhir mein yaadon ke roop mein humare paas reh jaata hai. Pata nahi future mein woh insaan\ndobara mile ya nahi, lekin uske saath bitaya hua har pal ek memory ban jaata hai. Shayad isi\nwajah se main un palon ko apne mann mein sambhalkar rakhna chahta hoon.\nMere mann mein bhi kai baar uske saath kahin ghoomne jaane ki ichchha hoti thi. Mere liye koi\nkhaas destination zaroori nahi tha. Kahin bhi jaate, bas uska saath hota toh achha lagta. Lekin\nmain overthink karta rehta tha ki pata nahi use mere saath ghoomna achha lagega ya nahi. Maine\nkabhi usse trip ka plan poochha nahi, aur usne kabhi mana bhi nahi kiya. Ye bas mere mann ki ek\nadhuri si ichchha bankar reh gayi. \n“Kinna Sona” gaana bhi mere liye usse juda hua tha. Maine kabhi use bataya nahi, lekin jab bhi\nwoh gaana sunta, toh mann mein uska khayal aa jaata.\nRelationship ke waqt main kai baar WhatsApp check karta tha. Dekhta tha woh online hai ya nahi,\nuska message aaya ya nahi, call aaya ya nahi. Agar message nahi aata toh mann mein alag-alag\nkhayal aane lagte. Shayad ye meri overthinking thi, lekin us waqt main apne thoughts ko rok nahi\npaata tha.",
+        "role": "body",
+        "page": 19
+      },
+      {
+        "id": "p-1797357042497-44",
+        "text": "Hanuman Ji Ke Mandir Mein Achanak Mulaqat",
+        "role": "chapter",
+        "page": 20
+      },
+      {
+        "id": "p-1797357087982-692",
+        "text": "Ek waqt aisa bhi tha jab hamari baat nahi hoti thi. Usi dauraan ek din Hanuman Ji ke mandir mein\nachanak woh saamne aa gayi. Use dekhte hi meri heartbeat tez ho gayi. Main nervous ho gaya.\nMann toh kar raha tha ki usse baat karun, lekin himmat nahi ho rahi thi. Aakhir humne ek-doosre\nko hello kaha aur smile ki. Bas itni si mulaqat hui, lekin mere liye woh pal kaafi alag tha.\nAgle din WhatsApp par hamari baat hui. Mujhe ab yaad nahi ki message pehle kisne kiya tha ya\npehla message kya tha. Isliye main us pal ko waise hi yaad rakhna chahta hoon, bina koi baat apni\ntaraf se jode.\nUske baad bhi hamari chatting regular nahi hui. Pehle ki tarah kabhi-kabhi hi baat hoti thi. Jab bhi\nbaat hoti, mere mann mein kahin na kahin ye ichchha hoti ki shayad hamari purani friendship aur\nbonding phir se laut aaye. Lekin saath hi main dheere-dheere ye bhi accept kar raha tha ki shayad\nab sab kuch pehle jaisa nahi ho sakta. Kabhi-kabhi mann karta tha ki usse dobara milun, lekin\nmaine milne ke liye kaha nahi. Bas mann mein hi sochta rehta tha.",
+        "role": "body",
+        "page": 20
+      },
+      {
+        "id": "p-1797357092896-162",
+        "text": "Ek Adhoori Kahani, Jiska Aage Ka Pata Nahi",
+        "role": "chapter",
+        "page": 21
+      },
+      {
+        "id": "p-1797357126406-860",
+        "text": "Aaj bhi kabhi-kabhi mann karta hai ki use call kar loon ya ek message bhej doon. Lekin purani\nbaatein yaad aati hain aur main ruk jaata hoon. Sochta hoon, pata nahi woh baat karna chahegi ya\nnahi. Kya woh pehle ki tarah baat karegi? Kya hum phir se waise hi comfortable ho paayenge? Aur\nisi soch mein kabhi-kabhi message bhejne se pehle hi ruk jaata hoon.\nAgar woh achanak call kare, toh main usse normal tareeke se baat karunga. Uski baat sununga\naur poochhunga ki woh kaisi hai. Lekin apne dil ki har baat shayad use na bata paun. Main apni\nfeelings har kisi ke saath share nahi karta. Kuch baatein mere andar hi reh jaati hain.\nAaj mujhe khud bhi nahi pata ki agar woh dobara meri zindagi mein pehle se zyada kareeb aa\njaaye, toh main kya chahunga. Kya main sirf purani friendship wapas chaahunga, ya mere dil mein\nab bhi relationship wali feelings hain? Iska jawab mere paas abhi nahi hai.\nBas itna zaroor hai ki main usse hi nahi, us poore waqt ko miss karta hoon jab woh meri daily life\nka hissa thi. Bus ka safar, uski care, hamari chhoti-chhoti nok-jhok, WhatsApp calls, Good Morning\naur Good Night messages, Bulbul aur Mooda wali bonding — mujhe sab yaad aata hai.",
+        "role": "body",
+        "page": 21,
+        "highlights": [
+          "Pehle usse baat karne ke liye waqt nikalna nahi padta tha",
+          "aaj usse baat karne ke liye himmat jutani padti hai."
+        ]
+      },
+      {
+        "id": "p-1797357143328-257",
+        "text": "Kabhi mann karta hai ki phir se pehle jaisi friendship aur bonding ho jaaye. Kabhi lagta hai ki\nshayad ab waqt ke saath badal chuki cheezon ko accept kar lena hi theek hai. Dono feelings mere\nandar saath-saath hain.\nKabhi-kabhi dil mein ek baat aati hai: “I know I can't be a permanent person in your life. Main\nchahe kitni bhi koshish kar loon, shayad aapke dil mein woh jagah kabhi nahi bana sakunga jahan\nmain hamesha ke liye reh sakun. Lekin main itna zaroor chahta hoon ki agar main aapki zindagi\nmein temporary hi raha, toh bhi aap mujhe hamesha achhe alfaazon mein yaad rakho. Main apni\ntaraf se aapki zindagi ka best temporary person banna chahta hoon. Aap hamesha khush raho.”\nPata nahi zindagi kabhi humein dobara usi mod par laakar khada karegi ya nahi. Pata nahi kabhi\nphir se waise baatein hongi ya nahi. Main ye bhi nahi jaanta ki agar aisa hua toh main kya\nkarunga. Is waqt mere paas iska koi pakka jawab nahi hai.\nLekin itna jaanta hoon ki 5th standard mein shuru hui woh pehchaan, saalon baad hui mulaqat,\nbus ke woh safar, chhoti-chhoti khushiyan, care, galtiyan, narazgiyan aur saath bitaye hue pal meri\nzindagi ka ek khoobsurat hissa hain.\nMain is kahani ko kisi pakke happy ending ya sad ending ke saath khatam nahi karna chahta.\nAage kabhi mulaqat hogi ya nahi, baat phir se pehle jaisi hogi ya nahi — ye sab waqt par chhod\ndeta hoon.\nKuch rishte shayad poori tarah khatam nahi hote. Woh bas yaadon mein ek alag jagah bana lete\nhain.\nAur shayad meri kahani bhi aisi hi hai — na poori tarah khatam, na abhi poori.\nEk Adhoori Kahani.",
+        "role": "body",
+        "page": 21,
+        "highlights": [
+          "Some stories never really end... Woh bas yaadon mein zinda reh jaati hain. ❤"
+        ]
+      },
+      {
+        "id": "p-1797357267479-262",
+        "text": "Chapter Title: A Special Memory...",
+        "role": "chapter",
+        "page": 22
+      },
+      {
+        "id": "p-1797357611221-685",
+        "text": "",
+        "role": "chapter",
+        "page": 23,
+        "highlights": [
+          "Dear Bulbul ❤️"
+        ]
+      },
+      {
+        "id": "p-1797357630386-28",
+        "text": "Pata nahi kahan se shuru karun aur kya likhun...\n\nBas itna jaanta hoon ki meri life mein tumhara aana ek bahut hi khoobsurat coincidence tha. Kabhi socha nahi tha ki school ki ek chhoti si friendship itni saari yaadon ka hissa ban jayegi.\n\nHamari woh chhoti-chhoti baatein, saath bitaye hue pal, bina kisi wajah ke hasna, ek dusre ko chidhana aur woh special moments... Aaj bhi jab yaad aate hain toh chehre par smile aa jaati hai.\n\nTumhare saath bitaya hua har pal mere liye special raha hai. Shayad har moment perfect nahi tha, lekin tumhare saath hone ki wajah se woh moments mere liye priceless ban gaye.\n\nMain nahi jaanta future mein kya likha hai, lekin itna zaroor jaanta hoon ki hamari kahani ke kuch panne hamesha mere dil ke kareeb rahenge.\n\nThank you meri life mein itni saari beautiful memories add karne ke liye.\n\nHamesha khush rehna, haste rehna aur apni woh cute si smile kabhi mat khona.",
+        "role": "body",
+        "page": 23
+      },
+      {
+        "id": "p-1797357726903-316",
+        "text": "",
+        "role": "chapter",
+        "page": 24
+      },
+      {
+        "id": "p-1797357729621-347",
+        "text": "Kabhi-kabhi happiness kisi expensive gift mein nahi hoti...\n\nHappiness hoti hai kisi ke saath bina wajah hasne mein.\n\nKisi ki silly baaton par smile karne mein.\n\nChhoti-chhoti baaton ko yaad rakhne mein.\n\nEk dusre ko tease karne mein.\n\nAur kabhi-kabhi sirf ek message dekhkar khush ho jaane mein.\n\nMere liye khoobsurat moments ka matlab hamesha kuch bada hona nahi tha...\n\nKabhi ek chhoti si meeting, kabhi ek cute si smile aur kabhi tumhare saath bitaya hua thoda sa waqt hi kaafi tha. ❤️",
+        "role": "body",
+        "page": 24
+      },
+      {
+        "id": "p-1797357800761-671",
+        "text": "",
+        "role": "chapter",
+        "page": 25
+      },
+      {
+        "id": "p-1797357805576-747",
+        "text": "Kuch log hamari life mein aate hain aur humein pata bhi nahi chalta ki kab woh hamari story ka itna important part ban jaate hain.\n\nTum bhi unhi logon mein se ek ho.\n\nShayad main har baar apni feelings words mein express nahi kar paaya, lekin iska matlab kabhi ye nahi tha ki woh moments mere liye important nahi the.\n\nAaj bhi kuch memories aisi hain jinhe yaad karke dil khush bhi hota hai aur aankhein thodi nam bhi.\n\nWaqt badal sakta hai, situations badal sakti hain, lekin kuch yaadein kabhi purani nahi hoti.\n\nAur tumhare saath judi kuch yaadein hamesha meri favourite rahengi. ❤️",
+        "role": "body",
+        "page": 25
+      },
+      {
+        "id": "p-1797357989695-649",
+        "text": "",
+        "role": "chapter",
+        "page": 26
+      },
+      {
+        "id": "p-1797357994724-3",
+        "text": "Kabhi-kabhi sochta hoon ki waqt kitni jaldi badal jaata hai...\n\nJo log kabhi roz ki zindagi ka hissa hua karte the, kabhi-kabhi unse baat karne ke liye bhi waqt aur mauka dhoondhna padta hai.\n\nWoh pehle jaisi baatein, woh hasi-mazaak, woh saath bitaya hua waqt... Sab kuch yaad aata hai.\n\nShayad har kahani ka ending hum apni marzi se nahi likh sakte.\n\nKuch log hamesha saath rehne ke liye nahi, balki zindagi ko khoobsurat yaadein dene ke liye milte hain.\n\nAur agar kabhi tumhe hamare purane din yaad aayein, toh bas itna yaad rakhna...\n\nKisi ke liye woh pal bahut special hua karte the. 🥺",
+        "role": "body",
+        "page": 26
+      }
+    ],
+    "closing": "With All My Love,",
+    "signature": "Forever Yours ❤️",
+    "continueButtonLabel": "One More Surprise ❤️",
+    "skipButtonLabel": "Skip ✨",
+    "charsPerTick": 2,
+    "tickIntervalMs": 26
+  },
+  "thankyou": {
+    "heading": "Thank You! ❤️",
+    "message": "Thank you for being a beautiful part of my life. Every smile, every moment, and every memory with you means more than words can express.",
+    "closingLine": "With Lots of Love ❤️",
+    "subClosingLine": "Forever Special. Always Remembered. ✨"
+  }
+}

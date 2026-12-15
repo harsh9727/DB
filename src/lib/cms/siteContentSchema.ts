@@ -260,6 +260,8 @@ export function mergeSiteContent(
     letter: {
       ...base.letter,
       ...(incoming.letter ?? {}),
+      paginationMode:
+        incoming.letter?.paginationMode === 'custom' ? 'custom' : 'auto',
       paragraphs: Array.isArray(incoming.letter?.paragraphs)
         ? incoming.letter.paragraphs
         : base.letter.paragraphs,
