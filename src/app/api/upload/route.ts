@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
+import sharp from 'sharp';
 import { getSiteContent, listPublicMedia } from '@/lib/cms/cmsServer';
 
 export const dynamic = 'force-dynamic';
@@ -73,12 +74,58 @@ export async function POST(request: NextRequest) {
       .replace(/^-+|-+$/g, '')
       .slice(0, 48);
 
-    const fileName = `${Date.now()}-${baseName || 'upload'}${safeExt}`;
+    const arrayBuffer = await fileEntry.arrayBuffer();
+    let buffer: Buffer = Buffer.from(arrayBuffer);
+    let finalExt = safeExt;
+
+    // Automatically compress uploaded images (except animated GIFs) for fast loading
+    if (isImage && safeExt !== '.gif') {
+      try {
+        const meta = await sharp(buffer).metadata();
+        let pipeline = sharp(buffer).rotate();
+        const maxDim = 1400;
+        if ((meta.width && meta.width > maxDim) || (meta.height && meta.height > maxDim)) {
+          pipeline = pipeline.resize(maxDim, maxDim, {
+            fit: 'inside',
+            withoutEnlargement: true,
+          });
+        }
+
+        if (safeExt === '.png' && !meta.hasAlpha) {
+          const webpBuf = await pipeline.webp({ quality: 82, effort: 5 }).toBuffer();
+          if (webpBuf.length < buffer.length) {
+            buffer = webpBuf;
+            finalExt = '.webp';
+          }
+        } else if (safeExt === '.jpg' || safeExt === '.jpeg') {
+          const jpgBuf = await pipeline
+            .jpeg({ quality: 78, mozjpeg: true, progressive: true })
+            .toBuffer();
+          if (jpgBuf.length < buffer.length) {
+            buffer = jpgBuf;
+          }
+        } else if (safeExt === '.webp') {
+          const webpBuf = await pipeline.webp({ quality: 82, effort: 5 }).toBuffer();
+          if (webpBuf.length < buffer.length) {
+            buffer = webpBuf;
+          }
+        } else if (safeExt === '.png') {
+          const pngBuf = await pipeline
+            .png({ compressionLevel: 9, palette: true, quality: 85, effort: 10 })
+            .toBuffer();
+          if (pngBuf.length < buffer.length) {
+            buffer = pngBuf;
+          }
+        }
+      } catch (compressError) {
+        console.warn('Image auto-compression skipped, saving original:', compressError);
+      }
+    }
+
+    const fileName = `${Date.now()}-${baseName || 'upload'}${finalExt}`;
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
     await fs.mkdir(uploadsDir, { recursive: true });
 
-    const arrayBuffer = await fileEntry.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
     await fs.writeFile(path.join(uploadsDir, fileName), buffer);
 
     const mediaAssets = await listPublicMedia();
