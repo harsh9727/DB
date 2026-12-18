@@ -117,7 +117,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
         <FloatingHearts />
 
         {/* Storytelling Progress Indicator (hidden on final Thank You screen) */}
-        {currentStep.id !== 'thankyou' && (
+        {currentStep && currentStep.id !== 'thankyou' && (
           <ProgressIndicator
             steps={activeSteps}
             currentIndex={safeStepIndex}
@@ -132,7 +132,8 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
         <StepMusicPlayer musicUrl={currentStep?.music} />
 
         {/* Horizontal Step Transition Container */}
-        <StepTransition stepKey={currentStep.id} direction={direction}>
+        {currentStep && (
+          <StepTransition stepKey={currentStep.id} direction={direction}>
           {currentStep.id === 'password' && (
             <PasswordScreen onSuccess={handlePasswordSuccess} />
           )}
@@ -182,6 +183,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
 
           {currentStep.id === 'thankyou' && <ThankYouScreen />}
         </StepTransition>
+        )}
       </main>
     </SiteContentProvider>
     </LazyMotion>

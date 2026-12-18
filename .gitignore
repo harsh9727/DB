@@ -29,4 +29,9 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
+# local runtime secrets & cms backups
+/data/.session-secret
+/data/*.bak.json
+/data/*.tmp
+
 /d

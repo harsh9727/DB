@@ -67,5 +67,14 @@ export function createCakeKnife(loadingManager?: THREE.LoadingManager): THREE.Gr
   // Initially hidden - only displayed when reaching "Pick Up the Cake Knife" screen
   knifeGroup.visible = false;
 
+  knifeGroup.userData.dispose = () => {
+    knifeTexture.dispose();
+    knifeMat.dispose();
+    frontGeom.dispose();
+    backGeom.dispose();
+    spineGeom.dispose();
+    spineMat.dispose();
+  };
+
   return knifeGroup;
 }

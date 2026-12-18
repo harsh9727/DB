@@ -2,35 +2,56 @@
 
 import React, { useRef, useState } from 'react';
 import {
-  X,
-  Upload,
   Check,
-  Image as ImageIcon,
   Film,
-  Music,
+  Image as ImageIcon,
   Loader2,
+  Music,
+  Upload,
+  X,
 } from 'lucide-react';
-import type { PublicMediaAssets } from '@/lib/cms/cmsServer';
-
-export type MediaPickerKind = 'image' | 'video' | 'audio';
+import type { MediaPickerKind, PublicMediaAssets } from '@/types/shared.types';
+import { uploadAdminMedia } from '../services/adminApi';
 
 interface MediaPickerModalProps {
   isOpen: boolean;
   mediaKind?: MediaPickerKind;
   currentValue: string;
   mediaAssets: PublicMediaAssets;
-  adminPasscode: string;
   onSelect: (url: string) => void;
   onMediaUploaded: (newUrl: string, updatedAssets: PublicMediaAssets) => void;
   onClose: () => void;
 }
+
+const PICKER_META: Record<
+  MediaPickerKind,
+  { title: string; uploadBtn: string; accept: string; limitHint: string }
+> = {
+  image: {
+    title: 'Choose or Upload Photo',
+    uploadBtn: 'Upload New Photo',
+    accept: 'image/jpeg,image/png,image/webp,image/gif',
+    limitHint: 'Select an existing photo below or upload a new photo (max 10 MB).',
+  },
+  video: {
+    title: 'Choose or Upload Video',
+    uploadBtn: 'Upload New Video',
+    accept: 'video/mp4,video/webm,video/quicktime',
+    limitHint: 'Select an existing video or upload an MP4/WebM/MOV file (max 80 MB).',
+  },
+  audio: {
+    title: 'Choose or Upload Background Music',
+    uploadBtn: 'Upload Music Track',
+    accept: 'audio/mpeg,audio/wav,audio/ogg,audio/mp4',
+    limitHint: 'Select an existing audio file or upload an MP3/WAV/M4A track (max 25 MB).',
+  },
+};
 
 export function MediaPickerModal({
   isOpen,
   mediaKind = 'image',
   currentValue,
   mediaAssets,
-  adminPasscode,
   onSelect,
   onMediaUploaded,
   onClose,
@@ -48,33 +69,9 @@ export function MediaPickerModal({
       ? mediaAssets.audios
       : mediaAssets.images;
 
-  const titleLabel =
-    mediaKind === 'video'
-      ? 'Choose or Upload Video'
-      : mediaKind === 'audio'
-      ? 'Choose or Upload Background Music'
-      : 'Choose or Upload Photo';
-
-  const uploadBtnLabel =
-    mediaKind === 'video'
-      ? 'Upload New Video'
-      : mediaKind === 'audio'
-      ? 'Upload Music Track'
-      : 'Upload New Photo';
-
-  const acceptMime =
-    mediaKind === 'video'
-      ? 'video/*'
-      : mediaKind === 'audio'
-      ? 'audio/*'
-      : 'image/*';
-
-  const limitHint =
-    mediaKind === 'video'
-      ? 'Select an existing video or upload an MP4/WebM/MOV file (max 80 MB).'
-      : mediaKind === 'audio'
-      ? 'Select an existing audio file or upload an MP3/WAV/M4A track (max 25 MB).'
-      : 'Select an existing photo below or upload a new photo from your device (max 10 MB).';
+  const meta = PICKER_META[mediaKind];
+  const HeaderIcon =
+    mediaKind === 'video' ? Film : mediaKind === 'audio' ? Music : ImageIcon;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -84,47 +81,14 @@ export function MediaPickerModal({
     setUploadError(null);
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: {
-          'x-admin-passcode': adminPasscode,
-        },
-        body: formData,
-      });
-
-      const data = (await res.json()) as {
-        ok?: boolean;
-        url?: string;
-        mediaAssets?: PublicMediaAssets;
-        error?: string;
-      };
-
-      if (!res.ok || !data.url) {
-        setUploadError(data.error ?? 'Failed to upload file.');
+      const result = await uploadAdminMedia(file);
+      if (!result.ok || !result.data) {
+        setUploadError(result.error ?? 'Failed to upload file.');
         return;
       }
 
-      const nextAssets: PublicMediaAssets = data.mediaAssets ?? {
-        ...mediaAssets,
-        images:
-          mediaKind === 'image'
-            ? [data.url, ...mediaAssets.images]
-            : mediaAssets.images,
-        videos:
-          mediaKind === 'video'
-            ? [data.url, ...mediaAssets.videos]
-            : mediaAssets.videos,
-        audios:
-          mediaKind === 'audio'
-            ? [data.url, ...mediaAssets.audios]
-            : mediaAssets.audios,
-      };
-
-      onMediaUploaded(data.url, nextAssets);
-      onSelect(data.url);
+      onMediaUploaded(result.data.url, result.data.mediaAssets);
+      onSelect(result.data.url);
       onClose();
     } catch {
       setUploadError('Network error while uploading.');
@@ -136,9 +100,6 @@ export function MediaPickerModal({
     }
   };
 
-  const HeaderIcon =
-    mediaKind === 'video' ? Film : mediaKind === 'audio' ? Music : ImageIcon;
-
   return (
     <div
       onClick={onClose}
@@ -148,12 +109,11 @@ export function MediaPickerModal({
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-rose-300/25 bg-[#1e060c] text-cream-50 shadow-2xl"
       >
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-rose-300/15 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <HeaderIcon className="h-5 w-5 text-rose-400" />
             <h3 className="font-serif text-lg font-semibold text-cream-50">
-              {titleLabel}
+              {meta.title}
             </h3>
           </div>
           <button
@@ -166,14 +126,13 @@ export function MediaPickerModal({
           </button>
         </div>
 
-        {/* Upload Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-300/10 bg-burgundy-950/60 px-5 py-3">
-          <p className="text-xs text-rose-200/80">{limitHint}</p>
+          <p className="text-xs text-rose-200/80">{meta.limitHint}</p>
           <div className="flex items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
-              accept={acceptMime}
+              accept={meta.accept}
               onChange={handleFileChange}
               className="hidden"
             />
@@ -188,7 +147,7 @@ export function MediaPickerModal({
               ) : (
                 <Upload className="h-3.5 w-3.5" />
               )}
-              <span>{isUploading ? 'Uploading...' : uploadBtnLabel}</span>
+              <span>{isUploading ? 'Uploading...' : meta.uploadBtn}</span>
             </button>
           </div>
         </div>
@@ -199,7 +158,6 @@ export function MediaPickerModal({
           </div>
         )}
 
-        {/* Media Grid / List */}
         <div className="flex-1 overflow-y-auto p-5">
           {items.length === 0 ? (
             <div className="py-12 text-center text-sm text-rose-200/60">
@@ -286,6 +244,7 @@ export function MediaPickerModal({
                         <img
                           src={mediaUrl}
                           alt={fileName}
+                          loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}

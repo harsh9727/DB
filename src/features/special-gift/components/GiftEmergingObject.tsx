@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles } from 'lucide-react';
+import { useSiteContent } from '@/hooks/useSiteContent';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { GIFT_CONTENT, type GiftStage } from '../constants/giftContent';
 
 interface GiftEmergingObjectProps {
@@ -21,7 +23,9 @@ interface GiftEmergingObjectProps {
  * - Phase 5 (`gift-settling`): settles centered with warm golden glow before reveal (0.65s)
  */
 export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergingObjectProps) {
+  const { gift } = useSiteContent();
   const [photoError, setPhotoError] = useState(false);
+  const photoUrl = resolveSafeMediaUrl(gift.media.photoUrl, GIFT_CONTENT.media.photoUrl);
 
   const shouldRender =
     stage === 'lid-opening' ||
@@ -166,10 +170,10 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
               className="absolute inset-0 rounded-xl border-2 border-champagne-light bg-[#fdfcfb] p-1.5 sm:p-2 shadow-[0_12px_28px_rgba(0,0,0,0.45),0_0_20px_rgba(253,224,71,0.35)]"
             >
               <div className="relative h-full w-full overflow-hidden rounded-lg bg-burgundy-950">
-                {!photoError ? (
+                {!photoError && photoUrl ? (
                   <Image
-                    src={GIFT_CONTENT.media.photoUrl}
-                    alt={GIFT_CONTENT.media.photoAlt}
+                    src={photoUrl}
+                    alt={gift.media.photoAlt || GIFT_CONTENT.media.photoAlt}
                     fill
                     priority
                     sizes="180px"

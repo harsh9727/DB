@@ -1,20 +1,21 @@
 'use client';
 
 import {
+  StepAudioController,
   getSharedAudioContext,
   playSynthNoteSequence,
-  tryPlayAudioFile,
 } from '@/lib/audio/soundEngine';
 
 /**
  * Memories Audio Engine
  * Handles page-turn chimes for the Polaroid memory wall & lightbox.
  */
-class MemoriesAudioManager {
+class MemoriesAudioManager extends StepAudioController {
   private static instance: MemoriesAudioManager;
-  private isMuted = false;
 
-  private constructor() {}
+  private constructor() {
+    super();
+  }
 
   public static getInstance(): MemoriesAudioManager {
     if (!MemoriesAudioManager.instance) {
@@ -27,29 +28,14 @@ class MemoriesAudioManager {
     getSharedAudioContext();
   }
 
-  public toggleMute(): boolean {
-    this.isMuted = !this.isMuted;
-    return this.isMuted;
-  }
-
-  public getMuted(): boolean {
-    return this.isMuted;
-  }
-
   public playPageTurn(): void {
-    if (this.isMuted) return;
-    tryPlayAudioFile('/audio/memory-transition.mp3', { volume: 0.4 })
-      .then((played) => {
-        if (!played) {
-          playSynthNoteSequence([523.25, 659.25, 783.99], {
-            stepDelaySec: 0.06,
-            peakGain: 0.08,
-            durationSec: 0.35,
-            attackSec: 0.02,
-          });
-        }
-      })
-      .catch(() => {});
+    if (this.getMuted()) return;
+    playSynthNoteSequence([523.25, 659.25, 783.99], {
+      stepDelaySec: 0.06,
+      peakGain: 0.08,
+      durationSec: 0.35,
+      attackSec: 0.02,
+    });
   }
 }
 

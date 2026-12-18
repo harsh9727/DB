@@ -1,10 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Maximize2, Play, Film, Music } from 'lucide-react';
+import { Maximize2, Play, Film, Music, Heart } from 'lucide-react';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { MemoryItem } from '../constants/memoriesData';
-import { WoodenClip } from './WoodenClip';
+import { FairyLightWire } from './FairyLightWire';
 
 interface HangingPolaroidProps {
   memory: MemoryItem;
@@ -17,7 +19,7 @@ interface HangingPolaroidProps {
 
 /**
  * Hanging Polaroid photograph clamped with a wooden clothespin onto the single continuous fairy-light string.
- * Uses GPU-composited CSS animations instead of per-card JS motion loops and lazy-loads offscreen images.
+ * Uses GPU-composited CSS animations, IntersectionObserver-gated video playback, and safe image error fallbacks.
  */
 export const HangingPolaroid = React.memo(function HangingPolaroid({
   memory,
@@ -27,131 +29,56 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
   isFirst = false,
   isLast = false,
 }: HangingPolaroidProps) {
-  const baseTilt = memory.rotation || 0;
-  const isVideo = memory.mediaType === 'video' && Boolean(memory.video);
-  const hasPhotoMusic = !isVideo && Boolean(memory.music?.trim());
+  const reducedMotion = useReducedMotion();
+  const [mediaError, setMediaError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
-  const wireGradId = `fairyWireGrad-${memory.id}`;
+  const baseTilt = memory.rotation || 0;
+  const safeVideo = resolveSafeMediaUrl(memory.video, '');
+  const safeImage = resolveSafeMediaUrl(memory.image, '');
+  const safeMusic = resolveSafeMediaUrl(memory.music, '');
+  const isVideo = memory.mediaType === 'video' && Boolean(safeVideo);
+  const hasPhotoMusic = !isVideo && Boolean(safeMusic);
+
+  // Only play offscreen memory videos when visible in viewport and reduced motion is off
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    const cardEl = cardRef.current;
+    if (!isVideo || !videoEl || !cardEl) return;
+
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+      videoEl.pause();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          videoEl.play().catch(() => {});
+        } else {
+          videoEl.pause();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(cardEl);
+    return () => observer.disconnect();
+  }, [isVideo, reducedMotion]);
 
   return (
-    <div className="relative flex flex-col items-center flex-shrink-0 select-none w-[198px] min-[375px]:w-[215px] sm:w-[245px] md:w-[270px] lg:w-[290px] mx-1.5 sm:mx-2.5 md:mx-3.5">
-      {/* --- Continuous Fairy Light Wire Segment & Bulbs above this Polaroid --- */}
-      <div className="pointer-events-none relative w-full h-11 sm:h-12 overflow-visible">
-        {isFirst && (
-          <div className="absolute top-2.5 -left-16 sm:-left-24 w-16 sm:w-24 h-5 pointer-events-none">
-            <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="w-full h-full overflow-visible">
-              <path
-                d="M 0 5 Q 50 25, 100 15"
-                fill="none"
-                stroke={`url(#${wireGradId})`}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <div className="absolute -inset-2 rounded-full bg-amber-400/35 blur-[4px]" />
-              <div className="relative h-2 w-2 rounded-full bg-gradient-to-tr from-amber-300 via-amber-100 to-white shadow-[0_0_8px_#fde047]" />
-            </div>
-          </div>
-        )}
-
-        {isLast && (
-          <div className="absolute top-2.5 -right-16 sm:-right-24 w-16 sm:w-24 h-5 pointer-events-none">
-            <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="w-full h-full overflow-visible">
-              <path
-                d="M 0 15 Q 50 25, 100 5"
-                fill="none"
-                stroke={`url(#${wireGradId})`}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <div className="absolute -inset-2 rounded-full bg-amber-400/35 blur-[4px]" />
-              <div className="relative h-2 w-2 rounded-full bg-gradient-to-tr from-amber-300 via-amber-100 to-white shadow-[0_0_8px_#fde047]" />
-            </div>
-          </div>
-        )}
-
-        <svg
-          viewBox="0 0 100 40"
-          preserveAspectRatio="none"
-          className="w-full h-full overflow-visible"
-        >
-          <defs>
-            <linearGradient id={wireGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#b4834b" stopOpacity="0.75" />
-              <stop offset="25%" stopColor="#d9a868" stopOpacity="0.95" />
-              <stop offset="50%" stopColor="#f5ca88" stopOpacity="1" />
-              <stop offset="75%" stopColor="#d9a868" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#b4834b" stopOpacity="0.75" />
-            </linearGradient>
-          </defs>
-
-          <path
-            d="M 0 15 Q 25 32, 50 16 Q 75 32, 100 15"
-            fill="none"
-            stroke="rgba(251, 191, 36, 0.24)"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-
-          <path
-            d="M 0 15 Q 25 32, 50 16 Q 75 32, 100 15"
-            fill="none"
-            stroke={`url(#${wireGradId})`}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        {/* Left curve glowing bulb (CSS composited) */}
-        <div className="absolute left-[24%] top-[65%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div
-            style={
-              {
-                '--bulb-dur': `${2.2 + (index % 3) * 0.4}s`,
-                '--bulb-delay': `${(index * 0.4) % 2}s`,
-              } as React.CSSProperties
-            }
-            className="animate-fairy-bulb absolute -inset-3 rounded-full bg-amber-400/40 blur-[5px]"
-          />
-          <div className="relative h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-gradient-to-tr from-amber-300 via-amber-100 to-white shadow-[0_0_8px_rgba(253,224,71,0.95)]" />
-        </div>
-
-        {/* Center clip glowing bulb */}
-        <div className="absolute left-[50%] top-[28%] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30">
-          <div
-            style={
-              {
-                '--bulb-dur': `${2.5 + ((index + 1) % 3) * 0.35}s`,
-                '--bulb-delay': `${(index * 0.5 + 0.3) % 2}s`,
-              } as React.CSSProperties
-            }
-            className="animate-fairy-bulb absolute -inset-3 rounded-full bg-amber-400/45 blur-[5px]"
-          />
-          <div className="relative h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-gradient-to-tr from-amber-200 via-white to-amber-100 shadow-[0_0_8px_rgba(253,224,71,1)]" />
-        </div>
-
-        {/* Right curve glowing bulb */}
-        <div className="absolute left-[76%] top-[65%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div
-            style={
-              {
-                '--bulb-dur': `${2.4 + ((index + 2) % 3) * 0.4}s`,
-                '--bulb-delay': `${(index * 0.6 + 0.7) % 2}s`,
-              } as React.CSSProperties
-            }
-            className="animate-fairy-bulb absolute -inset-3 rounded-full bg-amber-400/40 blur-[5px]"
-          />
-          <div className="relative h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-gradient-to-tr from-amber-300 via-amber-100 to-white shadow-[0_0_8px_rgba(253,224,71,0.95)]" />
-        </div>
-
-        {/* Wooden Clothespin clamped onto the wire */}
-        <div className="absolute left-1/2 top-[34%] -translate-x-1/2 z-20 pointer-events-none">
-          <WoodenClip size="md" />
-        </div>
-      </div>
+    <div
+      ref={cardRef}
+      className="relative flex flex-col items-center flex-shrink-0 select-none w-[198px] min-[375px]:w-[215px] sm:w-[245px] md:w-[270px] lg:w-[290px] mx-1.5 sm:mx-2.5 md:mx-3.5"
+    >
+      <FairyLightWire
+        wireId={memory.id}
+        index={index}
+        isFirst={isFirst}
+        isLast={isLast}
+      />
 
       {/* --- Hanging Polaroid Card below the wooden clip (GPU sway + hover) --- */}
       <div
@@ -169,25 +96,31 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
         } border border-white/95 -mt-2 group`}
       >
         <div className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-neutral-900 shadow-inner">
-          {isVideo ? (
+          {mediaError || (!isVideo && !safeImage) ? (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-burgundy-900 to-rose-950">
+              <Heart className="h-8 w-8 text-rose-400/80" fill="currentColor" />
+            </div>
+          ) : isVideo ? (
             <video
-              src={memory.video}
-              poster={memory.image || undefined}
-              autoPlay
+              ref={videoRef}
+              src={safeVideo}
+              poster={safeImage || undefined}
               muted
               loop
               playsInline
               preload="metadata"
+              onError={() => setMediaError(true)}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
             />
           ) : (
             <Image
-              src={memory.image}
+              src={safeImage}
               alt={memory.title}
               fill
               loading={index < 4 ? 'eager' : 'lazy'}
               decoding="async"
               sizes="(max-width: 640px) 180px, (max-width: 1024px) 220px, 260px"
+              onError={() => setMediaError(true)}
               className="object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
               draggable={false}
             />

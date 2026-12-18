@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { PuzzlePieceData, PuzzleBoardSlot } from '../types/puzzle.types';
 import { PuzzlePiece } from './PuzzlePiece';
+import { toSafeCssUrl } from '@/lib/media/mediaTypes';
 
 interface PuzzleBoardProps {
   slots: PuzzleBoardSlot[];
@@ -178,7 +179,7 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
                   transition={{ duration: 0.8, ease: 'easeOut' }}
                   className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl sm:rounded-2xl border-2 border-champagne-gold shadow-[0_0_35px_rgba(244,63,94,0.6)]"
                   style={{
-                    backgroundImage: `url("${photoUrl}")`,
+                    backgroundImage: `url("${toSafeCssUrl(photoUrl)}")`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                   }}

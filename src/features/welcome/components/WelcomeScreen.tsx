@@ -5,7 +5,9 @@ import { m } from 'framer-motion';
 import { Heart, Sparkles, Stars, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { fireSideConfetti } from '@/lib/effects/confettiBurst';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 import { StepModal } from '@/components/ui/StepModal';
 
@@ -16,11 +18,15 @@ interface WelcomeScreenProps {
 
 export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProps) {
   const { general } = useSiteContent();
+  const reducedMotion = useReducedMotion();
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [showCelebrationModal, setShowCelebrationModal] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const safeWelcomeVideo = resolveSafeMediaUrl(general.media.welcomeVideo, '');
+  const safeWelcomeBg = resolveSafeMediaUrl(general.media.welcomeBackground, '/images/welcome-bg.jpg');
 
   useEffect(() => {
     return fireSideConfetti({
@@ -45,10 +51,11 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
     <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Background Media Container */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {!videoError && (
+        {safeWelcomeVideo && !videoError && !reducedMotion && (
           <video
             ref={videoRef}
-            src={general.media.welcomeVideo}
+            src={safeWelcomeVideo}
+            poster={safeWelcomeBg}
             autoPlay
             muted
             loop
@@ -62,9 +69,9 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           />
         )}
 
-        {(!videoLoaded || videoError) && !imageError && (
+        {(!safeWelcomeVideo || !videoLoaded || videoError || reducedMotion) && !imageError && safeWelcomeBg && (
           <Image
-            src={general.media.welcomeBackground}
+            src={safeWelcomeBg}
             alt="Romantic Welcome Scene"
             fill
             priority

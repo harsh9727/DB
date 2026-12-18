@@ -1,17 +1,20 @@
 'use client';
 
-import { playSynthNoteSequence, tryPlayAudioFile } from '@/lib/audio/soundEngine';
+import {
+  StepAudioController,
+  playSynthNoteSequence,
+} from '@/lib/audio/soundEngine';
 import { GIFT_CONTENT } from '../constants/giftContent';
 
 /**
- * Audio Engine for STEP 06: One Special Gift 🎁
+ * Audio Engine for STEP 06: One Special Gift
  */
-class GiftSoundManager {
+class GiftSoundManager extends StepAudioController {
   private static instance: GiftSoundManager;
-  private isMuted = false;
-  private activeAudio: HTMLAudioElement | null = null;
 
-  private constructor() {}
+  private constructor() {
+    super();
+  }
 
   public static getInstance(): GiftSoundManager {
     if (!GiftSoundManager.instance) {
@@ -20,52 +23,8 @@ class GiftSoundManager {
     return GiftSoundManager.instance;
   }
 
-  public getMuted(): boolean {
-    return this.isMuted;
-  }
-
-  public setMuted(muted: boolean): boolean {
-    this.isMuted = muted;
-    if (this.activeAudio) {
-      this.activeAudio.muted = muted;
-      if (muted) {
-        this.activeAudio.pause();
-      }
-    }
-    return this.isMuted;
-  }
-
-  public toggleMute(): boolean {
-    return this.setMuted(!this.isMuted);
-  }
-
-  private async playTrack(path: string, volume: number): Promise<boolean> {
-    if (this.activeAudio) {
-      try {
-        this.activeAudio.pause();
-        this.activeAudio.currentTime = 0;
-      } catch {
-        // Ignore reset failure
-      }
-      this.activeAudio = null;
-    }
-
-    return tryPlayAudioFile(path, {
-      volume,
-      muted: this.isMuted,
-      onAssignActive: (audio) => {
-        this.activeAudio = audio;
-      },
-      onClearActive: (audio) => {
-        if (this.activeAudio === audio) {
-          this.activeAudio = null;
-        }
-      },
-    });
-  }
-
   public async playGiftOpen(): Promise<void> {
-    if (this.isMuted) return;
+    if (this.getMuted()) return;
     if (await this.playTrack(GIFT_CONTENT.audio.giftOpenUrl, 0.5)) return;
 
     playSynthNoteSequence([523.25, 659.25, 783.99, 987.77], {
@@ -77,7 +36,7 @@ class GiftSoundManager {
   }
 
   public playMagicalReveal(): void {
-    if (this.isMuted) return;
+    if (this.getMuted()) return;
     playSynthNoteSequence([587.33, 739.99, 880, 1174.66, 1479.98], {
       type: 'triangle',
       stepDelaySec: 0.065,
@@ -88,7 +47,7 @@ class GiftSoundManager {
   }
 
   public async playCelebration(): Promise<void> {
-    if (this.isMuted) return;
+    if (this.getMuted()) return;
     if (await this.playTrack(GIFT_CONTENT.audio.giftCelebrationUrl, 0.55)) return;
 
     playSynthNoteSequence([523.25, 659.25, 783.99, 1046.5, 1318.51], {

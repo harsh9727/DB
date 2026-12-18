@@ -73,21 +73,21 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
     setIsCakeReady(true);
   }, []);
 
-  const handleLightCandles = () => {
+  const handleLightCandles = useCallback(() => {
     cakeAudio.playCandleLighting().catch(() => {});
     setStage('LIT');
-  };
+  }, []);
 
-  const handleBlowCandles = () => {
+  const handleBlowCandles = useCallback(() => {
     cakeAudio.playCandleBlowing().catch(() => {});
     setStage('BLOWN');
-  };
+  }, []);
 
-  const handlePickUpKnife = () => {
+  const handlePickUpKnife = useCallback(() => {
     setStage('KNIFE_READY');
-  };
+  }, []);
 
-  const handleCutComplete = () => {
+  const handleCutComplete = useCallback(() => {
     setStage('CELEBRATION');
     fireSideConfetti({
       durationMs: 1500,
@@ -97,15 +97,15 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
       originY: 0.7,
       colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
     });
-  };
+  }, []);
 
-  const handleNextStep = () => {
+  const handleNextStep = useCallback(() => {
     if (hasNextStep && onNext) {
       onNext();
     } else {
       setShowNextModal(true);
     }
-  };
+  }, [hasNextStep, onNext]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-burgundy-950 via-burgundy-900/90 to-burgundy-velvet select-none">

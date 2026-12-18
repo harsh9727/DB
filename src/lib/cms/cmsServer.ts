@@ -1,5 +1,18 @@
+import crypto from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
+import {
+  AUDIO_EXTENSIONS,
+  IMAGE_EXTENSIONS,
+  PUBLIC_MEDIA_DIRECTORIES,
+  VIDEO_EXTENSIONS,
+} from '@/config/app.config';
+import {
+  getServerDefaultAdminPasscode,
+  hashAdminPasscode,
+  isPasscodeHashed,
+} from '@/lib/security/passcodeHash';
+import type { PublicMediaAssets } from '@/types/shared.types';
 import {
   DEFAULT_SITE_CONTENT,
   mergeSiteContent,
@@ -8,64 +21,139 @@ import {
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const CONTENT_FILE = path.join(DATA_DIR, 'site-content.json');
+const BACKUP_FILE = path.join(DATA_DIR, 'site-content.bak.json');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 
-const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
-const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov', '.m4v']);
-const AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.m4a']);
+// Serialize disk writes within this Node process to prevent concurrent write corruption
+let writeQueue: Promise<unknown> = Promise.resolve();
 
-export interface PublicMediaAssets {
-  images: string[];
-  videos: string[];
-  audios: string[];
+function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(task, task);
+  writeQueue = next.catch(() => {});
+  return next;
 }
 
-/**
- * Reads persisted CMS data from `data/site-content.json`, returning defaults
- * seamlessly if no file has been saved yet.
- */
-export async function getSiteContent(): Promise<SiteContentConfig> {
+async function atomicWriteJson(targetPath: string, data: unknown): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const serialized = JSON.stringify(data, null, 2);
+
+  // Maintain single rolling backup when replacing an existing valid file
   try {
-    const raw = await fs.readFile(CONTENT_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as Partial<SiteContentConfig>;
-    return mergeSiteContent(parsed);
+    const existingRaw = await fs.readFile(targetPath, 'utf-8');
+    JSON.parse(existingRaw);
+    await fs.writeFile(BACKUP_FILE, existingRaw, 'utf-8');
   } catch {
-    return structuredClone(DEFAULT_SITE_CONTENT);
+    // No valid existing file to back up
+  }
+
+  const tempFile = path.join(
+    DATA_DIR,
+    `.site-content.${process.pid}.${crypto.randomUUID().slice(0, 8)}.tmp`
+  );
+
+  try {
+    await fs.writeFile(tempFile, serialized, { encoding: 'utf-8', mode: 0o600 });
+    await fs.rename(tempFile, targetPath);
+  } catch (err) {
+    await fs.unlink(tempFile).catch(() => {});
+    throw err;
+  }
+}
+
+async function readJsonFileSafe(filePath: string): Promise<Partial<SiteContentConfig> | null> {
+  try {
+    const raw = await fs.readFile(filePath, 'utf-8');
+    const parsed = JSON.parse(raw) as unknown;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Partial<SiteContentConfig>;
+    }
+    return null;
+  } catch {
+    return null;
   }
 }
 
 /**
- * Persists a validated `SiteContentConfig` to `data/site-content.json`.
+ * Strips sensitive `adminPasscode` material before returning data to any client,
+ * SSR page prop, or API consumer.
  */
-export async function saveSiteContent(
-  nextContent: Partial<SiteContentConfig>
-): Promise<SiteContentConfig> {
-  const merged = mergeSiteContent(nextContent);
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(CONTENT_FILE, JSON.stringify(merged, null, 2), 'utf-8');
-  return merged;
+export function maskSiteContent(content: SiteContentConfig): SiteContentConfig {
+  return {
+    ...content,
+    adminPasscode: '',
+  };
 }
 
 /**
- * Restores `data/site-content.json` back to factory defaults.
+ * Reads persisted CMS data from `data/site-content.json` with backup recovery.
+ * Initializes factory defaults safely only when neither file exists yet.
  */
-export async function resetSiteContent(): Promise<SiteContentConfig> {
+export async function getSiteContent(): Promise<SiteContentConfig> {
+  const primary = await readJsonFileSafe(CONTENT_FILE);
+  if (primary) {
+    return mergeSiteContent(primary);
+  }
+
+  const backup = await readJsonFileSafe(BACKUP_FILE);
+  if (backup) {
+    return mergeSiteContent(backup);
+  }
+
+  // First boot when file does not exist yet
   const fresh = structuredClone(DEFAULT_SITE_CONTENT);
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(CONTENT_FILE, JSON.stringify(fresh, null, 2), 'utf-8');
+  fresh.adminPasscode = hashAdminPasscode(getServerDefaultAdminPasscode());
   return fresh;
 }
 
 /**
- * Lists local images, videos, and audio files available across `public/`.
+ * Persists a validated `SiteContentConfig` atomically to `data/site-content.json`,
+ * ensuring stored passcodes are scrypt-hashed and backups are preserved.
+ */
+export function saveSiteContent(
+  nextContent: Partial<SiteContentConfig>
+): Promise<SiteContentConfig> {
+  return enqueueWrite(async () => {
+    const merged = mergeSiteContent(nextContent);
+    if (!merged.adminPasscode) {
+      merged.adminPasscode = hashAdminPasscode(getServerDefaultAdminPasscode());
+    } else if (!isPasscodeHashed(merged.adminPasscode)) {
+      merged.adminPasscode = hashAdminPasscode(merged.adminPasscode);
+    }
+
+    await atomicWriteJson(CONTENT_FILE, merged);
+    return merged;
+  });
+}
+
+/**
+ * Restores `data/site-content.json` back to factory content defaults while
+ * preserving an already-configured hashed admin passcode when provided.
+ */
+export function resetSiteContent(preserveHashedPasscode?: string): Promise<SiteContentConfig> {
+  return enqueueWrite(async () => {
+    const fresh = structuredClone(DEFAULT_SITE_CONTENT);
+    if (preserveHashedPasscode && preserveHashedPasscode.trim().length > 0) {
+      fresh.adminPasscode = isPasscodeHashed(preserveHashedPasscode)
+        ? preserveHashedPasscode
+        : hashAdminPasscode(preserveHashedPasscode);
+    } else {
+      fresh.adminPasscode = hashAdminPasscode(getServerDefaultAdminPasscode());
+    }
+
+    await atomicWriteJson(CONTENT_FILE, fresh);
+    return fresh;
+  });
+}
+
+/**
+ * Lists local images, videos, and audio files available across approved `public/` folders.
  */
 export async function listPublicMedia(): Promise<PublicMediaAssets> {
-  const targetDirs = ['uploads', 'memories', 'gifts', 'videos', 'audio', 'images'];
   const images: string[] = [];
   const videos: string[] = [];
   const audios: string[] = [];
 
-  for (const folder of targetDirs) {
+  for (const folder of PUBLIC_MEDIA_DIRECTORIES) {
     const absDir = path.join(PUBLIC_DIR, folder);
     try {
       const entries = await fs.readdir(absDir, { withFileTypes: true });
@@ -87,12 +175,4 @@ export async function listPublicMedia(): Promise<PublicMediaAssets> {
   }
 
   return { images, videos, audios };
-}
-
-/**
- * Convenience helper for listing only image URLs.
- */
-export async function listPublicImages(): Promise<string[]> {
-  const media = await listPublicMedia();
-  return media.images;
 }

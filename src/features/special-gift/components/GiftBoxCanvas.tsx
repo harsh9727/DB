@@ -3,8 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
-import type { GiftStage } from '../constants/giftContent';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
+import { isWebGLAvailable } from '@/lib/performance/webglUtils';
+import { GIFT_CONTENT, type GiftStage } from '../constants/giftContent';
 import { createRealisticGiftBoxModel, type GiftBox3DRefs } from '../utils/giftBoxModel';
 import { GiftLoader } from './GiftLoader';
 
@@ -27,7 +29,7 @@ export function GiftBoxCanvas({
   onWebGLError,
 }: GiftBoxCanvasProps) {
   const { gift } = useSiteContent();
-  const giftPhotoUrl = gift.media.photoUrl;
+  const giftPhotoUrl = resolveSafeMediaUrl(gift.media.photoUrl, GIFT_CONTENT.media.photoUrl);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const giftModelRef = useRef<GiftBox3DRefs | null>(null);
   const stageRef = useRef<GiftStage>(stage);
@@ -52,22 +54,7 @@ export function GiftBoxCanvas({
     const container = containerRef.current;
     if (!container) return;
 
-    const checkWebGLAvailable = (): boolean => {
-      try {
-        if (typeof window === 'undefined') return false;
-        const testCanvas = document.createElement('canvas');
-        return Boolean(
-          window.WebGLRenderingContext &&
-            (testCanvas.getContext('webgl2') ||
-              testCanvas.getContext('webgl') ||
-              testCanvas.getContext('experimental-webgl'))
-        );
-      } catch {
-        return false;
-      }
-    };
-
-    if (!checkWebGLAvailable()) {
+    if (!isWebGLAvailable()) {
       onWebGLErrorRef.current?.();
       return;
     }
@@ -154,7 +141,19 @@ export function GiftBoxCanvas({
     scene.add(shadowFloor);
 
     // --- Realistic Blush-Pink Linen Gift Box Model ---
-    const model = createRealisticGiftBoxModel(giftPhotoUrl);
+    let isDisposed = false;
+    let isTextureLoaded = false;
+    let readyFallbackTimer = 0;
+
+    const loadingManager = new THREE.LoadingManager();
+    const markTexturesLoaded = () => {
+      isTextureLoaded = true;
+    };
+    loadingManager.onLoad = markTexturesLoaded;
+    loadingManager.onError = markTexturesLoaded;
+    readyFallbackTimer = window.setTimeout(markTexturesLoaded, 4000);
+
+    const model = createRealisticGiftBoxModel(giftPhotoUrl, loadingManager);
     giftModelRef.current = model;
     model.setStage(stageRef.current, reducedMotionRef.current);
     scene.add(model.rootGroup);
@@ -167,6 +166,7 @@ export function GiftBoxCanvas({
       camera.aspect = asp;
       camera.position.z = getCamDist(asp);
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 640 || isLowPower ? 1.5 : 2));
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
@@ -177,7 +177,6 @@ export function GiftBoxCanvas({
     const clock = new THREE.Clock();
     const lookTarget = new THREE.Vector3(0, 0.44, 0);
     let animId = 0;
-    let isDisposed = false;
     let isAnimating = false;
 
     let hasSignaledReady = false;
@@ -210,7 +209,7 @@ export function GiftBoxCanvas({
       shadowFloor.position.y = model.rootGroup.position.y - 0.02;
 
       renderer.render(scene, camera);
-      if (!hasSignaledReady) {
+      if (!hasSignaledReady && isTextureLoaded) {
         hasSignaledReady = true;
         setIsReady(true);
       }
@@ -238,6 +237,7 @@ export function GiftBoxCanvas({
     return () => {
       isDisposed = true;
       isAnimating = false;
+      window.clearTimeout(readyFallbackTimer);
       cancelAnimationFrame(animId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       resizeObserver?.disconnect();
@@ -247,6 +247,7 @@ export function GiftBoxCanvas({
       shadowFloorMat.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.dispose();
+      renderer.forceContextLoss();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }

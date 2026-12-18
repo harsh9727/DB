@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Music, VolumeX } from 'lucide-react';
 
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
+
 interface StepMusicPlayerProps {
   musicUrl?: string;
 }
@@ -16,7 +18,7 @@ interface StepMusicPlayerProps {
 export const StepMusicPlayer = React.memo(function StepMusicPlayer({
   musicUrl,
 }: StepMusicPlayerProps) {
-  const cleanUrl = musicUrl?.trim() ?? '';
+  const cleanUrl = resolveSafeMediaUrl(musicUrl, '');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isLightboxAudioActive, setIsLightboxAudioActive] = useState(false);
@@ -73,7 +75,13 @@ export const StepMusicPlayer = React.memo(function StepMusicPlayer({
       });
     };
 
-    const resolvedTarget = new URL(cleanUrl, window.location.origin).href;
+    let resolvedTarget = '';
+    try {
+      resolvedTarget = new URL(cleanUrl, window.location.origin).href;
+    } catch {
+      return;
+    }
+
     if (audio.src !== resolvedTarget) {
       audio.pause();
       audio.src = cleanUrl;

@@ -1,0 +1,186 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
+import {
+  FieldInput,
+  FieldTextArea,
+  ImageField,
+  SectionCard,
+} from '../AdminFormPrimitives';
+
+export function GeneralEditor({
+  content,
+  onChange,
+  onPickImage,
+}: {
+  content: SiteContentConfig;
+  onChange: (next: SiteContentConfig) => void;
+  onPickImage: (currentUrl: string, onSelect: (url: string) => void) => void;
+}) {
+  const [newPassword, setNewPassword] = useState('');
+  const g = content.general;
+
+  const updateGeneral = (patch: Partial<typeof g>) => {
+    onChange({
+      ...content,
+      general: {
+        ...g,
+        ...patch,
+      },
+    });
+  };
+
+  const updateMedia = (patch: Partial<typeof g.media>) => {
+    updateGeneral({
+      media: {
+        ...g.media,
+        ...patch,
+      },
+    });
+  };
+
+  const handleAddPassword = () => {
+    const trimmed = newPassword.trim();
+    if (!trimmed) return;
+    if (!g.passwords.some((p) => p.toLowerCase() === trimmed.toLowerCase())) {
+      updateGeneral({ passwords: [...g.passwords, trimmed] });
+    }
+    setNewPassword('');
+  };
+
+  const handleRemovePassword = (idx: number) => {
+    if (g.passwords.length <= 1) return;
+    updateGeneral({
+      passwords: g.passwords.filter((_, i) => i !== idx),
+    });
+  };
+
+  return (
+    <div className="space-y-5">
+      <SectionCard
+        title="Step 01 • Secret Password Lock Screen"
+        description="Customize the greeting title, accepted secret passcodes, hint, and master background image."
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldInput
+            label="Recipient Name"
+            value={g.recipientName}
+            onChange={(val) => updateGeneral({ recipientName: val })}
+          />
+          <FieldInput
+            label="Lock Screen Heading"
+            value={g.romanticTitle}
+            onChange={(val) => updateGeneral({ romanticTitle: val })}
+          />
+        </div>
+
+        <FieldInput
+          label="Passcode Hint"
+          value={g.passwordHint ?? ''}
+          onChange={(val) => updateGeneral({ passwordHint: val })}
+        />
+
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-rose-100/90">
+            Accepted Passcodes (case-insensitive)
+          </label>
+          <div className="flex flex-wrap gap-2 mb-2.5">
+            {g.passwords.map((pwd, idx) => (
+              <span
+                key={`${pwd}-${idx}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/35 bg-rose-950/70 px-3 py-1 text-xs font-medium text-rose-100"
+              >
+                <span>{pwd}</span>
+                {g.passwords.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePassword(idx)}
+                    aria-label={`Remove passcode ${pwd}`}
+                    className="rounded-full p-0.5 text-rose-300/80 hover:bg-rose-500/30 hover:text-white cursor-pointer"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          <div className="flex gap-2 max-w-sm">
+            <input
+              type="text"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddPassword();
+                }
+              }}
+              placeholder="Add another valid passcode..."
+              className="flex-1 rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs text-cream-50 outline-none focus:border-rose-400 select-text"
+            />
+            <button
+              type="button"
+              onClick={handleAddPassword}
+              className="inline-flex items-center gap-1 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+
+        <ImageField
+          label="Master Background Image (Shared across Screens)"
+          value={g.media.passwordBackground}
+          onChange={(val) => updateMedia({ passwordBackground: val })}
+          onOpenPicker={() =>
+            onPickImage(g.media.passwordBackground, (url) =>
+              updateMedia({ passwordBackground: url })
+            )
+          }
+        />
+      </SectionCard>
+
+      <SectionCard
+        title="Step 02 • Birthday Welcome Screen"
+        description="Edit the celebratory welcome badge, main birthday headline, subtitle message, and CTA button."
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldInput
+            label="Top Badge Label"
+            value={g.welcomeBadge}
+            onChange={(val) => updateGeneral({ welcomeBadge: val })}
+          />
+          <FieldInput
+            label="Start Journey Button Text"
+            value={g.welcomeCtaLabel}
+            onChange={(val) => updateGeneral({ welcomeCtaLabel: val })}
+          />
+        </div>
+        <FieldInput
+          label="Main Birthday Heading"
+          value={g.welcomeMessage}
+          onChange={(val) => updateGeneral({ welcomeMessage: val })}
+        />
+        <FieldTextArea
+          label="Romantic Welcome Subtitle"
+          rows={3}
+          value={g.welcomeSubtitle}
+          onChange={(val) => updateGeneral({ welcomeSubtitle: val })}
+        />
+        <ImageField
+          label="Welcome Screen Background Image"
+          value={g.media.welcomeBackground}
+          onChange={(val) => updateMedia({ welcomeBackground: val })}
+          onOpenPicker={() =>
+            onPickImage(g.media.welcomeBackground, (url) =>
+              updateMedia({ welcomeBackground: url })
+            )
+          }
+        />
+      </SectionCard>
+    </div>
+  );
+}

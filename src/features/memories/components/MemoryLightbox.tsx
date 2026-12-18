@@ -14,6 +14,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import Image from 'next/image';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { MemoryItem } from '../constants/memoriesData';
 
 interface MemoryLightboxProps {
@@ -33,13 +35,23 @@ export function MemoryLightbox({
   hasPrev = false,
   hasNext = false,
 }: MemoryLightboxProps) {
+  const reducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isMusicMuted, setIsMusicMuted] = useState(false);
+  const [mediaError, setMediaError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isMusicMutedRef = useRef(isMusicMuted);
+  isMusicMutedRef.current = isMusicMuted;
 
-  const isVideo = memory?.mediaType === 'video' && Boolean(memory.video);
-  const photoMusicSrc = !isVideo && memory?.music?.trim() ? memory.music.trim() : '';
+  const safeVideo = resolveSafeMediaUrl(memory?.video, '');
+  const safeImage = resolveSafeMediaUrl(memory?.image, '');
+  const isVideo = memory?.mediaType === 'video' && Boolean(safeVideo);
+  const photoMusicSrc = !isVideo ? resolveSafeMediaUrl(memory?.music, '') : '';
+
+  useEffect(() => {
+    setMediaError(false);
+  }, [memory?.id]);
 
   useEffect(() => {
     setMounted(true);
@@ -58,7 +70,7 @@ export function MemoryLightbox({
     };
   }, [memory, isVideo, photoMusicSrc]);
 
-  // Manage per-photo music playback inside lightbox
+  // Manage per-photo music playback inside lightbox (do not restart track on mute toggle)
   useEffect(() => {
     const audioEl = audioRef.current;
     if (!audioEl || !photoMusicSrc) {
@@ -68,23 +80,25 @@ export function MemoryLightbox({
 
     audioEl.currentTime = 0;
     audioEl.volume = 0.65;
-    audioEl.muted = isMusicMuted;
+    audioEl.muted = isMusicMutedRef.current;
 
-    audioEl
-      .play()
-      .then(() => {
-        setIsMusicPlaying(true);
-      })
-      .catch(() => {
-        setIsMusicPlaying(false);
-      });
+    if (!isMusicMutedRef.current) {
+      audioEl
+        .play()
+        .then(() => {
+          setIsMusicPlaying(true);
+        })
+        .catch(() => {
+          setIsMusicPlaying(false);
+        });
+    }
 
     return () => {
       audioEl.pause();
       audioEl.currentTime = 0;
       setIsMusicPlaying(false);
     };
-  }, [photoMusicSrc, memory?.id, isMusicMuted]);
+  }, [photoMusicSrc, memory?.id]);
 
   const handleToggleMusic = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -179,30 +193,44 @@ export function MemoryLightbox({
 
             {/* Photo or Video Container */}
             <div className="relative w-full h-[38dvh] min-h-[190px] sm:h-[50dvh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center flex-shrink-0">
-              {isVideo ? (
+              {mediaError || (!isVideo && !safeImage) ? (
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-burgundy-900 to-rose-950">
+                  <Heart className="h-12 w-12 text-rose-400/80" fill="currentColor" />
+                </div>
+              ) : isVideo ? (
                 <video
-                  key={memory.video}
-                  src={memory.video}
-                  poster={memory.image || undefined}
+                  key={safeVideo}
+                  src={safeVideo}
+                  poster={safeImage || undefined}
                   controls
-                  autoPlay
+                  autoPlay={!reducedMotion}
                   playsInline
+                  preload="metadata"
+                  onError={() => setMediaError(true)}
                   className="h-full w-full object-contain"
                 />
               ) : (
                 <>
                   <Image
-                    src={memory.image}
+                    src={safeImage}
                     alt={memory.title}
                     fill
                     priority
+                    sizes="(max-width: 640px) 92vw, 576px"
+                    onError={() => setMediaError(true)}
                     className="object-contain"
                   />
 
                   {/* Per-Photo Music Audio & Pill Control */}
                   {photoMusicSrc && (
                     <>
-                      <audio ref={audioRef} src={photoMusicSrc} loop playsInline />
+                      <audio
+                        ref={audioRef}
+                        src={photoMusicSrc}
+                        loop
+                        playsInline
+                        preload="metadata"
+                      />
                       <button
                         type="button"
                         onClick={handleToggleMusic}

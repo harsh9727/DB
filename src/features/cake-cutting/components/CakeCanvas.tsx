@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { isWebGLAvailable } from '@/lib/performance/webglUtils';
 import { createCakeModel, CakeModelRefs } from '../utils/cakeModel';
 import { createCakeKnife } from '../utils/cakeKnifeMesh';
 import { cakeAudio } from '../utils/cakeAudio';
@@ -28,11 +30,15 @@ export function CakeCanvas({
   const cakeModelRef = useRef<CakeModelRefs | null>(null);
   const stageRef = useRef<CakeStage>(stage);
   const onReadyRef = useRef(onReady);
+  const onCutCompleteRef = useRef(onCutComplete);
+  const onKnifePickedUpRef = useRef(onKnifePickedUp);
+  const reducedMotion = useReducedMotion();
+  const reducedMotionRef = useRef(reducedMotion);
   const dragProgressRef = useRef<number>(0);
   const [hasWebGLError, setHasWebGLError] = useState(false);
   const [isSceneReady, setIsSceneReady] = useState(false);
 
-  // Keep stageRef updated with current stage
+  // Keep refs synchronized with latest props without tearing down WebGL
   useEffect(() => {
     stageRef.current = stage;
   }, [stage]);
@@ -42,26 +48,22 @@ export function CakeCanvas({
   }, [onReady]);
 
   useEffect(() => {
+    onCutCompleteRef.current = onCutComplete;
+  }, [onCutComplete]);
+
+  useEffect(() => {
+    onKnifePickedUpRef.current = onKnifePickedUp;
+  }, [onKnifePickedUp]);
+
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    // Safe WebGL environment check
-    const checkWebGLAvailable = (): boolean => {
-      try {
-        if (typeof window === 'undefined') return false;
-        const testCanvas = document.createElement('canvas');
-        return Boolean(
-          window.WebGLRenderingContext &&
-            (testCanvas.getContext('webgl2') ||
-              testCanvas.getContext('webgl') ||
-              testCanvas.getContext('experimental-webgl'))
-        );
-      } catch {
-        return false;
-      }
-    };
-
-    if (!checkWebGLAvailable()) {
+    if (!isWebGLAvailable()) {
       setHasWebGLError(true);
       return;
     }
@@ -114,7 +116,11 @@ export function CakeCanvas({
       e.preventDefault();
       setHasWebGLError(true);
     };
+    const handleContextRestored = () => {
+      setHasWebGLError(false);
+    };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompactViewport || isLowPower ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
@@ -133,6 +139,12 @@ export function CakeCanvas({
     mainLight.castShadow = true;
     mainLight.shadow.mapSize.width = shadowMapSize;
     mainLight.shadow.mapSize.height = shadowMapSize;
+    mainLight.shadow.camera.near = 1;
+    mainLight.shadow.camera.far = 16;
+    mainLight.shadow.camera.left = -2.2;
+    mainLight.shadow.camera.right = 2.2;
+    mainLight.shadow.camera.top = 2.4;
+    mainLight.shadow.camera.bottom = -1.6;
     mainLight.shadow.bias = -0.001;
     scene.add(mainLight);
 
@@ -147,10 +159,11 @@ export function CakeCanvas({
     // 3. Track texture readiness so loader remains visible until cupcake & knife textures finish loading
     let isDisposed = false;
     let readyNotified = false;
+    let readyRafId = 0;
     const notifyReady = () => {
       if (isDisposed || readyNotified) return;
       readyNotified = true;
-      requestAnimationFrame(() => {
+      readyRafId = requestAnimationFrame(() => {
         if (isDisposed) return;
         renderer.render(scene, camera);
         setIsSceneReady(true);
@@ -167,7 +180,8 @@ export function CakeCanvas({
     const cakeModel = createCakeModel(loadingManager);
     cakeModelRef.current = cakeModel;
     cakeModel.rootGroup.position.set(0, -0.14, 0);
-    cakeModel.setSparklerVisible(stage === 'UNLIT' || stage === 'LIT');
+    const initialStage = stageRef.current;
+    cakeModel.setSparklerVisible(initialStage === 'UNLIT' || initialStage === 'LIT');
     scene.add(cakeModel.rootGroup);
 
     // 5. Authentic Cake Knife (Textured with user's knife image, only shown on "Pick Up the Cake Knife" screen)
@@ -176,13 +190,18 @@ export function CakeCanvas({
     const restingKnifePos = new THREE.Vector3(0.85, 0.58, 0.25);
     knife.position.copy(restingKnifePos);
     // Explicitly hide knife initially (only shown starting from "Pick Up the Cake Knife" screen)
-    knife.visible = stage === 'BLOWN' || stage === 'KNIFE_READY' || stage === 'CUTTING' || stage === 'CELEBRATION';
+    knife.visible =
+      initialStage === 'BLOWN' ||
+      initialStage === 'KNIFE_READY' ||
+      initialStage === 'CUTTING' ||
+      initialStage === 'CELEBRATION';
     scene.add(knife);
 
     // 5. Pointer Tracking & Knife State
     const pointer = new THREE.Vector2(0, 0);
     const targetKnifePos = new THREE.Vector3().copy(restingKnifePos);
-    const targetKnifeQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2, 'YXZ'));
+    const reusableEuler = new THREE.Euler(0, 0, Math.PI / 2, 'YXZ');
+    const targetKnifeQuat = new THREE.Quaternion().setFromEuler(reusableEuler);
 
     let isCuttingActive = false;
     let cutFinished = false;
@@ -215,9 +234,7 @@ export function CakeCanvas({
           isCuttingActive = false;
           cakeModel.setSliceProgress(1.0);
           cakeAudio.playCelebration().catch(() => {});
-          if (onCutComplete) {
-            onCutComplete();
-          }
+          onCutCompleteRef.current?.();
         }
       }
     };
@@ -226,9 +243,7 @@ export function CakeCanvas({
       containerRect = container.getBoundingClientRect();
       // If clicked on "Pick Up the Cake Knife" screen, trigger knife pickup
       if (stageRef.current === 'BLOWN') {
-        if (onKnifePickedUp) {
-          onKnifePickedUp();
-        }
+        onKnifePickedUpRef.current?.();
         return;
       }
       // Strictly gate knife: only active during KNIFE_READY or CUTTING!
@@ -279,9 +294,14 @@ export function CakeCanvas({
       // Update Cupcake & Sparkler fireworks
       cakeModel.update(delta, time);
 
-      // Subtle ambient camera float
-      camera.position.x = Math.sin(time * 0.35) * 0.10;
-      camera.position.y = 1.10 + Math.cos(time * 0.45) * 0.04;
+      // Subtle ambient camera float (skipped when prefers-reduced-motion is enabled)
+      if (reducedMotionRef.current) {
+        camera.position.x = 0;
+        camera.position.y = 1.10;
+      } else {
+        camera.position.x = Math.sin(time * 0.35) * 0.10;
+        camera.position.y = 1.10 + Math.cos(time * 0.45) * 0.04;
+      }
       camera.lookAt(0, 0.74, 0);
 
       const currentStage = stageRef.current;
@@ -295,39 +315,33 @@ export function CakeCanvas({
 
       knife.visible = shouldShowKnife;
 
-      // Knife behavior depending strictly on current stage
+      // Knife behavior depending strictly on current stage (reuses pre-allocated Euler)
       if (currentStage === 'KNIFE_READY' || currentStage === 'CUTTING') {
         if (isCuttingActive) {
-          // Plunging downward along the cut line of the user's cupcake image
           const cutY = THREE.MathUtils.lerp(1.30, -0.16, dragProgressRef.current);
           const cutX = THREE.MathUtils.lerp(0.03, 0.24, dragProgressRef.current);
           const cutZ = THREE.MathUtils.lerp(0.28, 0.14, dragProgressRef.current);
 
           targetKnifePos.set(cutX, cutY, cutZ);
-          targetKnifeQuat.setFromEuler(new THREE.Euler(Math.PI * 0.35, Math.PI * 0.12, -Math.PI * 0.18));
+          reusableEuler.set(Math.PI * 0.35, Math.PI * 0.12, -Math.PI * 0.18, 'XYZ');
+          targetKnifeQuat.setFromEuler(reusableEuler);
         } else {
-          // Hovering ready above the user's cupcake apex
-          targetKnifePos.set(0.18, 1.34 + Math.sin(time * 3) * 0.025, 0.30);
-          targetKnifeQuat.setFromEuler(new THREE.Euler(Math.PI * 0.30, Math.PI * 0.10, -Math.PI * 0.15));
+          targetKnifePos.set(0.18, 1.34 + (reducedMotionRef.current ? 0 : Math.sin(time * 3) * 0.025), 0.30);
+          reusableEuler.set(Math.PI * 0.30, Math.PI * 0.10, -Math.PI * 0.15, 'XYZ');
+          targetKnifeQuat.setFromEuler(reusableEuler);
         }
       } else if (currentStage === 'CELEBRATION' || cutFinished) {
-        // Slice cut complete: knife rests cleanly above the saucer to the side (never penetrating the dish)
         targetKnifePos.set(0.96, 0.06, 0.28);
-        targetKnifeQuat.setFromEuler(new THREE.Euler(-Math.PI / 12, -Math.PI / 4, 0));
+        reusableEuler.set(-Math.PI / 12, -Math.PI / 4, 0, 'XYZ');
+        targetKnifeQuat.setFromEuler(reusableEuler);
       } else if (currentStage === 'BLOWN') {
-        // "Pick Up the Cake Knife" screen:
-        // Positioned cleanly ABOVE the pink dish (never clipping or going inside the dish),
-        // standing in a VERTICAL position, continuously ROTATING around its vertical Y axis!
-        const hoverY = 0.58 + Math.sin(time * 2.5) * 0.035;
+        const hoverY = 0.58 + (reducedMotionRef.current ? 0 : Math.sin(time * 2.5) * 0.035);
         targetKnifePos.set(0.85, hoverY, 0.25);
 
-        // Vertical stance: blade pointing down towards the dish, handle upright
-        // Continuous smooth rotation around vertical Y-axis:
-        const spinAngle = time * 2.2;
-        const verticalEuler = new THREE.Euler(0, spinAngle, Math.PI / 2, 'YXZ');
-        targetKnifeQuat.setFromEuler(verticalEuler);
+        const spinAngle = reducedMotionRef.current ? 0.3 : time * 2.2;
+        reusableEuler.set(0, spinAngle, Math.PI / 2, 'YXZ');
+        targetKnifeQuat.setFromEuler(reusableEuler);
       } else {
-        // UNLIT, LIT: Knife is strictly hidden and placed off-screen
         targetKnifePos.set(4.0, -10.0, 0);
         knife.position.copy(targetKnifePos);
       }
@@ -361,6 +375,7 @@ export function CakeCanvas({
       isDisposed = true;
       isAnimating = false;
       window.clearTimeout(readyFallbackTimer);
+      cancelAnimationFrame(readyRafId);
       cancelAnimationFrame(animationFrameId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
@@ -368,8 +383,11 @@ export function CakeCanvas({
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       if (cakeModel) cakeModel.dispose();
+      const disposeKnife = knife.userData.dispose as (() => void) | undefined;
+      disposeKnife?.();
       if (renderer) {
         renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+        renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
         renderer.dispose();
         renderer.forceContextLoss();
         if (container && renderer.domElement && container.contains(renderer.domElement)) {
@@ -377,7 +395,7 @@ export function CakeCanvas({
         }
       }
     };
-  }, [onCutComplete]);
+  }, []);
 
   // Synchronize stage transitions with cakeModel sparkler & slice states
   useEffect(() => {

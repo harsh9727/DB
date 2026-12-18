@@ -5,6 +5,8 @@ import { m, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles, Camera, Film } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
+import { GIFT_CONTENT } from '../constants/giftContent';
 
 /**
  * Combined Surprise Reveal Layout (Step 07):
@@ -18,7 +20,8 @@ export function GiftSurpriseReveal() {
   const [hasValidVideo, setHasValidVideo] = useState(false);
   const [activeTab, setActiveTab] = useState<'photo' | 'video'>('photo');
 
-  const videoUrl = gift.media.videoUrl;
+  const videoUrl = resolveSafeMediaUrl(gift.media.videoUrl, '');
+  const photoUrl = resolveSafeMediaUrl(gift.media.photoUrl, GIFT_CONTENT.media.photoUrl);
 
   // Probe optional local video gracefully so missing/stub files never show broken controls
   useEffect(() => {
@@ -109,8 +112,14 @@ export function GiftSurpriseReveal() {
             >
               <video
                 src={videoUrl}
+                poster={photoUrl || undefined}
                 controls
                 playsInline
+                preload="metadata"
+                onError={() => {
+                  setHasValidVideo(false);
+                  setActiveTab('photo');
+                }}
                 className="h-full w-full object-cover"
               />
             </m.div>
@@ -129,9 +138,9 @@ export function GiftSurpriseReveal() {
               </div>
 
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-burgundy-900/40">
-                {!photoError ? (
+                {!photoError && photoUrl ? (
                   <Image
-                    src={gift.media.photoUrl}
+                    src={photoUrl}
                     alt={gift.media.photoAlt}
                     fill
                     priority

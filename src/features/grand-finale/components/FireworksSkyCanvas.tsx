@@ -171,8 +171,11 @@ export function FireworksSkyCanvas({
     };
 
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (nextW === width && nextH === height && canvas.width > 0) return;
+      width = nextW;
+      height = nextH;
       const isCompact = width < 640;
       dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPowerDevice ? 1.25 : 1.5);
       canvas.width = Math.floor(width * dpr);
@@ -533,6 +536,13 @@ export function FireworksSkyCanvas({
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Wait cleanly for next frame unless reduced motion is active with no live bursts/rockets
+      const hasActiveMotion = rockets.length > 0 || particles.length > 0;
+      if (reducedMotionRef.current && !hasActiveMotion) {
+        isRunning = false;
+        cancelAnimationFrame(rafId);
       }
 
       ctx.globalAlpha = 1;

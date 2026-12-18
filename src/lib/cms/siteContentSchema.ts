@@ -6,6 +6,7 @@ import { MEMORIES_DATA, type MemoryItem } from '@/features/memories/constants/me
 import { FIREWORKS_CONFIG, type FireworksConfig } from '@/features/grand-finale/constants/fireworksConfig';
 import { LETTER_CONTENT, type LetterContentConfig } from '@/features/love-letter/constants/letterContent';
 import { THANK_YOU_CONTENT, type ThankYouContentConfig } from '@/features/thank-you/constants/thankYouContent';
+import { isSafeLocalMediaUrl } from '@/lib/media/mediaTypes';
 
 export interface ManagedStepItem {
   id: StepId;
@@ -69,7 +70,8 @@ export interface SiteContentConfig {
 }
 
 export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
-  adminPasscode: 'admin123',
+  // Never store a hardcoded admin secret inside client-reachable schema defaults.
+  adminPasscode: '',
   navigationMode: 'after-password',
   steps: STEP_DEFINITIONS.map((step) => ({
     id: step.id,
@@ -155,14 +157,31 @@ export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
   },
 };
 
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function sanitizeOptionalMediaField(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  return isSafeLocalMediaUrl(trimmed) ? trimmed : fallback;
+}
+
+function sanitizeRequiredMediaField(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  return isSafeLocalMediaUrl(trimmed) ? trimmed : fallback;
+}
+
 /**
  * Merges persisted partial configuration cleanly onto defaults so schema updates
- * never leave missing keys or undefined arrays.
+ * never leave missing keys or undefined arrays, while sanitizing media paths.
  */
 export function mergeSiteContent(
   incoming?: Partial<SiteContentConfig> | null
 ): SiteContentConfig {
-  if (!incoming) {
+  if (!incoming || !isPlainRecord(incoming)) {
     return structuredClone(DEFAULT_SITE_CONTENT);
   }
 
@@ -171,16 +190,56 @@ export function mergeSiteContent(
   let mergedSteps = base.steps;
   if (Array.isArray(incoming.steps) && incoming.steps.length > 0) {
     const validIds = new Set(base.steps.map((s) => s.id));
-    const filteredSaved = incoming.steps
-      .filter((s) => validIds.has(s.id))
-      .map((s) => ({
-        ...s,
-        music: typeof s.music === 'string' ? s.music : '',
-      }));
-    const savedIds = new Set(filteredSaved.map((s) => s.id));
-    const missingDefaults = base.steps.filter((s) => !savedIds.has(s.id));
+    const seen = new Set<StepId>();
+    const filteredSaved: ManagedStepItem[] = [];
+
+    for (const rawStep of incoming.steps) {
+      if (!rawStep || typeof rawStep !== 'object' || !validIds.has(rawStep.id)) {
+        continue;
+      }
+      if (seen.has(rawStep.id)) continue;
+      seen.add(rawStep.id);
+
+      const defaultStep = base.steps.find((d) => d.id === rawStep.id);
+      filteredSaved.push({
+        id: rawStep.id,
+        title:
+          typeof rawStep.title === 'string' && rawStep.title.trim()
+            ? rawStep.title
+            : defaultStep?.title ?? rawStep.id,
+        subtitle:
+          typeof rawStep.subtitle === 'string'
+            ? rawStep.subtitle
+            : defaultStep?.subtitle ?? '',
+        enabled: typeof rawStep.enabled === 'boolean' ? rawStep.enabled : true,
+        music: sanitizeOptionalMediaField(rawStep.music, ''),
+      });
+    }
+
+    const missingDefaults = base.steps.filter((s) => !seen.has(s.id));
     mergedSteps = [...filteredSaved, ...missingDefaults];
   }
+
+  const incomingGeneralMedia = incoming.general?.media;
+  const validPasswords =
+    Array.isArray(incoming.general?.passwords) && incoming.general.passwords.length > 0
+      ? incoming.general.passwords
+          .filter((p): p is string => typeof p === 'string')
+          .map((p) => p.trim())
+          .filter(Boolean)
+      : [];
+
+  const sanitizedMemories = Array.isArray(incoming.memories?.items)
+    ? incoming.memories.items
+        .filter((item): item is MemoryItem => Boolean(item) && typeof item === 'object')
+        .map((item, idx) => ({
+          ...item,
+          id: typeof item.id === 'number' ? item.id : idx + 1,
+          image: sanitizeOptionalMediaField(item.image, ''),
+          video: sanitizeOptionalMediaField(item.video, ''),
+          music: sanitizeOptionalMediaField(item.music, ''),
+        }))
+    : base.memories.items;
 
   return {
     adminPasscode:
@@ -197,13 +256,38 @@ export function mergeSiteContent(
     general: {
       ...base.general,
       ...(incoming.general ?? {}),
-      passwords:
-        Array.isArray(incoming.general?.passwords) && incoming.general.passwords.length > 0
-          ? incoming.general.passwords
-          : base.general.passwords,
+      passwords: validPasswords.length > 0 ? validPasswords : base.general.passwords,
       media: {
         ...base.general.media,
-        ...(incoming.general?.media ?? {}),
+        ...(incomingGeneralMedia ?? {}),
+        passwordBackground: sanitizeRequiredMediaField(
+          incomingGeneralMedia?.passwordBackground,
+          base.general.media.passwordBackground
+        ),
+        welcomeBackground: sanitizeRequiredMediaField(
+          incomingGeneralMedia?.welcomeBackground,
+          base.general.media.welcomeBackground
+        ),
+        welcomeVideo: sanitizeOptionalMediaField(
+          incomingGeneralMedia?.welcomeVideo,
+          base.general.media.welcomeVideo ?? ''
+        ),
+        romanticPhoto: sanitizeOptionalMediaField(
+          incomingGeneralMedia?.romanticPhoto,
+          base.general.media.romanticPhoto ?? ''
+        ),
+        cupcakeImage: sanitizeOptionalMediaField(
+          incomingGeneralMedia?.cupcakeImage,
+          base.general.media.cupcakeImage ?? ''
+        ),
+        puzzlePhoto: sanitizeRequiredMediaField(
+          incomingGeneralMedia?.puzzlePhoto,
+          base.general.media.puzzlePhoto ?? ''
+        ),
+        puzzleBackground: sanitizeOptionalMediaField(
+          incomingGeneralMedia?.puzzleBackground,
+          base.general.media.puzzleBackground ?? ''
+        ),
       },
     },
     cake: {
@@ -234,6 +318,18 @@ export function mergeSiteContent(
       media: {
         ...base.gift.media,
         ...(incoming.gift?.media ?? {}),
+        photoUrl: sanitizeRequiredMediaField(
+          incoming.gift?.media?.photoUrl,
+          base.gift.media.photoUrl
+        ),
+        videoUrl: sanitizeOptionalMediaField(
+          incoming.gift?.media?.videoUrl,
+          ''
+        ),
+        boxTextureUrl: sanitizeOptionalMediaField(
+          incoming.gift?.media?.boxTextureUrl,
+          ''
+        ),
       },
       audio: {
         ...base.gift.audio,
@@ -243,13 +339,15 @@ export function mergeSiteContent(
     memories: {
       ...base.memories,
       ...(incoming.memories ?? {}),
-      items: Array.isArray(incoming.memories?.items)
-        ? incoming.memories.items
-        : base.memories.items,
+      items: sanitizedMemories,
     },
     fireworks: {
       ...base.fireworks,
       ...(incoming.fireworks ?? {}),
+      photoPath: sanitizeRequiredMediaField(
+        incoming.fireworks?.photoPath,
+        base.fireworks.photoPath
+      ),
       palette: {
         ...base.fireworks.palette,
         ...(incoming.fireworks?.palette ?? {}),

@@ -1,26 +1,26 @@
 'use client';
 
 import {
+  StepAudioController,
   getSharedAudioContext,
+  playSynthNoiseBurst,
   playSynthNoteSequence,
+  playSynthSweep,
   tryPlayAudioFile,
 } from '@/lib/audio/soundEngine';
 import { FIREWORKS_CONFIG } from '../constants/fireworksConfig';
 
 /**
- * Audio Engine for STEP 08: Midnight Fireworks Celebration 🎆
- * Plays optional local firework launch, explosion, and celebration sounds
- * strictly after user interaction, with Web Audio synthesis fallback and mute control.
+ * Audio Engine for STEP 08: Midnight Fireworks Celebration
  */
-class FireworksSoundManager {
+class FireworksSoundManager extends StepAudioController {
   private static instance: FireworksSoundManager;
-  private isMuted = false;
   private hasUserInteracted = false;
   private lastLaunchAt = 0;
   private lastExplosionAt = 0;
 
   private constructor() {
-    // Singleton
+    super();
   }
 
   public static getInstance(): FireworksSoundManager {
@@ -35,110 +35,67 @@ class FireworksSoundManager {
     getSharedAudioContext();
   }
 
-  public getMuted(): boolean {
-    return this.isMuted;
-  }
-
-  public toggleMute(): boolean {
+  public override toggleMute(): boolean {
     this.hasUserInteracted = true;
-    this.isMuted = !this.isMuted;
-    if (!this.isMuted) {
+    const muted = super.toggleMute();
+    if (!muted) {
       this.unlockFromGesture();
     }
-    return this.isMuted;
+    return muted;
   }
 
-  /**
-   * Soft rising whistle on rocket launch (throttled to avoid overlapping clutter).
-   */
   public async playLaunch(): Promise<void> {
-    if (this.isMuted || !this.hasUserInteracted) return;
+    if (this.getMuted() || !this.hasUserInteracted) return;
     const nowMs = Date.now();
     if (nowMs - this.lastLaunchAt < 380) return;
     this.lastLaunchAt = nowMs;
 
     const played = await tryPlayAudioFile(FIREWORKS_CONFIG.audio.launchUrl, {
       volume: 0.22,
-      muted: this.isMuted,
+      muted: this.getMuted(),
     });
     if (played) return;
 
-    const ctx = getSharedAudioContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(380, now);
-    osc.frequency.exponentialRampToValueAtTime(1020, now + 0.45);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.5);
+    playSynthSweep({
+      type: 'sine',
+      startFreq: 380,
+      endFreq: 1020,
+      sweepDurationSec: 0.45,
+      releaseDurationSec: 0.48,
+      peakGain: 0.045,
+      attackSec: 0.08,
+    });
   }
 
-  /**
-   * Warm distant firework pop + golden sparkle tail on burst.
-   */
   public async playExplosion(isGrandFinale = false): Promise<void> {
-    if (this.isMuted || !this.hasUserInteracted) return;
+    if (this.getMuted() || !this.hasUserInteracted) return;
     const nowMs = Date.now();
     if (!isGrandFinale && nowMs - this.lastExplosionAt < 280) return;
     this.lastExplosionAt = nowMs;
 
     const played = await tryPlayAudioFile(FIREWORKS_CONFIG.audio.explosionUrl, {
       volume: isGrandFinale ? 0.52 : 0.3,
-      muted: this.isMuted,
+      muted: this.getMuted(),
     });
     if (played) return;
 
-    const ctx = getSharedAudioContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
     const dur = isGrandFinale ? 0.9 : 0.55;
-    const bufferSize = Math.floor(ctx.sampleRate * dur);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      const t = i / ctx.sampleRate;
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 5.2);
-    }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(isGrandFinale ? 900 : 620, now);
-    filter.frequency.exponentialRampToValueAtTime(160, now + dur);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(isGrandFinale ? 0.24 : 0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start(now);
+    playSynthNoiseBurst({
+      durationSec: dur,
+      startCutoffHz: isGrandFinale ? 900 : 620,
+      endCutoffHz: 160,
+      peakGain: isGrandFinale ? 0.24 : 0.14,
+      envelope: 'exp',
+    });
   }
 
-  /**
-   * Warm celebration chord for the Grand Finale.
-   */
   public async playGrandFinale(): Promise<void> {
-    if (this.isMuted || !this.hasUserInteracted) return;
+    if (this.getMuted() || !this.hasUserInteracted) return;
 
     await this.playExplosion(true);
     const played = await tryPlayAudioFile(FIREWORKS_CONFIG.audio.celebrationUrl, {
       volume: 0.36,
-      muted: this.isMuted,
+      muted: this.getMuted(),
     });
     if (played) return;
 

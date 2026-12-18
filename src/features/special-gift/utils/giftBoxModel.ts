@@ -151,7 +151,10 @@ function easeInOutSine(t: number): number {
  * Sculpted Multi-Loop Bow, Independent Hinged Lid, Golden Interior Glow,
  * and 5-Phase Volumetric Keepsake Emergence + 360-Degree Y Rotation.
  */
-export function createRealisticGiftBoxModel(photoUrl: string): GiftBox3DRefs {
+export function createRealisticGiftBoxModel(
+  photoUrl: string,
+  loadingManager?: THREE.LoadingManager
+): GiftBox3DRefs {
   const textures = createGiftBoxTextures();
   const rootGroup = new THREE.Group();
   rootGroup.name = 'RealisticGiftBoxRoot';
@@ -555,7 +558,7 @@ export function createRealisticGiftBoxModel(photoUrl: string): GiftBox3DRefs {
   frontBorderMesh.position.z = keepsakeD / 2 + 0.002;
   keepsakeGroup.add(frontBorderMesh);
 
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new THREE.TextureLoader(loadingManager);
   const keepsakePhotoTex = textureLoader.load(photoUrl);
   keepsakePhotoTex.colorSpace = THREE.SRGBColorSpace;
 

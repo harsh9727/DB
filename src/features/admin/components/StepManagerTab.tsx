@@ -2,33 +2,33 @@
 
 import React from 'react';
 import {
-  ArrowUp,
-  ArrowDown,
+  CheckCheck,
+  ExternalLink,
   Eye,
   EyeOff,
-  ExternalLink,
   GripVertical,
   Music,
   Target,
-  CheckCheck,
 } from 'lucide-react';
 import type {
   ManagedStepItem,
   StepNavigationMode,
 } from '@/lib/cms/siteContentSchema';
-import { MediaField } from './AdminFormPrimitives';
-import type { MediaPickerKind } from './MediaPickerModal';
+import { reorderArrayItem } from '@/lib/utils/arrayUtils';
+import type { OpenMediaPickerFn } from '../types/admin.types';
+import {
+  FieldInput,
+  MediaField,
+  ReorderControls,
+  SegmentedToggle,
+} from './AdminFormPrimitives';
 
 interface StepManagerTabProps {
   steps: ManagedStepItem[];
   navigationMode: StepNavigationMode;
   onNavigationModeChange: (mode: StepNavigationMode) => void;
   onChange: (nextSteps: ManagedStepItem[]) => void;
-  onPickMedia: (
-    currentUrl: string,
-    onSelect: (url: string) => void,
-    mediaKind?: MediaPickerKind
-  ) => void;
+  onPickMedia: OpenMediaPickerFn;
 }
 
 const STEP_DESCRIPTIONS: Record<string, string> = {
@@ -66,24 +66,14 @@ export function StepManagerTab({
     );
   };
 
-  const moveStep = (index: number, delta: -1 | 1) => {
-    const targetIndex = index + delta;
-    if (targetIndex < 0 || targetIndex >= steps.length) return;
-    const copy = [...steps];
-    const [moved] = copy.splice(index, 1);
-    copy.splice(targetIndex, 0, moved);
-    onChange(copy);
-  };
-
   const toggleEnabled = (index: number) => {
     const target = steps[index];
-    if (target.enabled && enabledCount <= 1) {
-      return; // Keep at least 1 active step
-    }
-    const copy = steps.map((s, idx) =>
-      idx === index ? { ...s, enabled: !s.enabled } : s
+    if (target.enabled && enabledCount <= 1) return;
+    onChange(
+      steps.map((s, idx) =>
+        idx === index ? { ...s, enabled: !s.enabled } : s
+      )
     );
-    onChange(copy);
   };
 
   const updateField = (
@@ -91,10 +81,9 @@ export function StepManagerTab({
     field: 'title' | 'subtitle' | 'music',
     value: string
   ) => {
-    const copy = steps.map((s, idx) =>
-      idx === index ? { ...s, [field]: value } : s
+    onChange(
+      steps.map((s, idx) => (idx === index ? { ...s, [field]: value } : s))
     );
-    onChange(copy);
   };
 
   return (
@@ -106,7 +95,7 @@ export function StepManagerTab({
               Journey Steps & Sequence
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-rose-200/75">
-              Set each screen Active or Inactive (active screens appear in the live journey; inactive screens are skipped), reorder steps, or jump straight to any dot. Currently{' '}
+              Set each screen Active or Inactive, reorder steps, or jump straight to any dot. Currently{' '}
               <span className="font-semibold text-champagne">{enabledCount}</span> of{' '}
               <span className="font-semibold text-champagne">{steps.length}</span> active.
             </p>
@@ -132,28 +121,15 @@ export function StepManagerTab({
               Allow clicking any step dot (1–{steps.length}) directly without repeating earlier steps.
             </span>
           </div>
-          <div className="inline-flex flex-wrap rounded-xl border border-rose-300/25 bg-burgundy-900/80 p-1 gap-1">
-            {(
-              [
-                { id: 'after-password', label: 'Unlock All After Password' },
-                { id: 'always-free', label: 'Always Clickable (Test)' },
-                { id: 'sequential', label: 'Step-by-Step Lock' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onNavigationModeChange(opt.id)}
-                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
-                  navigationMode === opt.id
-                    ? 'bg-rose-500 text-white shadow'
-                    : 'text-rose-200/75 hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedToggle
+            value={navigationMode}
+            onChange={onNavigationModeChange}
+            options={[
+              { id: 'after-password', label: 'Unlock All After Password' },
+              { id: 'always-free', label: 'Always Clickable (Test)' },
+              { id: 'sequential', label: 'Step-by-Step Lock' },
+            ]}
+          />
         </div>
       </div>
 
@@ -170,7 +146,6 @@ export function StepManagerTab({
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                {/* Left: Drag grip + badge + info */}
                 <div className="flex items-center gap-3">
                   <GripVertical className="h-4 w-4 text-rose-300/40 shrink-0" />
                   <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-rose-500/20 px-2 text-xs font-bold text-rose-200 border border-rose-400/25">
@@ -197,29 +172,14 @@ export function StepManagerTab({
                   </div>
                 </div>
 
-                {/* Right: Controls */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {/* Reorder Up/Down */}
-                  <button
-                    type="button"
-                    onClick={() => moveStep(index, -1)}
-                    disabled={index === 0}
-                    title="Move Up"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-300/20 bg-burgundy-950/70 text-rose-100 hover:bg-rose-500/25 disabled:opacity-30 cursor-pointer disabled:cursor-default"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveStep(index, 1)}
-                    disabled={index === steps.length - 1}
-                    title="Move Down"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-300/20 bg-burgundy-950/70 text-rose-100 hover:bg-rose-500/25 disabled:opacity-30 cursor-pointer disabled:cursor-default"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
+                  <ReorderControls
+                    index={index}
+                    total={steps.length}
+                    onMoveUp={() => onChange(reorderArrayItem(steps, index, -1))}
+                    onMoveDown={() => onChange(reorderArrayItem(steps, index, 1))}
+                  />
 
-                  {/* Preview Link */}
                   {step.enabled && (
                     <a
                       href={`/?step=${step.id}`}
@@ -232,7 +192,6 @@ export function StepManagerTab({
                     </a>
                   )}
 
-                  {/* Only This Screen Active (Quick Solo Focus for testing/editing one screen) */}
                   <button
                     type="button"
                     onClick={() => focusOnlyStep(index)}
@@ -243,7 +202,6 @@ export function StepManagerTab({
                     <span>Only This</span>
                   </button>
 
-                  {/* Active / Inactive Toggle */}
                   <button
                     type="button"
                     disabled={isLastEnabled}
@@ -269,31 +227,18 @@ export function StepManagerTab({
                 </div>
               </div>
 
-              {/* Editable Title, Subtitle & Separate Screen Music */}
               <div className="mt-3 space-y-3 border-t border-rose-300/10 pt-3">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-[11px] font-medium text-rose-200/75">
-                      Step Display Title
-                    </label>
-                    <input
-                      type="text"
-                      value={step.title}
-                      onChange={(e) => updateField(index, 'title', e.target.value)}
-                      className="w-full rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs sm:text-sm text-cream-50 outline-none focus:border-rose-400"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-[11px] font-medium text-rose-200/75">
-                      Step Subtitle
-                    </label>
-                    <input
-                      type="text"
-                      value={step.subtitle}
-                      onChange={(e) => updateField(index, 'subtitle', e.target.value)}
-                      className="w-full rounded-xl border border-rose-300/20 bg-burgundy-950/80 px-3 py-2 text-xs sm:text-sm text-cream-50 outline-none focus:border-rose-400"
-                    />
-                  </div>
+                  <FieldInput
+                    label="Step Display Title"
+                    value={step.title}
+                    onChange={(val) => updateField(index, 'title', val)}
+                  />
+                  <FieldInput
+                    label="Step Subtitle"
+                    value={step.subtitle}
+                    onChange={(val) => updateField(index, 'subtitle', val)}
+                  />
                 </div>
 
                 <MediaField

@@ -24,20 +24,26 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
   const [unlockedSteps, setUnlockedSteps] = useState<number[]>([0]);
   const hasRestoredRef = useRef(false);
   const lastSyncAtRef = useRef(0);
+  const lastSnapshotRef = useRef<string>('');
 
-  // Sync live CMS updates when returning to this tab after editing in /admin (throttled)
+  // Sync live CMS updates when returning to this tab after editing in /admin (throttled & equality-checked)
   useEffect(() => {
     let active = true;
     const syncContent = async () => {
       const now = Date.now();
-      if (now - lastSyncAtRef.current < 5000) return;
+      if (now - lastSyncAtRef.current < 15000) return;
       lastSyncAtRef.current = now;
       try {
         const res = await fetch('/api/cms', { cache: 'no-store' });
         if (!res.ok) return;
         const data = (await res.json()) as { content?: Partial<SiteContentConfig> };
         if (active && data.content) {
-          setContent(mergeSiteContent(data.content));
+          const merged = mergeSiteContent(data.content);
+          const nextSnapshot = JSON.stringify(merged);
+          if (nextSnapshot !== lastSnapshotRef.current) {
+            lastSnapshotRef.current = nextSnapshot;
+            setContent(merged);
+          }
         }
       } catch {
         // Keep current content on network error
@@ -134,14 +140,17 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
     }
   }, [safeStepIndex, unlockedSteps]);
 
+  const safeStepIndexRef = useRef(safeStepIndex);
+  safeStepIndexRef.current = safeStepIndex;
+
   const goToStep = useCallback(
     (index: number) => {
       if (index < 0 || index >= activeSteps.length) return;
-      setDirection(index > safeStepIndex ? 1 : -1);
+      setDirection(index > safeStepIndexRef.current ? 1 : -1);
       setCurrentStepIndex(index);
       setUnlockedSteps((prev) => (prev.includes(index) ? prev : [...prev, index]));
     },
-    [activeSteps.length, safeStepIndex]
+    [activeSteps.length]
   );
 
   const handlePasswordSuccess = useCallback(() => {
@@ -152,16 +161,18 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
   }, [activeSteps.length]);
 
   const handleNext = useCallback(() => {
-    if (safeStepIndex < activeSteps.length - 1) {
-      goToStep(safeStepIndex + 1);
+    const current = safeStepIndexRef.current;
+    if (current < activeSteps.length - 1) {
+      goToStep(current + 1);
     }
-  }, [safeStepIndex, activeSteps.length, goToStep]);
+  }, [activeSteps.length, goToStep]);
 
   const handleBack = useCallback(() => {
-    if (safeStepIndex > 0) {
-      goToStep(safeStepIndex - 1);
+    const current = safeStepIndexRef.current;
+    if (current > 0) {
+      goToStep(current - 1);
     }
-  }, [safeStepIndex, goToStep]);
+  }, [goToStep]);
 
   return {
     content,

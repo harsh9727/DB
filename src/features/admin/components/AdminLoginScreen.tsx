@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, Eye, EyeOff, ArrowRight, Heart, AlertCircle } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Heart, Lock } from 'lucide-react';
 import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
-import type { PublicMediaAssets } from '@/lib/cms/cmsServer';
+import type { PublicMediaAssets } from '@/types/shared.types';
+import { verifyAdminPasscode } from '../services/adminApi';
+import { EMPTY_MEDIA_ASSETS } from '../types/admin.types';
 
 interface AdminLoginScreenProps {
   onSuccess: (
-    passcode: string,
     content: SiteContentConfig,
     mediaAssets: PublicMediaAssets
   ) => void;
@@ -30,32 +31,15 @@ export function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
     setError(null);
 
     try {
-      const res = await fetch('/api/cms', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify', passcode: passcode.trim() }),
-      });
-
-      const data = (await res.json()) as {
-        valid?: boolean;
-        content?: SiteContentConfig;
-        mediaImages?: string[];
-        mediaAssets?: PublicMediaAssets;
-      };
-
-      if (!res.ok || !data.valid || !data.content) {
-        setError('Incorrect admin passcode. Please try again.');
+      const result = await verifyAdminPasscode(passcode);
+      if (!result.ok || !result.data) {
+        setError(result.error ?? 'Incorrect admin passcode. Please try again.');
         return;
       }
 
       onSuccess(
-        passcode.trim(),
-        data.content,
-        data.mediaAssets ?? {
-          images: data.mediaImages ?? [],
-          videos: [],
-          audios: [],
-        }
+        result.data.content,
+        result.data.mediaAssets ?? EMPTY_MEDIA_ASSETS
       );
     } catch {
       setError('Unable to reach server. Please try again.');
@@ -131,15 +115,13 @@ export function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
         </form>
 
         <div className="mt-5 flex flex-col items-center gap-2 border-t border-rose-300/15 pt-4 text-[11px] text-rose-200/65">
-          <span>
-            Default passcode: <code className="rounded bg-black/40 px-1.5 py-0.5 text-champagne">admin123</code> (changeable inside Security tab)
-          </span>
+          <span>Protected by server-side scrypt session authentication.</span>
           <a
             href="/"
             className="inline-flex items-center gap-1 text-rose-300 hover:text-white transition-colors"
           >
-            <Heart className="h-3 w-3 fill-current" />
-            <span>Back to Birthday Website</span>
+            <Heart className="h-3 w-3" fill="currentColor" />
+            <span>Back to Birthday Surprise</span>
           </a>
         </div>
       </div>

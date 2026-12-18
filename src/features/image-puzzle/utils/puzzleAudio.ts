@@ -1,17 +1,18 @@
 'use client';
 
 import {
-  getSharedAudioContext,
+  StepAudioController,
   playSynthNoteSequence,
-  tryPlayAudioFile,
+  playSynthSweep,
 } from '@/lib/audio/soundEngine';
 
 /**
  * Romantic Audio Engine for the Puzzle Game.
  * Plays local audio files with automatic Web Audio API synthesis fallback.
  */
-class PuzzleAudioManager {
+class PuzzleAudioManager extends StepAudioController {
   public playSnap(): void {
+    if (this.getMuted()) return;
     playSynthNoteSequence([698.46, 880.0, 1046.5], {
       stepDelaySec: 0.04,
       peakGain: 0.12,
@@ -21,27 +22,21 @@ class PuzzleAudioManager {
   }
 
   public playMismatch(): void {
-    const ctx = getSharedAudioContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(220, now);
-    osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.2);
+    if (this.getMuted()) return;
+    playSynthSweep({
+      type: 'triangle',
+      startFreq: 220,
+      endFreq: 140,
+      sweepDurationSec: 0.18,
+      releaseDurationSec: 0.18,
+      peakGain: 0.08,
+      attackSec: 0.01,
+    });
   }
 
   public playCelebration(): void {
-    tryPlayAudioFile('/audio/puzzle-complete.mp3', { volume: 0.6 })
+    if (this.getMuted()) return;
+    this.playTrack('/audio/puzzle-complete.mp3', 0.6)
       .then((played) => {
         if (!played) {
           playSynthNoteSequence(

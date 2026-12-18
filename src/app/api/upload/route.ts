@@ -1,89 +1,106 @@
-import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
+import type { NextRequest } from 'next/server';
 import sharp from 'sharp';
+import { ADMIN_AUTH_CONFIG, UPLOAD_LIMITS } from '@/config/app.config';
 import { getSiteContent, listPublicMedia } from '@/lib/cms/cmsServer';
+import {
+  isExtensionCompatibleWithMime,
+  sanitizeUploadBaseName,
+} from '@/lib/media/mediaTypes';
+import { verifySameOriginRequest } from '@/lib/security/csrf';
+import { verifyFileMagicBytes } from '@/lib/security/magicBytes';
+import { checkRateLimit, getClientIp } from '@/lib/security/rateLimiter';
+import { isAdminRequestAuthenticated } from '@/lib/security/sessionCookie';
+import { apiError, apiSuccess } from '@/lib/utils/apiResponse';
+import type { UploadSuccessResponse } from '@/types/shared.types';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 80 * 1024 * 1024;
-const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
-
-const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
-const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov', '.m4v']);
-const AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.m4a']);
+const MAX_IMAGE_PIXELS = 40_000_000;
+const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
 
 export async function POST(request: NextRequest) {
-  try {
-    const existing = await getSiteContent();
-    const headerPasscode = request.headers.get('x-admin-passcode')?.trim() ?? '';
+  let writtenFilePath: string | null = null;
 
-    if (headerPasscode !== existing.adminPasscode) {
-      return NextResponse.json(
-        { error: 'Unauthorized: invalid admin passcode.' },
-        { status: 401 }
-      );
+  try {
+    if (!verifySameOriginRequest(request)) {
+      return apiError('Forbidden: cross-origin upload rejected.', 403);
+    }
+
+    const clientIp = getClientIp(request);
+    const uploadRate = checkRateLimit(
+      `cms-upload:${clientIp}`,
+      ADMIN_AUTH_CONFIG.WRITE_RATE_LIMIT_MAX,
+      ADMIN_AUTH_CONFIG.WRITE_RATE_LIMIT_WINDOW_MS
+    );
+    if (!uploadRate.allowed) {
+      return apiError('Too many upload requests. Please wait a moment.', 429, {
+        retryAfterSec: uploadRate.retryAfterSec,
+      });
+    }
+
+    const existing = await getSiteContent();
+    if (!isAdminRequestAuthenticated(request, existing.adminPasscode)) {
+      return apiError('Unauthorized: admin session expired or missing.', 401);
+    }
+
+    const reqType = request.headers.get('content-type')?.toLowerCase() ?? '';
+    if (!reqType.includes('multipart/form-data')) {
+      return apiError('Invalid request content type. Expected multipart/form-data.', 415);
     }
 
     const formData = await request.formData();
     const fileEntry = formData.get('file');
 
     if (!(fileEntry instanceof File)) {
-      return NextResponse.json(
-        { error: 'No media file provided.' },
-        { status: 400 }
-      );
+      return apiError('No media file provided.', 400);
     }
 
     const originalExt = path.extname(fileEntry.name).toLowerCase();
     const mime = fileEntry.type.toLowerCase();
 
-    const isVideo = VIDEO_EXTENSIONS.has(originalExt) || mime.startsWith('video/');
-    const isAudio = AUDIO_EXTENSIONS.has(originalExt) || mime.startsWith('audio/');
-    const isImage = IMAGE_EXTENSIONS.has(originalExt) || mime.startsWith('image/');
-
-    if (!isImage && !isVideo && !isAudio) {
-      return NextResponse.json(
-        { error: 'Unsupported file type. Upload an image, video, or audio file.' },
-        { status: 400 }
+    const mediaKind = isExtensionCompatibleWithMime(originalExt, mime);
+    if (!mediaKind) {
+      return apiError(
+        'Unsupported or mismatched file extension/MIME type. Upload a valid JPG, PNG, WEBP, GIF, MP4, WEBM, MOV, MP3, WAV, OGG, or M4A file.',
+        400
       );
     }
 
-    const maxAllowed = isVideo
-      ? MAX_VIDEO_BYTES
-      : isAudio
-      ? MAX_AUDIO_BYTES
-      : MAX_IMAGE_BYTES;
+    const maxAllowed =
+      mediaKind === 'video'
+        ? UPLOAD_LIMITS.MAX_VIDEO_BYTES
+        : mediaKind === 'audio'
+        ? UPLOAD_LIMITS.MAX_AUDIO_BYTES
+        : UPLOAD_LIMITS.MAX_IMAGE_BYTES;
 
     if (fileEntry.size === 0 || fileEntry.size > maxAllowed) {
-      const limitLabel = isVideo ? '80 MB' : isAudio ? '25 MB' : '10 MB';
-      return NextResponse.json(
-        { error: `File must be between 1 byte and ${limitLabel}.` },
-        { status: 400 }
-      );
+      const limitLabel =
+        mediaKind === 'video' ? '80 MB' : mediaKind === 'audio' ? '25 MB' : '10 MB';
+      return apiError(`File must be between 1 byte and ${limitLabel}.`, 400);
     }
-
-    const fallbackExt = isVideo ? '.mp4' : isAudio ? '.mp3' : '.jpg';
-    const safeExt = originalExt || fallbackExt;
-
-    const baseName = path
-      .basename(fileEntry.name, originalExt)
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 48);
 
     const arrayBuffer = await fileEntry.arrayBuffer();
     let buffer: Buffer = Buffer.from(arrayBuffer);
-    let finalExt = safeExt;
 
-    // Automatically compress uploaded images (except animated GIFs) for fast loading
-    if (isImage && safeExt !== '.gif') {
+    if (!verifyFileMagicBytes(buffer, originalExt)) {
+      return apiError(
+        'File signature does not match the claimed file extension.',
+        400
+      );
+    }
+
+    let finalExt = originalExt;
+
+    // Validate & compress uploaded images cleanly (preserving animated GIFs)
+    if (mediaKind === 'image' && originalExt !== '.gif') {
       try {
-        const meta = await sharp(buffer).metadata();
-        let pipeline = sharp(buffer).rotate();
+        const meta = await sharp(buffer, { limitInputPixels: MAX_IMAGE_PIXELS }).metadata();
+        let pipeline = sharp(buffer, { limitInputPixels: MAX_IMAGE_PIXELS }).rotate();
         const maxDim = 1400;
+
         if ((meta.width && meta.width > maxDim) || (meta.height && meta.height > maxDim)) {
           pipeline = pipeline.resize(maxDim, maxDim, {
             fit: 'inside',
@@ -91,25 +108,25 @@ export async function POST(request: NextRequest) {
           });
         }
 
-        if (safeExt === '.png' && !meta.hasAlpha) {
+        if (originalExt === '.png' && !meta.hasAlpha) {
           const webpBuf = await pipeline.webp({ quality: 82, effort: 5 }).toBuffer();
           if (webpBuf.length < buffer.length) {
             buffer = webpBuf;
             finalExt = '.webp';
           }
-        } else if (safeExt === '.jpg' || safeExt === '.jpeg') {
+        } else if (originalExt === '.jpg' || originalExt === '.jpeg') {
           const jpgBuf = await pipeline
             .jpeg({ quality: 78, mozjpeg: true, progressive: true })
             .toBuffer();
           if (jpgBuf.length < buffer.length) {
             buffer = jpgBuf;
           }
-        } else if (safeExt === '.webp') {
+        } else if (originalExt === '.webp') {
           const webpBuf = await pipeline.webp({ quality: 82, effort: 5 }).toBuffer();
           if (webpBuf.length < buffer.length) {
             buffer = webpBuf;
           }
-        } else if (safeExt === '.png') {
+        } else if (originalExt === '.png') {
           const pngBuf = await pipeline
             .png({ compressionLevel: 9, palette: true, quality: 85, effort: 10 })
             .toBuffer();
@@ -117,30 +134,38 @@ export async function POST(request: NextRequest) {
             buffer = pngBuf;
           }
         }
-      } catch (compressError) {
-        console.warn('Image auto-compression skipped, saving original:', compressError);
+      } catch {
+        return apiError(
+          'Uploaded image could not be safely decoded or exceeds pixel bounds.',
+          400
+        );
       }
     }
 
-    const fileName = `${Date.now()}-${baseName || 'upload'}${finalExt}`;
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-    await fs.mkdir(uploadsDir, { recursive: true });
+    const baseName = sanitizeUploadBaseName(path.basename(fileEntry.name, originalExt));
+    const uniqueSuffix = crypto.randomUUID().slice(0, 8);
+    const fileName = `${Date.now()}-${uniqueSuffix}-${baseName}${finalExt}`;
 
-    await fs.writeFile(path.join(uploadsDir, fileName), buffer);
+    const resolvedTarget = path.resolve(UPLOADS_DIR, fileName);
+    if (!resolvedTarget.startsWith(UPLOADS_DIR + path.sep)) {
+      return apiError('Invalid target file path.', 400);
+    }
+
+    await fs.mkdir(UPLOADS_DIR, { recursive: true });
+    writtenFilePath = resolvedTarget;
+    // `wx` flag prevents overwriting any existing file
+    await fs.writeFile(resolvedTarget, buffer, { flag: 'wx' });
 
     const mediaAssets = await listPublicMedia();
-
-    return NextResponse.json({
+    return apiSuccess<UploadSuccessResponse>({
       ok: true,
       url: `/uploads/${fileName}`,
-      mediaImages: mediaAssets.images,
       mediaAssets,
     });
-  } catch (error) {
-    console.error('POST /api/upload failed:', error);
-    return NextResponse.json(
-      { error: 'Failed to upload media file.' },
-      { status: 500 }
-    );
+  } catch {
+    if (writtenFilePath) {
+      await fs.unlink(writtenFilePath).catch(() => {});
+    }
+    return apiError('Failed to upload media file.', 500);
   }
 }

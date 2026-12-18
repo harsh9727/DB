@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
+import { RomanticButton } from './RomanticButton';
 
 interface StepModalProps {
   isOpen: boolean;
@@ -43,13 +44,9 @@ export function StepModal({
               {description}
             </p>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-romantic w-full min-h-[44px] rounded-2xl py-3 text-sm font-semibold text-white shadow-lg cursor-pointer"
-            >
+            <RomanticButton fullWidth onClick={onClose}>
               {actionLabel}
-            </button>
+            </RomanticButton>
           </m.div>
         </div>
       )}

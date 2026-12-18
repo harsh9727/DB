@@ -4,14 +4,11 @@ export type StepId =
   | 'cake'
   | 'puzzle'
   | 'memories'
-  | 'message'
   | 'letter'
   | 'gift'
   | 'quiz'
   | 'fireworks'
-  | 'thankyou'
-  | 'timeline'
-  | 'surprise';
+  | 'thankyou';
 
 export interface StepDefinition {
   id: StepId;

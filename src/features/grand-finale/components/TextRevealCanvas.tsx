@@ -207,6 +207,9 @@ export function TextRevealCanvas({
     };
 
     const resize = () => {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (nextW === width && nextH === height && canvas.width > 0) return;
       setupCanvasSize();
       sampleTextParticles();
     };
@@ -312,6 +315,10 @@ export function TextRevealCanvas({
       }
 
       ctx.restore();
+      if (reducedMotionRef.current && rawProgress >= 1) {
+        cancelAnimationFrame(rafId);
+        isRunning = false;
+      }
     };
 
     const syncLoop = () => {

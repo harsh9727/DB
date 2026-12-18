@@ -3,6 +3,7 @@
 import React from 'react';
 import { m } from 'framer-motion';
 import { Heart, Check } from 'lucide-react';
+import { toSafeCssUrl } from '@/lib/media/mediaTypes';
 import { PuzzlePieceData } from '../types/puzzle.types';
 
 interface PuzzlePieceProps {
@@ -36,7 +37,7 @@ export const PuzzlePiece = React.memo(function PuzzlePiece({
       onPointerDown={onPointerDown}
       onClick={onClick}
       style={{
-        backgroundImage: `url("${photoUrl}")`,
+        backgroundImage: `url("${toSafeCssUrl(photoUrl)}")`,
         backgroundSize: '300% 300%',
         backgroundPosition: `${piece.bgPositionX} ${piece.bgPositionY}`,
         backgroundRepeat: 'no-repeat',

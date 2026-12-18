@@ -366,6 +366,10 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
       cutPlaneGeom.dispose();
       plateGeom.dispose();
       rimGeom.dispose();
+      wireGeom.dispose();
+      wireMat.dispose();
+      coatingGeom.dispose();
+      coatingMat.dispose();
       sparkGeom.dispose();
       sparkMat.dispose();
       mainMat.dispose();

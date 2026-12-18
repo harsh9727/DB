@@ -198,8 +198,11 @@ export function PhotoRevealCanvas({
       }
     };
 
+    let isDisposed = false;
+
     const img = new Image();
     img.onload = () => {
+      if (isDisposed) return;
       const natW = img.naturalWidth || 480;
       const natH = img.naturalHeight || 340;
       imageAspect = natW / natH;
@@ -210,14 +213,18 @@ export function PhotoRevealCanvas({
       samplePhotoParticles();
     };
     img.onerror = () => {
+      if (isDisposed) return;
       drawFallbackArtwork();
       samplePhotoParticles();
     };
     img.src = photoPath;
 
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (nextW === width && nextH === height && canvas.width > 0) return;
+      width = nextW;
+      height = nextH;
       const isCompact = width < 640;
       dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPower ? 1.25 : 1.5);
       canvas.width = Math.floor(width * dpr);
@@ -411,33 +418,36 @@ export function PhotoRevealCanvas({
         ctx.roundRect(rx - 5, ry - 5, rw + 10, rh + 10, 20);
         ctx.stroke();
 
-        // Twinkling 4-point star sparkles on top-right and bottom-left corners
+        // Twinkling 4-point star sparkles on top-right and bottom-left corners (zero allocation)
         if (rawProgress > 0.75) {
           const sec = now / 1000;
-          const corners = [
-            { cx: rx + rw + 2, cy: ry - 2, phase: 0 },
-            { cx: rx - 2, cy: ry + rh + 2, phase: 1.7 },
-          ];
-          corners.forEach((c) => {
-            const pulse = 0.65 + 0.35 * Math.sin(sec * 3.4 + c.phase);
+          const drawCornerStar = (cx: number, cy: number, phase: number) => {
+            const pulse = reducedMotionRef.current ? 0.85 : 0.65 + 0.35 * Math.sin(sec * 3.4 + phase);
             const rOuter = 8 * pulse;
             const rInner = 2.2 * pulse;
-            ctx.save();
-            ctx.translate(c.cx, c.cy);
             ctx.fillStyle = '#fef08a';
             ctx.beginPath();
             for (let k = 0; k < 8; k++) {
               const rad = k % 2 === 0 ? rOuter : rInner;
               const ang = (k * Math.PI) / 4;
-              if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-              else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+              const px = cx + Math.cos(ang) * rad;
+              const py = cy + Math.sin(ang) * rad;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
             }
             ctx.closePath();
             ctx.fill();
-            ctx.restore();
-          });
+          };
+          drawCornerStar(rx + rw + 2, ry - 2, 0);
+          drawCornerStar(rx - 2, ry + rh + 2, 1.7);
         }
         ctx.restore();
+      }
+
+      if (reducedMotionRef.current && rawProgress >= 1) {
+        cancelAnimationFrame(rafId);
+        isRunning = false;
+        return;
       }
 
       if (rawProgress >= 0.85 && !reducedMotionRef.current) {
@@ -487,6 +497,7 @@ export function PhotoRevealCanvas({
     syncLoop();
 
     return () => {
+      isDisposed = true;
       syncLoopRef.current = null;
       cancelAnimationFrame(rafId);
       isRunning = false;
