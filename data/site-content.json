@@ -55,7 +55,7 @@
       "id": "fireworks",
       "title": "Midnight Fireworks",
       "subtitle": "A sky full of sparkles just for you",
-      "enabled": true,
+      "enabled": false,
       "music": ""
     },
     {
@@ -389,11 +389,11 @@
     "items": [
       {
         "id": 1,
-        "image": "/memories/memory-01.jpg",
+        "image": "/uploads/1797418294013-pastel-pink-jhumka-mirror-selfie.png",
         "title": "The Smile That Started It All",
         "date": "Our Beginning",
-        "description": "Some moments are etched in time. The very first moment your smile lit up the whole room, everything felt warmer, softer, and brighter.",
-        "caption": "A memory forever in my heart ❤️",
+        "description": "\"Some gifts become more than just gifts… they become memories that stay close to the heart forever. ❤️✨\"",
+        "caption": "Kuch tasveerein sirf save nahi hoti, dil mein hamesha ke liye bas jaati hain. 🥹",
         "row": 1,
         "rotation": -2.4
       },
