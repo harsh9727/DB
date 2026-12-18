@@ -134,10 +134,11 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
         <LetterNavigation
           isComplete={isAllComplete}
           isFinalStep={!hasNextStep}
+          hasNextPage={safePageIndex < pages.length - 1}
           continueLabel={letter.continueButtonLabel}
-          skipLabel={letter.skipButtonLabel}
           onContinue={onNext}
-          onSkip={handleSkip}
+          onNextPage={() => goToPage(safePageIndex + 1)}
+          onFinishReading={handleSkip}
         />
       </div>
     </m.div>

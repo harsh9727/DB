@@ -399,7 +399,7 @@
       },
       {
         "id": 2,
-        "image": "/memories/memory-02.jpg",
+        "image": "/uploads/1797595297042-playful-pink-bows-selfie.png",
         "title": "Under a Thousand Stars",
         "date": "A Magical Evening",
         "description": "Underneath the quiet night sky, talking about everything and nothing at all. Time stood completely still with you.",
@@ -409,7 +409,7 @@
       },
       {
         "id": 3,
-        "image": "/memories/memory-03.jpg",
+        "image": "/uploads/Teddy Bear Sticker Selfie.png",
         "title": "Warmth and Gentle Laughter",
         "date": "Cozy Moments",
         "description": "The sweetest kind of laughter that comes so easily when we are together. Every worry just melts away in your presence.",
@@ -419,7 +419,7 @@
       },
       {
         "id": 4,
-        "image": "/memories/memory-04.jpg",
+        "image": "/uploads/Sunny Terrace Selfie with Mehndi Accent.png",
         "title": "Those Unfiltered Giggles",
         "date": "Pure Happiness",
         "description": "A candid moment of joy. Life feels so effortlessly beautiful when you are smiling with your whole heart.",
@@ -429,7 +429,7 @@
       },
       {
         "id": 5,
-        "image": "/memories/memory-05.jpg",
+        "image": "/uploads/Pink Bow Selfie Portrait.png",
         "title": "A Picture-Perfect Day",
         "date": "Golden Memories",
         "description": "No fancy plans needed, just good vibes, quiet glances, and the comforting feeling that I am exactly where I belong.",
@@ -439,7 +439,7 @@
       },
       {
         "id": 6,
-        "image": "/memories/memory-06.jpg",
+        "image": "/uploads/1797589094652.jpg.jpeg",
         "title": "Walking Hand in Hand",
         "date": "Together Always",
         "description": "Side by side, step by step. Even the simplest stroll turns into an unforgettable adventure with you by my side.",
@@ -449,7 +449,7 @@
       },
       {
         "id": 7,
-        "image": "/memories/memory-07.jpg",
+        "image": "/uploads/Royal Blue Dupatta Selfie Collage.png",
         "title": "Golden Sunset Glow",
         "date": "Sunset Whispers",
         "description": "As the sun dipped below the horizon painting the sky in gold and rose, I realized how lucky I am to share this life with you.",
@@ -459,7 +459,7 @@
       },
       {
         "id": 8,
-        "image": "/memories/memory-08.jpg",
+        "image": "/uploads/1797588073459.jpg.jpeg",
         "title": "Sweet Celebrations",
         "date": "Special Milestone",
         "description": "Celebrating you today, celebrating us tomorrow, and celebrating every single memory we will create in the future.",
@@ -469,7 +469,7 @@
       },
       {
         "id": 9,
-        "image": "/memories/memory-09.jpg",
+        "image": "/uploads/1797588117645.jpg.jpeg",
         "title": "Quiet Comfort & Gentle Hugs",
         "date": "Peaceful Moments",
         "description": "In a loud and busy world, you are my quiet peace. Just being near you brings a stillness that words cannot describe.",
@@ -479,7 +479,7 @@
       },
       {
         "id": 10,
-        "image": "/memories/memory-10.jpg",
+        "image": "/uploads/1797588470485.jpg.jpg",
         "title": "Chasing Dreams Together",
         "date": "Unbreakable Bond",
         "description": "With your hand in mine, any challenge feels conquerable and any horizon feels within reach.",
@@ -489,7 +489,7 @@
       },
       {
         "id": 11,
-        "image": "/memories/memory-11.jpg",
+        "image": "/uploads/1797588415150.jpg.jpeg",
         "title": "The Little Things",
         "date": "Cherished Days",
         "description": "Sharing a cup of tea, a shared secret glance across the room, or a sudden burst of laughter. The small moments are the biggest treasures.",
@@ -499,12 +499,102 @@
       },
       {
         "id": 12,
-        "image": "/memories/memory-12.jpg",
+        "image": "/uploads/Mall Selfie with Heart Doodles.png",
         "title": "Forever and Always",
         "date": "Our Unwritten Future",
         "description": "Every chapter with you is my favourite, but I know the best ones are still waiting to be written. Here is to our endless story.",
         "caption": "To countless memories yet to come 🥂💖",
         "row": 3,
+        "rotation": 1.8
+      },
+      {
+        "id": 13,
+        "mediaType": "image",
+        "image": "/uploads/Fabulous Mall Selfie Couple.png",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": -1.8
+      },
+      {
+        "id": 18,
+        "mediaType": "image",
+        "image": "/uploads/Playful Heart Sticker Mall Selfie.png",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": 1.8
+      },
+      {
+        "id": 17,
+        "mediaType": "image",
+        "image": "/uploads/Monochrome Mall Selfie With Pink Hearts.png",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": -1.8
+      },
+      {
+        "id": 14,
+        "mediaType": "image",
+        "image": "/uploads/1797588198234.jpg.jpeg",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": 1.8
+      },
+      {
+        "id": 15,
+        "mediaType": "image",
+        "image": "/uploads/1797588233936.jpg.jpeg",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": -1.8
+      },
+      {
+        "id": 16,
+        "mediaType": "image",
+        "image": "/uploads/1797588300862.jpg.jpeg",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": 1.8
+      },
+      {
+        "id": 19,
+        "mediaType": "video",
+        "image": "/memories/memory-01.jpg",
+        "video": "/uploads/1797595926961-1000264602.mp4",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": -1.8
+      },
+      {
+        "id": 20,
+        "mediaType": "video",
+        "image": "/memories/memory-01.jpg",
+        "video": "/uploads/1797596176518-snapchat-388482866.mp4",
+        "title": "A Cherished Video Memory",
+        "date": "Cherished Moment",
+        "description": "Write the story behind this special video moment.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
         "rotation": 1.8
       }
     ]

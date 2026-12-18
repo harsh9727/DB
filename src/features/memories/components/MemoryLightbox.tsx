@@ -144,9 +144,9 @@ export function MemoryLightbox({
             <button
               onClick={onClose}
               aria-label="Close Lightbox"
-              className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 hover:bg-rose-600 transition-colors duration-200 shadow-md cursor-pointer"
+              className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 hover:bg-rose-600 transition-colors duration-200 shadow-md cursor-pointer"
             >
-              <X className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
 
             {/* Left Nav Button */}
@@ -157,9 +157,9 @@ export function MemoryLightbox({
                   onPrev();
                 }}
                 aria-label="Previous Memory"
-                className="absolute left-2 sm:left-4 top-[34%] sm:top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="absolute left-2 sm:left-4 top-[34%] sm:top-1/2 -translate-y-1/2 z-30 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
               >
-                <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+                <ChevronLeft className="h-4 w-4" />
               </button>
             )}
 
@@ -171,9 +171,9 @@ export function MemoryLightbox({
                   onNext();
                 }}
                 aria-label="Next Memory"
-                className="absolute right-2 sm:right-4 top-[34%] sm:top-1/2 -translate-y-1/2 z-30 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="absolute right-2 sm:right-4 top-[34%] sm:top-1/2 -translate-y-1/2 z-30 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/80 text-white hover:bg-rose-600 shadow-lg transition-transform hover:scale-105 cursor-pointer"
               >
-                <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             )}
 
@@ -227,16 +227,12 @@ export function MemoryLightbox({
               )}
             </div>
 
-            {/* Polaroid Chin: Caption & Story Details Below Image */}
+            {/* Polaroid Chin: Date, Title & Caption Below Image */}
             <div className="mt-2.5 sm:mt-3.5 w-full text-center px-2">
               <div className="flex items-center justify-center gap-2 mb-1">
                 <span className="inline-flex items-center gap-1 rounded-full bg-rose-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
                   <Calendar className="h-3 w-3 text-rose-500" />
                   {memory.date}
-                </span>
-                <span className="text-neutral-300">•</span>
-                <span className="text-[11px] text-neutral-500 font-medium">
-                  Memory #{memory.id}
                 </span>
               </div>
 
@@ -244,15 +240,10 @@ export function MemoryLightbox({
                 {memory.title}
               </h3>
 
-              <p className="font-sans italic text-xs sm:text-sm text-rose-800 font-medium flex items-center justify-center gap-1.5 mb-1.5">
+              <p className="font-sans italic text-xs sm:text-sm text-rose-800 font-medium flex items-center justify-center gap-1.5 mb-1">
                 <Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />
                 <span>{memory.caption}</span>
                 <Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />
-              </p>
-
-              {/* Emotional Description */}
-              <p className="font-sans text-xs sm:text-sm text-neutral-600 font-light max-w-md mx-auto leading-relaxed">
-                {memory.description}
               </p>
             </div>
           </div>

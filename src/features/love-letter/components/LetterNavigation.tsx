@@ -9,24 +9,27 @@ import { RomanticButton } from '@/components/ui/RomanticButton';
 interface LetterNavigationProps {
   isComplete: boolean;
   isFinalStep?: boolean;
+  hasNextPage?: boolean;
   continueLabel: string;
-  skipLabel: string;
   onContinue: () => void;
-  onSkip: () => void;
+  onNextPage: () => void;
+  onFinishReading: () => void;
 }
 
 /**
  * Minimal bottom navigation beneath the vintage paper card:
- * - Shows subtle Skip button while letter is typing.
+ * - Shows "Next Page" button while earlier pages remain (`hasNextPage`).
+ * - Shows "Finish Reading ❤️" if still typing on the final page.
  * - Shows Continue CTA if more steps exist, or celebratory Happy Birthday pill if final.
  */
 export function LetterNavigation({
   isComplete,
   isFinalStep = false,
+  hasNextPage = false,
   continueLabel,
-  skipLabel,
   onContinue,
-  onSkip,
+  onNextPage,
+  onFinishReading,
 }: LetterNavigationProps) {
   const handleFinalCelebrate = () => {
     fireConfetti({
@@ -40,9 +43,9 @@ export function LetterNavigation({
   return (
     <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-1 min-h-[44px] select-none">
       <AnimatePresence mode="popLayout">
-        {!isComplete ? (
+        {hasNextPage ? (
           <m.div
-            key="typing-controls"
+            key="next-page-controls"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -51,11 +54,29 @@ export function LetterNavigation({
           >
             <button
               type="button"
-              onClick={onSkip}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-medium text-rose-100/95 glass-romantic hover:text-white hover:border-rose-400/40 shadow-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+              onClick={onNextPage}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full px-6 py-2 text-xs sm:text-sm font-medium text-rose-100/95 glass-romantic hover:text-white hover:border-rose-400/40 shadow-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer group"
+            >
+              <span>Next Page</span>
+              <ArrowRight className="h-3.5 w-3.5 text-champagne-gold transition-transform duration-300 group-hover:translate-x-0.5" />
+            </button>
+          </m.div>
+        ) : !isComplete ? (
+          <m.div
+            key="finish-reading-controls"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="flex items-center justify-center"
+          >
+            <button
+              type="button"
+              onClick={onFinishReading}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-medium text-rose-100/95 glass-romantic hover:text-white hover:border-rose-400/40 shadow-md transition-all hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5 text-champagne-gold" />
-              <span>{skipLabel}</span>
+              <span>Finish Reading ❤️</span>
             </button>
           </m.div>
         ) : isFinalStep ? (

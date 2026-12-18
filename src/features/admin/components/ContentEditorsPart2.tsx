@@ -363,7 +363,7 @@ export function MemoriesEditor({
 
       <SectionCard
         title={`Hanging Polaroid Memories (${mem.items.length})`}
-        description="Add both photos and videos! Upload or pick media, edit captions, dates, titles, stories, or reorder along the fairy-light string."
+        description="Add both photos and videos! Upload or pick media, edit captions, dates, titles, or reorder along the fairy-light string."
       >
         <div className="space-y-4">
           {mem.items.map((item, idx) => {
@@ -525,12 +525,6 @@ export function MemoriesEditor({
                 label="Handwritten Caption (below photo)"
                 value={item.caption}
                 onChange={(val) => updateItem(idx, { caption: val })}
-              />
-              <FieldTextArea
-                label="Memory Story / Description"
-                rows={2}
-                value={item.description}
-                onChange={(val) => updateItem(idx, { description: val })}
               />
             </div>
             );

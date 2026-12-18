@@ -84,6 +84,13 @@ export function useLoveLetter(letter: LetterContentConfig) {
   ]);
 
   useEffect(() => {
+    if (safePageIndex >= pages.length - 1 && isCurrentPageComplete && !isAllComplete) {
+      setHighestCompletedPage((h) => Math.max(h, safePageIndex));
+      setIsAllComplete(true);
+    }
+  }, [safePageIndex, pages.length, isCurrentPageComplete, isAllComplete]);
+
+  useEffect(() => {
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTop = 0;
     }
@@ -97,6 +104,10 @@ export function useLoveLetter(letter: LetterContentConfig) {
         (targetPage.showSalutation ? letter.salutation.length : 0) +
         targetPage.paragraphs.reduce((sum, p) => sum + p.text.length, 0);
 
+      if (nextIndex > safePageIndex) {
+        setHighestCompletedPage((h) => Math.max(h, safePageIndex));
+      }
+
       setCurrentPageIndex(nextIndex);
       if (isAllComplete || highestCompletedPage >= nextIndex) {
         setRevealedChars(targetLen);
@@ -105,7 +116,7 @@ export function useLoveLetter(letter: LetterContentConfig) {
         setHasStartedTyping(true);
       }
     },
-    [pages, isAllComplete, highestCompletedPage, letter.salutation.length]
+    [pages, safePageIndex, isAllComplete, highestCompletedPage, letter.salutation.length]
   );
 
   const handleSkip = useCallback(() => {

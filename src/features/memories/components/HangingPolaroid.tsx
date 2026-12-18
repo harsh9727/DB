@@ -193,7 +193,7 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
             />
           )}
 
-          <div className="absolute inset-0 z-20 sm:bg-black/25 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-end p-1.5 sm:p-0 sm:items-center sm:justify-center">
+          <div className="hidden sm:flex absolute inset-0 z-20 sm:bg-black/25 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 items-center justify-center">
             <button
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
@@ -201,8 +201,8 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
                 e.stopPropagation();
                 onSelect(memory);
               }}
-              aria-label={`View memory ${memory.id}: ${memory.title}`}
-              className="relative z-30 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/90 sm:bg-white/95 hover:bg-white flex items-center justify-center shadow-lg sm:transform sm:scale-90 sm:group-hover:scale-100 hover:scale-110 transition-all cursor-pointer"
+              aria-label={`View memory: ${memory.title}`}
+              className="relative z-30 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center shadow-lg sm:transform sm:scale-90 sm:group-hover:scale-100 hover:scale-110 transition-all cursor-pointer"
             >
               {isVideo ? (
                 <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600 fill-rose-600 ml-0.5" />
@@ -210,10 +210,6 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
                 <Maximize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-600" />
               )}
             </button>
-          </div>
-
-          <div className="pointer-events-none absolute top-1.5 left-1.5 z-10 rounded-full bg-black/45 px-1.5 py-0.5 text-[9px] font-semibold text-white/90">
-            #{memory.id}
           </div>
 
           {isVideo && (

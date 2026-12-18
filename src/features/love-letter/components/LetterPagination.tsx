@@ -31,15 +31,24 @@ export function LetterPagination({
   const hasPrev = currentPage > 0;
   const hasNext = currentPage < totalPages - 1;
 
+  // Window dots around currentPage when totalPages > 6 so mobile cards never overflow or clip arrows
+  const maxDots = 5;
+  let dotStart = 0;
+  let dotEnd = totalPages;
+  if (totalPages > maxDots) {
+    dotStart = Math.max(0, Math.min(currentPage - Math.floor(maxDots / 2), totalPages - maxDots));
+    dotEnd = dotStart + maxDots;
+  }
+
   return (
-    <div className="relative z-20 flex items-center justify-center gap-2 sm:gap-3 pt-2 flex-shrink-0 select-none">
+    <div className="relative z-20 flex w-full max-w-full items-center justify-center gap-1.5 sm:gap-3 pt-2 flex-shrink-0 select-none">
       {/* Previous Page */}
       <button
         type="button"
         onClick={onPrevPage}
         disabled={!hasPrev}
         aria-label="Previous letter page"
-        className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
+        className={`flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-full border transition-all ${
           hasPrev
             ? 'border-[#b99b7d]/70 bg-[#f6ecd9]/85 text-[#4d3223] hover:bg-[#efe0c6] hover:scale-105 cursor-pointer shadow-xs'
             : 'border-[#d8c7b2]/45 bg-[#f6ecd9]/35 text-[#a8927a]/60 cursor-default'
@@ -49,9 +58,10 @@ export function LetterPagination({
       </button>
 
       {/* Dots + Page Indicator */}
-      <div className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#c7ad8f]/60 bg-[#f6ecd9]/80 px-2.5 sm:px-3 py-1 shadow-xs">
-        <div className="flex items-center gap-1.5">
-          {Array.from({ length: totalPages }).map((_, idx) => {
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 rounded-full border border-[#c7ad8f]/60 bg-[#f6ecd9]/80 px-2.5 sm:px-3 py-1 shadow-xs">
+        <div className="hidden sm:flex items-center gap-1">
+          {Array.from({ length: dotEnd - dotStart }).map((_, offset) => {
+            const idx = dotStart + offset;
             const isActive = idx === currentPage;
             return (
               <button
@@ -69,7 +79,7 @@ export function LetterPagination({
           })}
         </div>
 
-        <span className="text-[10px] sm:text-[11px] font-serif italic text-[#5c3c2c] font-medium pl-0.5 whitespace-nowrap">
+        <span className="text-[10px] sm:text-[11px] font-serif italic text-[#5c3c2c] font-medium whitespace-nowrap">
           Page {currentPage + 1} of {totalPages}
         </span>
       </div>
@@ -80,12 +90,12 @@ export function LetterPagination({
         onClick={onNextPage}
         disabled={!hasNext}
         aria-label="Next letter page"
-        className={`flex h-9 items-center justify-center gap-1 rounded-full border transition-all ${
+        className={`flex h-8 sm:h-9 flex-shrink-0 items-center justify-center gap-1 rounded-full border transition-all ${
           hasNext
             ? highlightNext
-              ? 'px-3 border-[#9f3843]/60 bg-[#9f3843] text-[#fff8f1] shadow-md animate-pulse hover:scale-105 cursor-pointer'
-              : 'w-9 border-[#b99b7d]/70 bg-[#f6ecd9]/85 text-[#4d3223] hover:bg-[#efe0c6] hover:scale-105 cursor-pointer shadow-xs'
-            : 'w-9 border-[#d8c7b2]/45 bg-[#f6ecd9]/35 text-[#a8927a]/60 cursor-default'
+              ? 'px-2.5 sm:px-3 border-[#9f3843]/60 bg-[#9f3843] text-[#fff8f1] shadow-md animate-pulse hover:scale-105 cursor-pointer'
+              : 'w-8 sm:w-9 border-[#b99b7d]/70 bg-[#f6ecd9]/85 text-[#4d3223] hover:bg-[#efe0c6] hover:scale-105 cursor-pointer shadow-xs'
+            : 'w-8 sm:w-9 border-[#d8c7b2]/45 bg-[#f6ecd9]/35 text-[#a8927a]/60 cursor-default'
         }`}
       >
         {hasNext && highlightNext && (
