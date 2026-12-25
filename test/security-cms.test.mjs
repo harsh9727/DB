@@ -21,9 +21,12 @@ import {
   isSafeLocalMediaUrl,
   resolveSafeMediaUrl,
   toSafeCssUrl,
+  getVideoMimeType,
+  derivePosterUrl,
   isExtensionCompatibleWithMime,
   sanitizeUploadBaseName,
 } from '../src/lib/media/mediaTypes.ts';
+import { needsWebCompatibilityConversion } from '../src/lib/media/ffmpegHelper.ts';
 import {
   DEFAULT_SITE_CONTENT,
   mergeSiteContent,
@@ -402,6 +405,54 @@ describe('Romantic Birthday Surprise — Security, CMS & Core Logic', () => {
       const reordered = reorderArrayItem(src, 0, 1);
       assert.deepEqual(reordered, ['b', 'a', 'c']);
       assert.deepEqual(src, ['a', 'b', 'c']);
+    });
+
+    it('detects MIME types, derives poster paths, and flags incompatible video codecs', () => {
+      assert.equal(getVideoMimeType('/videos/optimized/clip.mp4'), 'video/mp4');
+      assert.equal(getVideoMimeType('/uploads/clip.webm'), 'video/webm');
+      assert.equal(getVideoMimeType('/uploads/clip.mov'), 'video/quicktime');
+      assert.equal(
+        derivePosterUrl('/videos/optimized/VID_20261224_042151_293_bsl.mp4'),
+        '/videos/posters/VID_20261224_042151_293_bsl.webp'
+      );
+
+      assert.equal(
+        needsWebCompatibilityConversion(
+          {
+            codec: 'hevc',
+            pixelFormat: 'yuv420p',
+            audioCodec: 'aac',
+            width: 1080,
+            height: 1920,
+            durationSec: 40,
+            bitrateKbps: 350,
+            hasFastStart: false,
+            isValidContainer: true,
+          },
+          '.mp4',
+          1_800_000
+        ).convert,
+        true
+      );
+
+      assert.equal(
+        needsWebCompatibilityConversion(
+          {
+            codec: 'h264',
+            pixelFormat: 'yuv420p',
+            audioCodec: 'aac',
+            width: 544,
+            height: 960,
+            durationSec: 5,
+            bitrateKbps: 760,
+            hasFastStart: true,
+            isValidContainer: true,
+          },
+          '.mp4',
+          450_000
+        ).convert,
+        false
+      );
     });
   });
 });

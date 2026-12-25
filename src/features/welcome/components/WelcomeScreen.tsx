@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSiteContent } from '@/hooks/useSiteContent';
-import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
+import { getVideoMimeType, resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 import { StepModal } from '@/components/ui/StepModal';
 
@@ -20,6 +20,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   const { general } = useSiteContent();
   const reducedMotion = useReducedMotion();
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [hasValidWelcomeVideo, setHasValidWelcomeVideo] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [showCelebrationModal, setShowCelebrationModal] = useState(false);
@@ -27,6 +28,43 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
 
   const safeWelcomeVideo = resolveSafeMediaUrl(general.media.welcomeVideo, '');
   const safeWelcomeBg = resolveSafeMediaUrl(general.media.welcomeBackground, '/images/welcome-bg.jpg');
+
+  // Avoid issuing failing video decoder requests for tiny placeholder files (< 1 KB)
+  useEffect(() => {
+    if (!safeWelcomeVideo || reducedMotion) {
+      setHasValidWelcomeVideo(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    fetch(safeWelcomeVideo, { method: 'HEAD', signal: controller.signal })
+      .then((res) => {
+        const len = Number(res.headers.get('content-length') ?? '0');
+        setHasValidWelcomeVideo(res.ok && (!Number.isFinite(len) || len === 0 || len >= 1024));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setHasValidWelcomeVideo(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [safeWelcomeVideo, reducedMotion]);
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    return () => {
+      if (videoEl) {
+        try {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+        } catch {
+          // Ignore teardown errors
+        }
+      }
+    };
+  }, [safeWelcomeVideo]);
 
   useEffect(() => {
     return fireSideConfetti({
@@ -51,25 +89,26 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
     <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
       {/* Background Media Container */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {safeWelcomeVideo && !videoError && !reducedMotion && (
+        {hasValidWelcomeVideo && !videoError && !reducedMotion && (
           <video
             ref={videoRef}
-            src={safeWelcomeVideo}
             poster={safeWelcomeBg}
             autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             onLoadedData={() => setVideoLoaded(true)}
             onError={() => setVideoError(true)}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
               videoLoaded ? 'opacity-35 scale-105' : 'opacity-0'
             }`}
-          />
+          >
+            <source src={safeWelcomeVideo} type={getVideoMimeType(safeWelcomeVideo)} />
+          </video>
         )}
 
-        {(!safeWelcomeVideo || !videoLoaded || videoError || reducedMotion) && !imageError && safeWelcomeBg && (
+        {(!hasValidWelcomeVideo || !videoLoaded || videoError || reducedMotion) && !imageError && safeWelcomeBg && (
           <Image
             src={safeWelcomeBg}
             alt="Romantic Welcome Scene"

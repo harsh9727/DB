@@ -15,6 +15,7 @@ export const PUBLIC_MEDIA_DIRECTORIES = [
   'memories',
   'gifts',
   'videos',
+  'videos/optimized',
   'audio',
   'images',
 ] as const;

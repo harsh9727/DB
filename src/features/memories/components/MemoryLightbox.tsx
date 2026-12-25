@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { ReliableVideoPlayer } from '@/components/ui/ReliableVideoPlayer';
 import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { MemoryItem } from '../constants/memoriesData';
 
@@ -193,22 +194,21 @@ export function MemoryLightbox({
 
             {/* Photo or Video Container */}
             <div className="relative w-full h-[38dvh] min-h-[190px] sm:h-[50dvh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center flex-shrink-0">
-              {mediaError || (!isVideo && !safeImage) ? (
+              {isVideo ? (
+                <ReliableVideoPlayer
+                  src={safeVideo}
+                  poster={safeImage || undefined}
+                  ariaLabel={memory.title}
+                  controls
+                  autoPlay={!reducedMotion}
+                  preload="auto"
+                  isActive={Boolean(memory)}
+                  objectFit="contain"
+                />
+              ) : mediaError || !safeImage ? (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-burgundy-900 to-rose-950">
                   <Heart className="h-12 w-12 text-rose-400/80" fill="currentColor" />
                 </div>
-              ) : isVideo ? (
-                <video
-                  key={safeVideo}
-                  src={safeVideo}
-                  poster={safeImage || undefined}
-                  controls
-                  autoPlay={!reducedMotion}
-                  playsInline
-                  preload="metadata"
-                  onError={() => setMediaError(true)}
-                  className="h-full w-full object-contain"
-                />
               ) : (
                 <>
                   <Image

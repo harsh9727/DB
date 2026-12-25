@@ -33,5 +33,6 @@ Thumbs.db
 /data/.session-secret
 /data/*.bak.json
 /data/*.tmp
+/public/videos/original/
 
 /d

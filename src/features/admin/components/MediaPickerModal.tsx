@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { MediaPickerKind, PublicMediaAssets } from '@/types/shared.types';
+import { derivePosterUrl } from '@/lib/media/mediaTypes';
 import { uploadAdminMedia } from '../services/adminApi';
 
 interface MediaPickerModalProps {
@@ -232,13 +233,22 @@ export function MediaPickerModal({
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/40 flex items-center justify-center">
                       {mediaKind === 'video' ? (
-                        <video
-                          src={mediaUrl}
-                          muted
-                          playsInline
-                          preload="metadata"
-                          className="h-full w-full object-cover"
-                        />
+                        <div className="relative h-full w-full flex items-center justify-center bg-burgundy-950/80">
+                          {/* Load lightweight generated WebP poster instead of 16 eager videos */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={derivePosterUrl(mediaUrl)}
+                            alt={fileName}
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="pointer-events-none absolute bottom-2 left-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-rose-300 border border-white/15">
+                            <Film className="h-3 w-3" />
+                          </div>
+                        </div>
                       ) : (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img

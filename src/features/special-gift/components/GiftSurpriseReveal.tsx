@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles, Camera, Film } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { ReliableVideoPlayer } from '@/components/ui/ReliableVideoPlayer';
 import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { GIFT_CONTENT } from '../constants/giftContent';
 
@@ -12,7 +13,7 @@ import { GIFT_CONTENT } from '../constants/giftContent';
  * Combined Surprise Reveal Layout (Step 07):
  * - Personal local photograph (Next.js <Image> with graceful error fallback)
  * - Special romantic message
- * - Optional local video with native HTML5 controls (shown automatically if valid video exists)
+ * - Optional local video played via ReliableVideoPlayer (verified via lightweight HEAD request)
  */
 export function GiftSurpriseReveal() {
   const { gift } = useSiteContent();
@@ -23,36 +24,26 @@ export function GiftSurpriseReveal() {
   const videoUrl = resolveSafeMediaUrl(gift.media.videoUrl, '');
   const photoUrl = resolveSafeMediaUrl(gift.media.photoUrl, GIFT_CONTENT.media.photoUrl);
 
-  // Probe optional local video gracefully so missing/stub files never show broken controls
+  // Check existence + non-stub size with HTTP HEAD so zero video bytes are downloaded on reveal
   useEffect(() => {
-    if (!videoUrl) return;
-    let cancelled = false;
+    if (!videoUrl) {
+      setHasValidVideo(false);
+      return;
+    }
 
-    const testVideo = document.createElement('video');
-    testVideo.preload = 'metadata';
+    const controller = new AbortController();
+    fetch(videoUrl, { method: 'HEAD', signal: controller.signal })
+      .then((res) => {
+        const len = Number(res.headers.get('content-length') ?? '0');
+        setHasValidVideo(res.ok && (!Number.isFinite(len) || len === 0 || len >= 1024));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setHasValidVideo(false);
+        }
+      });
 
-    const handleLoadedMetadata = () => {
-      if (!cancelled && testVideo.duration > 0) {
-        setHasValidVideo(true);
-      }
-    };
-    const handleError = () => {
-      if (!cancelled) {
-        setHasValidVideo(false);
-      }
-    };
-
-    testVideo.addEventListener('loadedmetadata', handleLoadedMetadata);
-    testVideo.addEventListener('error', handleError);
-    testVideo.src = videoUrl;
-
-    return () => {
-      cancelled = true;
-      testVideo.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      testVideo.removeEventListener('error', handleError);
-      testVideo.removeAttribute('src');
-      testVideo.load();
-    };
+    return () => controller.abort();
   }, [videoUrl]);
 
   return (
@@ -110,17 +101,18 @@ export function GiftSurpriseReveal() {
               transition={{ duration: 0.35 }}
               className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-cream-100/90 bg-burgundy-950 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
             >
-              <video
+              <ReliableVideoPlayer
                 src={videoUrl}
                 poster={photoUrl || undefined}
+                ariaLabel="Gift surprise video"
                 controls
-                playsInline
                 preload="metadata"
+                isActive={activeTab === 'video'}
+                objectFit="cover"
                 onError={() => {
                   setHasValidVideo(false);
                   setActiveTab('photo');
                 }}
-                className="h-full w-full object-cover"
               />
             </m.div>
           ) : (

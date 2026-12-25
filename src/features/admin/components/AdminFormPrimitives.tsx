@@ -9,6 +9,7 @@ import {
   Music,
   Trash2,
 } from 'lucide-react';
+import { derivePosterUrl } from '@/lib/media/mediaTypes';
 import type { MediaPickerKind } from '@/types/shared.types';
 
 export function SectionCard({
@@ -228,9 +229,10 @@ export function MediaField({
               {value ? (
                 <video
                   src={value}
+                  poster={derivePosterUrl(value) || undefined}
                   muted
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   className="h-full w-full object-cover"
                 />
               ) : (

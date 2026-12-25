@@ -1,10 +1,18 @@
 import crypto from 'crypto';
 import { promises as fs } from 'fs';
+import os from 'os';
 import path from 'path';
 import type { NextRequest } from 'next/server';
 import sharp from 'sharp';
 import { ADMIN_AUTH_CONFIG, UPLOAD_LIMITS } from '@/config/app.config';
 import { getSiteContent, listPublicMedia } from '@/lib/cms/cmsServer';
+import {
+  generateVideoPoster,
+  inspectVideoFile,
+  needsWebCompatibilityConversion,
+  resolveFfmpegBinary,
+  transcodeToCompatibleMp4,
+} from '@/lib/media/ffmpegHelper';
 import {
   isExtensionCompatibleWithMime,
   sanitizeUploadBaseName,
@@ -20,9 +28,12 @@ export const dynamic = 'force-dynamic';
 
 const MAX_IMAGE_PIXELS = 40_000_000;
 const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
+const VIDEO_POSTERS_DIR = path.join(process.cwd(), 'public', 'videos', 'posters');
 
 export async function POST(request: NextRequest) {
   let writtenFilePath: string | null = null;
+  let tempInputPath: string | null = null;
+  let tempOutputPath: string | null = null;
 
   try {
     if (!verifySameOriginRequest(request)) {
@@ -93,6 +104,9 @@ export async function POST(request: NextRequest) {
     }
 
     let finalExt = originalExt;
+    const baseName = sanitizeUploadBaseName(path.basename(fileEntry.name, originalExt));
+    const uniqueSuffix = crypto.randomUUID().slice(0, 8);
+    const stamp = Date.now();
 
     // Validate & compress uploaded images cleanly (preserving animated GIFs)
     if (mediaKind === 'image' && originalExt !== '.gif') {
@@ -142,10 +156,56 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const baseName = sanitizeUploadBaseName(path.basename(fileEntry.name, originalExt));
-    const uniqueSuffix = crypto.randomUUID().slice(0, 8);
-    const fileName = `${Date.now()}-${uniqueSuffix}-${baseName}${finalExt}`;
+    // Automatically convert incompatible uploaded phone videos (e.g. HEVC / MOV / non-faststart)
+    // to H.264 + AAC + yuv420p + faststart and generate a WebP poster image.
+    if (mediaKind === 'video') {
+      const ffmpegBin = resolveFfmpegBinary();
+      if (ffmpegBin) {
+        try {
+          tempInputPath = path.join(
+            os.tmpdir(),
+            `db-upload-in-${stamp}-${uniqueSuffix}${originalExt}`
+          );
+          await fs.writeFile(tempInputPath, buffer);
 
+          const meta = await inspectVideoFile(tempInputPath, ffmpegBin);
+          if (!meta.isValidContainer) {
+            return apiError('Uploaded video file appears corrupted or unreadable.', 400);
+          }
+
+          const compat = needsWebCompatibilityConversion(meta, originalExt, buffer.length);
+          if (compat.convert) {
+            tempOutputPath = path.join(
+              os.tmpdir(),
+              `db-upload-out-${stamp}-${uniqueSuffix}.mp4`
+            );
+            const ok = await transcodeToCompatibleMp4({
+              ffmpegBin,
+              inputPath: tempInputPath,
+              outputPath: tempOutputPath,
+              crf: 24,
+              hasAudio: Boolean(meta.audioCodec),
+            });
+            if (ok) {
+              buffer = await fs.readFile(tempOutputPath);
+              finalExt = '.mp4';
+            }
+          }
+
+          await fs.mkdir(VIDEO_POSTERS_DIR, { recursive: true });
+          const posterFileName = `${stamp}-${uniqueSuffix}-${baseName}.webp`;
+          await generateVideoPoster({
+            ffmpegBin,
+            inputPath: tempOutputPath ?? tempInputPath,
+            posterPath: path.join(VIDEO_POSTERS_DIR, posterFileName),
+          });
+        } catch {
+          // Keep original validated buffer if FFmpeg transcode fails gracefully
+        }
+      }
+    }
+
+    const fileName = `${stamp}-${uniqueSuffix}-${baseName}${finalExt}`;
     const resolvedTarget = path.resolve(UPLOADS_DIR, fileName);
     if (!resolvedTarget.startsWith(UPLOADS_DIR + path.sep)) {
       return apiError('Invalid target file path.', 400);
@@ -167,5 +227,12 @@ export async function POST(request: NextRequest) {
       await fs.unlink(writtenFilePath).catch(() => {});
     }
     return apiError('Failed to upload media file.', 500);
+  } finally {
+    if (tempInputPath) {
+      await fs.unlink(tempInputPath).catch(() => {});
+    }
+    if (tempOutputPath) {
+      await fs.unlink(tempOutputPath).catch(() => {});
+    }
   }
 }

@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Heart, Eye, EyeOff, Sparkles, KeyRound, AlertCircle, HelpCircle } from 'lucide-react';
-import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 import { validateRomanticPassword } from '../utils/passwordValidator';
@@ -19,7 +18,6 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [imageError, setImageError] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,23 +42,7 @@ export function PasswordScreen({ onSuccess }: PasswordScreenProps) {
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
-      {/* Background with local image & gradient overlay */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        {!imageError && (
-          <Image
-            src={general.media.passwordBackground}
-            alt="Romantic Background"
-            fill
-            priority
-            className="object-cover object-center opacity-30 scale-105 transition-transform duration-1000 ease-out"
-            onError={() => setImageError(true)}
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.18)_0%,_transparent_70%)]" />
-      </div>
-
-      {/* Main Glass Card */}
+      {/* Main Glass Card (renders atop BirthdayExperience's single master background) */}
       <m.div
         initial={{ opacity: 0, y: 24, scale: 0.94 }}
         animate={{

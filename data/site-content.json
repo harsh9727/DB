@@ -1,5 +1,5 @@
 {
-  "adminPasscode": "admin123",
+  "adminPasscode": "scrypt$e407e80ae3fddeb06f67a90eeb6a516b$b3672046fb0083935cbafdd1337662fd063a7e98fa38665c8525fa1372f32d8498145ed30ef6a373c210249ccd2952cde1c8c0231c80f9e2755bbecd541aa763",
   "navigationMode": "after-password",
   "steps": [
     {
@@ -85,7 +85,7 @@
     "media": {
       "passwordBackground": "/images/birthday-bg.jpg",
       "welcomeBackground": "/images/welcome-bg.jpg",
-      "welcomeVideo": "/videos/birthday-background.mp4",
+      "welcomeVideo": "",
       "romanticPhoto": "/images/romantic-photo-1.jpg",
       "cupcakeImage": "/images/cupcake.png",
       "puzzlePhoto": "/images/puzzle-photo.jpg",
@@ -374,7 +374,7 @@
       "photoUrl": "/gifts/gift-surprise-photo.jpg",
       "photoAlt": "A cherished romantic memory keepsake",
       "photoCaption": "Forever my favourite gift ✨",
-      "videoUrl": "/gifts/gift-surprise-video.mp4",
+      "videoUrl": "",
       "boxTextureUrl": "/gifts/gift-box-texture.webp"
     },
     "audio": {
@@ -395,7 +395,9 @@
         "description": "\"Some gifts become more than just gifts… they become memories that stay close to the heart forever. ❤️✨\"",
         "caption": "Kuch tasveerein sirf save nahi hoti, dil mein hamesha ke liye bas jaati hain. 🥹",
         "row": 1,
-        "rotation": -2.4
+        "rotation": -2.4,
+        "video": "",
+        "music": ""
       },
       {
         "id": 2,
@@ -405,7 +407,10 @@
         "description": "Underneath the quiet night sky, talking about everything and nothing at all. Time stood completely still with you.",
         "caption": "Lost in the magic of our conversation ✨",
         "row": 1,
-        "rotation": 1.8
+        "rotation": 1.8,
+        "video": "/videos/optimized/VID_20261224_042151_293_bsl.mp4",
+        "music": "",
+        "mediaType": "video"
       },
       {
         "id": 3,
@@ -415,7 +420,10 @@
         "description": "The sweetest kind of laughter that comes so easily when we are together. Every worry just melts away in your presence.",
         "caption": "Your happiness is my favourite sight 💕",
         "row": 1,
-        "rotation": -1.5
+        "rotation": -1.5,
+        "video": "/videos/optimized/VID_20261225_020242_874_bsl.mp4",
+        "music": "",
+        "mediaType": "video"
       },
       {
         "id": 4,
@@ -425,17 +433,10 @@
         "description": "A candid moment of joy. Life feels so effortlessly beautiful when you are smiling with your whole heart.",
         "caption": "Every smile has a story, and this is my favourite 🥰",
         "row": 1,
-        "rotation": 2.2
-      },
-      {
-        "id": 5,
-        "image": "/uploads/Pink Bow Selfie Portrait.webp",
-        "title": "A Picture-Perfect Day",
-        "date": "Golden Memories",
-        "description": "No fancy plans needed, just good vibes, quiet glances, and the comforting feeling that I am exactly where I belong.",
-        "caption": "Home is wherever you are 🏡❤️",
-        "row": 2,
-        "rotation": 2
+        "rotation": 2.2,
+        "video": "/videos/optimized/VID_20261225_020634_828_bsl.mp4",
+        "music": "",
+        "mediaType": "video"
       },
       {
         "id": 6,
@@ -445,7 +446,10 @@
         "description": "Side by side, step by step. Even the simplest stroll turns into an unforgettable adventure with you by my side.",
         "caption": "Every step is sweeter with you 🌹",
         "row": 2,
-        "rotation": -1.8
+        "rotation": -1.8,
+        "video": "/videos/optimized/VID_20261224_035525_979_bsl.mp4",
+        "music": "",
+        "mediaType": "video"
       },
       {
         "id": 7,
@@ -455,7 +459,10 @@
         "description": "As the sun dipped below the horizon painting the sky in gold and rose, I realized how lucky I am to share this life with you.",
         "caption": "Golden hours are made for us 🌅",
         "row": 2,
-        "rotation": 1.6
+        "rotation": 1.6,
+        "video": "/videos/optimized/VID_20261225_040703_494_bsl.mp4",
+        "music": "",
+        "mediaType": "video"
       },
       {
         "id": 8,
@@ -465,7 +472,9 @@
         "description": "Celebrating you today, celebrating us tomorrow, and celebrating every single memory we will create in the future.",
         "caption": "Life feels sweeter with you 🍰",
         "row": 2,
-        "rotation": -2.2
+        "rotation": -2.2,
+        "video": "",
+        "music": ""
       },
       {
         "id": 9,
@@ -475,7 +484,9 @@
         "description": "In a loud and busy world, you are my quiet peace. Just being near you brings a stillness that words cannot describe.",
         "caption": "My calm in every storm 🕊️",
         "row": 3,
-        "rotation": -1.6
+        "rotation": -1.6,
+        "video": "",
+        "music": ""
       },
       {
         "id": 10,
@@ -485,7 +496,10 @@
         "description": "With your hand in mine, any challenge feels conquerable and any horizon feels within reach.",
         "caption": "Better together, in every way 💫",
         "row": 3,
-        "rotation": 2
+        "rotation": 2,
+        "video": "/videos/optimized/VID_20261224_095538_062_bsl.mp4",
+        "music": "",
+        "mediaType": "video"
       },
       {
         "id": 11,
@@ -495,28 +509,34 @@
         "description": "Sharing a cup of tea, a shared secret glance across the room, or a sudden burst of laughter. The small moments are the biggest treasures.",
         "caption": "Treasuring every tiny second with you ☕✨",
         "row": 3,
-        "rotation": -1.2
+        "rotation": -1.2,
+        "video": "",
+        "music": ""
       },
       {
         "id": 12,
-        "image": "/uploads/Mall Selfie with Heart Doodles.webp",
+        "image": "/uploads/1798204125524-40521afe-mall-birthday-scrapbook-collage.webp",
         "title": "Forever and Always",
         "date": "Our Unwritten Future",
         "description": "Every chapter with you is my favourite, but I know the best ones are still waiting to be written. Here is to our endless story.",
         "caption": "To countless memories yet to come 🥂💖",
         "row": 3,
-        "rotation": 1.8
+        "rotation": 1.8,
+        "video": "",
+        "music": ""
       },
       {
         "id": 13,
-        "mediaType": "image",
+        "mediaType": "video",
         "image": "/uploads/Fabulous Mall Selfie Couple.webp",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": -1.8
+        "rotation": -1.8,
+        "video": "/videos/optimized/VID_20261225_020943_921_bsl.mp4",
+        "music": ""
       },
       {
         "id": 18,
@@ -527,51 +547,48 @@
         "description": "Write a heartfelt story behind this photograph.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": 1.8
+        "rotation": 1.8,
+        "video": "",
+        "music": ""
       },
       {
         "id": 17,
-        "mediaType": "image",
+        "mediaType": "video",
         "image": "/uploads/Monochrome Mall Selfie With Pink Hearts.webp",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": -1.8
+        "rotation": -1.8,
+        "video": "/videos/optimized/VID_20261224_193517_117_bsl.mp4",
+        "music": ""
       },
       {
         "id": 14,
-        "mediaType": "image",
+        "mediaType": "video",
         "image": "/uploads/1797588198234.jpg.jpeg",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": 1.8
+        "rotation": 1.8,
+        "video": "/videos/optimized/VID_20261224_035815_732_bsl.mp4",
+        "music": ""
       },
       {
-        "id": 15,
-        "mediaType": "image",
-        "image": "/uploads/1797588233936.jpg.jpeg",
+        "id": 21,
+        "mediaType": "video",
+        "image": "/memories/memory-01.jpg",
+        "video": "/videos/optimized/VID_20261224_035611_330_bsl.mp4",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": -1.8
-      },
-      {
-        "id": 16,
-        "mediaType": "image",
-        "image": "/uploads/1797588300862.jpg.jpeg",
-        "title": "A Special New Memory",
-        "date": "Cherished Moment",
-        "description": "Write a heartfelt story behind this photograph.",
-        "caption": "Forever in my heart ❤️",
-        "row": 1,
-        "rotation": 1.8
+        "rotation": 1.8,
+        "music": ""
       },
       {
         "id": 19,
@@ -583,7 +600,8 @@
         "description": "Write a heartfelt story behind this photograph.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": -1.8
+        "rotation": -1.8,
+        "music": ""
       },
       {
         "id": 20,
@@ -595,7 +613,8 @@
         "description": "Write the story behind this special video moment.",
         "caption": "Forever in my heart ❤️",
         "row": 1,
-        "rotation": 1.8
+        "rotation": 1.8,
+        "music": ""
       }
     ]
   },

@@ -44,6 +44,28 @@ export function toSafeCssUrl(url: unknown, fallback = ''): string {
 }
 
 /**
+ * Returns standard HTML `<source>` MIME type matching a local video URL extension.
+ */
+export function getVideoMimeType(url: string): string {
+  const clean = url.split('?')[0]?.toLowerCase() ?? '';
+  if (clean.endsWith('.webm')) return 'video/webm';
+  if (clean.endsWith('.mov')) return 'video/quicktime';
+  return 'video/mp4';
+}
+
+/**
+ * Maps any video filename to its generated WebP poster path under `/videos/posters/`.
+ */
+export function derivePosterUrl(videoUrl: string): string {
+  const clean = videoUrl.split('?')[0] ?? '';
+  const fileName = clean.split('/').pop() ?? '';
+  if (!fileName) return '';
+  const dotIdx = fileName.lastIndexOf('.');
+  const stem = dotIdx > 0 ? fileName.slice(0, dotIdx) : fileName;
+  return `/videos/posters/${stem}.webp`;
+}
+
+/**
  * Determines media category from filename extension and/or MIME type.
  */
 export function getMediaKindFromExtOrMime(

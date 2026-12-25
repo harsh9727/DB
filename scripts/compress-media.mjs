@@ -12,9 +12,11 @@ const SITE_CONTENT_PATH = path.join(ROOT_DIR, 'data', 'site-content.json');
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const VIDEO_EXTS = new Set(['.mp4', '.mov', '.webm', '.m4v']);
 
+const SKIP_DIRS = new Set([path.join(PUBLIC_DIR, 'videos', 'original')]);
+
 function walkFiles(dir) {
   const results = [];
-  if (!fs.existsSync(dir)) return results;
+  if (!fs.existsSync(dir) || SKIP_DIRS.has(dir)) return results;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -194,14 +196,18 @@ function compressVideo(filePath, ffmpegBin) {
             filePath,
             '-c:v',
             'libx264',
+            '-profile:v',
+            'high',
+            '-level',
+            '4.1',
             '-crf',
-            '28',
+            '24',
             '-preset',
             'medium',
             '-pix_fmt',
             'yuv420p',
             '-vf',
-            "scale='min(720,iw)':-2",
+            "scale='if(gte(iw,ih),-2,min(720,iw))':'if(gte(iw,ih),min(720,ih),-2)'",
             '-movflags',
             '+faststart',
             '-c:a',

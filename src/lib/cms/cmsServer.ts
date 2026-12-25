@@ -164,7 +164,15 @@ export async function listPublicMedia(): Promise<PublicMediaAssets> {
         if (IMAGE_EXTENSIONS.has(ext)) {
           images.push(url);
         } else if (VIDEO_EXTENSIONS.has(ext)) {
-          videos.push(url);
+          try {
+            const stat = await fs.stat(path.join(absDir, entry.name));
+            // Skip invalid/empty placeholder video stubs (< 1 KB) in Media Picker
+            if (stat.size >= 1024) {
+              videos.push(url);
+            }
+          } catch {
+            // Skip unreadable entries
+          }
         } else if (AUDIO_EXTENSIONS.has(ext)) {
           audios.push(url);
         }
