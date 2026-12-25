@@ -13,7 +13,7 @@
       "id": "welcome",
       "title": "Happy Birthday",
       "subtitle": "Welcome to your journey",
-      "enabled": false,
+      "enabled": true,
       "music": ""
     },
     {
@@ -401,7 +401,7 @@
       },
       {
         "id": 2,
-        "image": "/uploads/1797595297042-playful-pink-bows-selfie.webp",
+        "image": "/uploads/1798205484175-442c9377-img_20261221_161240_996.webp",
         "title": "Under a Thousand Stars",
         "date": "A Magical Evening",
         "description": "Underneath the quiet night sky, talking about everything and nothing at all. Time stood completely still with you.",
@@ -414,7 +414,7 @@
       },
       {
         "id": 3,
-        "image": "/uploads/Teddy Bear Sticker Selfie.webp",
+        "image": "/uploads/1798205511938-9982afa5-img_20261221_154615_108.webp",
         "title": "Warmth and Gentle Laughter",
         "date": "Cozy Moments",
         "description": "The sweetest kind of laughter that comes so easily when we are together. Every worry just melts away in your presence.",
@@ -427,7 +427,7 @@
       },
       {
         "id": 4,
-        "image": "/uploads/Sunny Terrace Selfie with Mehndi Accent.webp",
+        "image": "/uploads/1798205536527-61014037-img_20261221_160924_036.webp",
         "title": "Those Unfiltered Giggles",
         "date": "Pure Happiness",
         "description": "A candid moment of joy. Life feels so effortlessly beautiful when you are smiling with your whole heart.",
@@ -440,7 +440,7 @@
       },
       {
         "id": 6,
-        "image": "/uploads/1797589094652.jpg.jpeg",
+        "image": "/uploads/1798205553026-b10325b3-img_20261221_160527_270.webp",
         "title": "Walking Hand in Hand",
         "date": "Together Always",
         "description": "Side by side, step by step. Even the simplest stroll turns into an unforgettable adventure with you by my side.",
@@ -453,7 +453,7 @@
       },
       {
         "id": 7,
-        "image": "/uploads/Royal Blue Dupatta Selfie Collage.webp",
+        "image": "/uploads/1798205565672-fef16723-img_20261219_221440_382.webp",
         "title": "Golden Sunset Glow",
         "date": "Sunset Whispers",
         "description": "As the sun dipped below the horizon painting the sky in gold and rose, I realized how lucky I am to share this life with you.",
@@ -490,7 +490,7 @@
       },
       {
         "id": 10,
-        "image": "/uploads/1797588470485.jpg.jpg",
+        "image": "/uploads/1798205586866-5eabcdcb-img_20261221_125019_106.webp",
         "title": "Chasing Dreams Together",
         "date": "Unbreakable Bond",
         "description": "With your hand in mine, any challenge feels conquerable and any horizon feels within reach.",
@@ -514,21 +514,9 @@
         "music": ""
       },
       {
-        "id": 12,
-        "image": "/uploads/1798204125524-40521afe-mall-birthday-scrapbook-collage.webp",
-        "title": "Forever and Always",
-        "date": "Our Unwritten Future",
-        "description": "Every chapter with you is my favourite, but I know the best ones are still waiting to be written. Here is to our endless story.",
-        "caption": "To countless memories yet to come 🥂💖",
-        "row": 3,
-        "rotation": 1.8,
-        "video": "",
-        "music": ""
-      },
-      {
         "id": 13,
         "mediaType": "video",
-        "image": "/uploads/Fabulous Mall Selfie Couple.webp",
+        "image": "/uploads/1798205613944-b700b401-img_20261221_131248_590.webp",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
@@ -554,7 +542,7 @@
       {
         "id": 17,
         "mediaType": "video",
-        "image": "/uploads/Monochrome Mall Selfie With Pink Hearts.webp",
+        "image": "/uploads/1798205628666-0298fd6d-img_20261221_124235_939.webp",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
@@ -567,7 +555,7 @@
       {
         "id": 14,
         "mediaType": "video",
-        "image": "/uploads/1797588198234.jpg.jpeg",
+        "image": "/uploads/1798205648227-44c96160-img_20261221_153807_849.webp",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
         "description": "Write a heartfelt story behind this photograph.",
@@ -580,7 +568,7 @@
       {
         "id": 21,
         "mediaType": "video",
-        "image": "/memories/memory-01.jpg",
+        "image": "/uploads/1798205671514-f5573cf9-new-project-1.jpg",
         "video": "/videos/optimized/VID_20261224_035611_330_bsl.mp4",
         "title": "A Special New Memory",
         "date": "Cherished Moment",
@@ -614,6 +602,19 @@
         "caption": "Forever in my heart ❤️",
         "row": 1,
         "rotation": 1.8,
+        "music": ""
+      },
+      {
+        "id": 22,
+        "mediaType": "image",
+        "image": "/uploads/1798205696164-1fa1bc40-mall-birthday-scrapbook-collage.webp",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": 1.8,
+        "video": "",
         "music": ""
       }
     ]
