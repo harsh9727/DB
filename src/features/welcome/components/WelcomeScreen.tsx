@@ -295,7 +295,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             duration: reducedMotion ? 0.25 : 0.6,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="flex w-full md:flex-1 md:min-w-0 flex-col items-center md:items-start text-center md:text-left"
+          className="flex w-full md:flex-1 md:min-w-0 flex-col items-center text-center"
         >
           {/* 1. Badge */}
           <m.div
@@ -324,14 +324,14 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ delay: reducedMotion ? 0 : 0.28, duration: 0.5 }}
-            className="my-2 sm:my-4 flex items-center justify-center md:justify-start gap-3 origin-center md:origin-left"
+            className="my-2 sm:my-4 flex items-center justify-center gap-3 origin-center"
           >
-            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent via-rose-400/60 to-rose-400" />
+            <div className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent via-rose-400/60 to-rose-400" />
             <Heart
               className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0 text-rose-400 animate-heart-pulse drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"
               fill="currentColor"
             />
-            <div className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent via-rose-400/60 to-rose-400" />
+            <div className="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent via-rose-400/60 to-rose-400" />
           </m.div>
 
           {/* 4. Description */}
@@ -339,7 +339,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: reducedMotion ? 0 : 0.32, duration: 0.5 }}
-            className="max-w-lg text-xs sm:text-sm md:text-base lg:text-[17px] font-light text-rose-100/90 leading-relaxed font-sans"
+            className="mx-auto max-w-lg text-xs sm:text-sm md:text-base lg:text-[17px] font-light text-rose-100/90 leading-relaxed font-sans"
           >
             {general.welcomeSubtitle}
           </m.p>
@@ -349,7 +349,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: reducedMotion ? 0 : 0.38, duration: 0.5 }}
-            className="mt-3.5 sm:mt-6 flex flex-col items-center md:items-start"
+            className="mt-3.5 sm:mt-6 flex flex-col items-center"
           >
             <RomanticButton
               size="md"
