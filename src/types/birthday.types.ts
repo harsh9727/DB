@@ -29,6 +29,9 @@ export interface BirthdayExperienceConfig {
   media: {
     passwordBackground: string;
     welcomeBackground: string;
+    welcomeMediaType?: 'image' | 'video';
+    welcomePhoto?: string;
+    welcomePortraitVideo?: string;
     welcomeVideo?: string;
     romanticPhoto?: string;
     cupcakeImage?: string;

@@ -84,6 +84,15 @@ export function validateSiteContentPayload(
     }
     if (isPlainRecord(raw.general.media)) {
       for (const [mKey, mVal] of Object.entries(raw.general.media)) {
+        if (mKey === 'welcomeMediaType') {
+          if (mVal !== undefined && mVal !== 'image' && mVal !== 'video') {
+            return {
+              ok: false,
+              error: 'Invalid welcomeMediaType value. Expected "image" or "video".',
+            };
+          }
+          continue;
+        }
         if (typeof mVal === 'string' && mVal.trim() && !isSafeLocalMediaUrl(mVal)) {
           return {
             ok: false,

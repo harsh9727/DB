@@ -12,6 +12,9 @@ export const BIRTHDAY_CONFIG: BirthdayExperienceConfig = {
   media: {
     passwordBackground: '/images/birthday-bg.jpg',
     welcomeBackground: '/images/welcome-bg.jpg',
+    welcomeMediaType: 'image',
+    welcomePhoto: '/images/birthday-girl.jpg',
+    welcomePortraitVideo: '',
     welcomeVideo: '/videos/birthday-background.mp4',
     romanticPhoto: '/images/romantic-photo-1.jpg',
     cupcakeImage: '/images/cupcake.png',

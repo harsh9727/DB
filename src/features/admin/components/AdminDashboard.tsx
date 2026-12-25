@@ -209,6 +209,7 @@ export function AdminDashboard() {
                 content={content}
                 onChange={handleContentChange}
                 onPickImage={openMediaPicker}
+                onPickMedia={openMediaPicker}
               />
             )}
 

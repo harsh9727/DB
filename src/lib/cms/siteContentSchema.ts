@@ -268,6 +268,16 @@ export function mergeSiteContent(
           incomingGeneralMedia?.welcomeBackground,
           base.general.media.welcomeBackground
         ),
+        welcomeMediaType:
+          incomingGeneralMedia?.welcomeMediaType === 'video' ? 'video' : 'image',
+        welcomePhoto: sanitizeOptionalMediaField(
+          incomingGeneralMedia?.welcomePhoto,
+          base.general.media.welcomePhoto ?? ''
+        ),
+        welcomePortraitVideo: sanitizeOptionalMediaField(
+          incomingGeneralMedia?.welcomePortraitVideo,
+          base.general.media.welcomePortraitVideo ?? ''
+        ),
         welcomeVideo: sanitizeOptionalMediaField(
           incomingGeneralMedia?.welcomeVideo,
           base.general.media.welcomeVideo ?? ''

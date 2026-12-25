@@ -1,23 +1,32 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Image as ImageIcon, Film } from 'lucide-react';
 import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
 import {
   FieldInput,
   FieldTextArea,
   ImageField,
+  MediaField,
   SectionCard,
+  SegmentedToggle,
 } from '../AdminFormPrimitives';
+import type { MediaPickerKind } from '@/types/shared.types';
 
 export function GeneralEditor({
   content,
   onChange,
   onPickImage,
+  onPickMedia,
 }: {
   content: SiteContentConfig;
   onChange: (next: SiteContentConfig) => void;
   onPickImage: (currentUrl: string, onSelect: (url: string) => void) => void;
+  onPickMedia: (
+    currentUrl: string,
+    onSelect: (url: string) => void,
+    mediaKind?: MediaPickerKind
+  ) => void;
 }) {
   const [newPassword, setNewPassword] = useState('');
   const g = content.general;
@@ -170,6 +179,85 @@ export function GeneralEditor({
           value={g.welcomeSubtitle}
           onChange={(val) => updateGeneral({ welcomeSubtitle: val })}
         />
+        {/* Portrait Photo or Video Card (mirrors Memories Wall Photo / Video uploader) */}
+        <div className="rounded-xl border border-rose-300/20 bg-burgundy-950/60 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-cream-50">
+                Left-Side Welcome Media (Photo or Video)
+              </p>
+              <p className="text-[11px] text-rose-200/70">
+                Upload or pick either a portrait photo or a birthday video clip for the left showcase frame.
+              </p>
+            </div>
+            <SegmentedToggle
+              compact
+              value={g.media.welcomeMediaType === 'video' ? 'video' : 'image'}
+              onChange={(nextType) =>
+                updateMedia({ welcomeMediaType: nextType })
+              }
+              options={[
+                {
+                  id: 'image',
+                  label: 'Photo',
+                  icon: <ImageIcon className="h-3 w-3" />,
+                },
+                {
+                  id: 'video',
+                  label: 'Video',
+                  icon: <Film className="h-3 w-3" />,
+                },
+              ]}
+            />
+          </div>
+
+          {g.media.welcomeMediaType === 'video' ? (
+            <div className="space-y-3">
+              <MediaField
+                label="Welcome Showcase Video (MP4 / WebM / MOV)"
+                mediaKind="video"
+                value={g.media.welcomePortraitVideo ?? ''}
+                onChange={(val) => updateMedia({ welcomePortraitVideo: val })}
+                onOpenPicker={() =>
+                  onPickMedia(
+                    g.media.welcomePortraitVideo ?? '',
+                    (url) => updateMedia({ welcomePortraitVideo: url }),
+                    'video'
+                  )
+                }
+                helper="Autoplays muted in the left portrait card with optional sound toggle."
+              />
+              <MediaField
+                label="Optional Video Poster Thumbnail"
+                mediaKind="image"
+                value={g.media.welcomePhoto ?? ''}
+                onChange={(val) => updateMedia({ welcomePhoto: val })}
+                onOpenPicker={() =>
+                  onPickMedia(
+                    g.media.welcomePhoto ?? '',
+                    (url) => updateMedia({ welcomePhoto: url }),
+                    'image'
+                  )
+                }
+              />
+            </div>
+          ) : (
+            <MediaField
+              label="Birthday Girl Portrait Photo"
+              mediaKind="image"
+              value={g.media.welcomePhoto ?? '/images/birthday-girl.jpg'}
+              onChange={(val) => updateMedia({ welcomePhoto: val })}
+              onOpenPicker={() =>
+                onPickMedia(
+                  g.media.welcomePhoto ?? '/images/birthday-girl.jpg',
+                  (url) => updateMedia({ welcomePhoto: url }),
+                  'image'
+                )
+              }
+              helper="Displayed in the rounded rose-gold portrait frame on the left side of Step 02."
+            />
+          )}
+        </div>
         <ImageField
           label="Welcome Screen Background Image"
           value={g.media.welcomeBackground}

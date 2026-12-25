@@ -85,6 +85,9 @@
     "media": {
       "passwordBackground": "/images/birthday-bg.jpg",
       "welcomeBackground": "/images/welcome-bg.jpg",
+      "welcomeMediaType": "video",
+      "welcomePhoto": "/uploads/1798214880358-de3fd59f-img_20261219_215702_531-trimmed.webp",
+      "welcomePortraitVideo": "/videos/optimized/1798204154231-de0c8130-vid_20261225_041157_476_bsl-trimmed.mp4",
       "welcomeVideo": "",
       "romanticPhoto": "/images/romantic-photo-1.jpg",
       "cupcakeImage": "/images/cupcake.png",
@@ -579,6 +582,19 @@
         "music": ""
       },
       {
+        "id": 22,
+        "mediaType": "image",
+        "image": "/uploads/1798205696164-1fa1bc40-mall-birthday-scrapbook-collage.webp",
+        "title": "A Special New Memory",
+        "date": "Cherished Moment",
+        "description": "Write a heartfelt story behind this photograph.",
+        "caption": "Forever in my heart ❤️",
+        "row": 1,
+        "rotation": 1.8,
+        "video": "",
+        "music": ""
+      },
+      {
         "id": 19,
         "mediaType": "video",
         "image": "/memories/memory-01.jpg",
@@ -602,19 +618,6 @@
         "caption": "Forever in my heart ❤️",
         "row": 1,
         "rotation": 1.8,
-        "music": ""
-      },
-      {
-        "id": 22,
-        "mediaType": "image",
-        "image": "/uploads/1798205696164-1fa1bc40-mall-birthday-scrapbook-collage.webp",
-        "title": "A Special New Memory",
-        "date": "Cherished Moment",
-        "description": "Write a heartfelt story behind this photograph.",
-        "caption": "Forever in my heart ❤️",
-        "row": 1,
-        "rotation": 1.8,
-        "video": "",
         "music": ""
       }
     ]

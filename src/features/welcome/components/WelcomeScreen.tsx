@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { m } from 'framer-motion';
-import { Heart, Sparkles, Stars, ArrowRight } from 'lucide-react';
+import { Heart, Sparkles, Stars, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import Image from 'next/image';
 import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -16,18 +16,66 @@ interface WelcomeScreenProps {
   hasNextStep?: boolean;
 }
 
+/**
+ * STEP 02: Birthday Welcome Screen ❤️
+ * Premium two-column romantic split layout:
+ * - Left (~45%): Portrait photo frame of the birthday girl with soft rose-gold trim & subtle sparkles
+ * - Right (~55%): Celebratory badge, birthday headline, heart divider, dedication copy, and journey CTA
+ * Stacks vertically on mobile (photo first, content below).
+ */
 export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProps) {
-  const { general } = useSiteContent();
+  const { general, fireworks } = useSiteContent();
   const reducedMotion = useReducedMotion();
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [hasValidWelcomeVideo, setHasValidWelcomeVideo] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [portraitError, setPortraitError] = useState(false);
+  const [portraitVideoError, setPortraitVideoError] = useState(false);
+  const [isPortraitMuted, setIsPortraitMuted] = useState(true);
   const [showCelebrationModal, setShowCelebrationModal] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const portraitVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const safeWelcomeVideo = resolveSafeMediaUrl(general.media.welcomeVideo, '');
-  const safeWelcomeBg = resolveSafeMediaUrl(general.media.welcomeBackground, '/images/welcome-bg.jpg');
+  const safeWelcomeBg = resolveSafeMediaUrl(
+    general.media.welcomeBackground,
+    '/images/welcome-bg.jpg'
+  );
+  const safePortraitUrl = resolveSafeMediaUrl(
+    general.media.welcomePhoto || fireworks.photoPath,
+    '/images/birthday-girl.jpg'
+  );
+  const safePortraitVideoUrl = resolveSafeMediaUrl(
+    general.media.welcomePortraitVideo,
+    ''
+  );
+  const isPortraitVideo =
+    general.media.welcomeMediaType === 'video' &&
+    Boolean(safePortraitVideoUrl) &&
+    !portraitVideoError;
+
+  // Reset media error state whenever configured URL changes
+  useEffect(() => {
+    setPortraitError(false);
+    setPortraitVideoError(false);
+  }, [safePortraitUrl, safePortraitVideoUrl]);
+
+  // Dispose portrait showcase video on unmount/change
+  useEffect(() => {
+    const el = portraitVideoRef.current;
+    return () => {
+      if (el) {
+        try {
+          el.pause();
+          el.removeAttribute('src');
+          el.load();
+        } catch {
+          // Ignore teardown errors
+        }
+      }
+    };
+  }, [safePortraitVideoUrl]);
 
   // Avoid issuing failing video decoder requests for tiny placeholder files (< 1 KB)
   useEffect(() => {
@@ -40,7 +88,9 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
     fetch(safeWelcomeVideo, { method: 'HEAD', signal: controller.signal })
       .then((res) => {
         const len = Number(res.headers.get('content-length') ?? '0');
-        setHasValidWelcomeVideo(res.ok && (!Number.isFinite(len) || len === 0 || len >= 1024));
+        setHasValidWelcomeVideo(
+          res.ok && (!Number.isFinite(len) || len === 0 || len >= 1024)
+        );
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -67,6 +117,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   }, [safeWelcomeVideo]);
 
   useEffect(() => {
+    if (reducedMotion) return;
     return fireSideConfetti({
       durationMs: 1200,
       particleCount: 3,
@@ -75,7 +126,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
       originY: 0.7,
       colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
     });
-  }, []);
+  }, [reducedMotion]);
 
   const handleNextClick = () => {
     if (hasNextStep && onNext) {
@@ -86,7 +137,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   };
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 pt-14 sm:pt-16 pb-6">
+    <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 md:px-8 pt-14 sm:pt-16 pb-5 sm:pb-6">
       {/* Background Media Container */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         {hasValidWelcomeVideo && !videoError && !reducedMotion && (
@@ -108,86 +159,209 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           </video>
         )}
 
-        {(!hasValidWelcomeVideo || !videoLoaded || videoError || reducedMotion) && !imageError && safeWelcomeBg && (
-          <Image
-            src={safeWelcomeBg}
-            alt="Romantic Welcome Scene"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-30 transition-opacity duration-1000"
-            onError={() => setImageError(true)}
-          />
-        )}
+        {(!hasValidWelcomeVideo || !videoLoaded || videoError || reducedMotion) &&
+          !imageError &&
+          safeWelcomeBg && (
+            <Image
+              src={safeWelcomeBg}
+              alt="Romantic Welcome Scene"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center opacity-30 transition-opacity duration-1000"
+              onError={() => setImageError(true)}
+            />
+          )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/70 to-burgundy-950/80" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(244,63,94,0.22)_0%,_transparent_75%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(212,175,55,0.12)_0%,_transparent_60%)]" />
       </div>
 
-      {/* Main Glass Content Box */}
-      <m.div
-        initial={{ opacity: 0, scale: 0.9, y: 30 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative z-20 mx-auto my-auto w-full max-w-2xl rounded-3xl px-5 sm:px-10 md:px-12 py-6 sm:py-9 text-center shadow-2xl"
+      {/* Main Split-Screen Container */}
+      <m.section
+        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reducedMotion ? 0.25 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="glass-romantic-card relative z-20 mx-auto my-auto flex w-full max-w-full sm:max-w-xl md:max-w-4xl lg:max-w-5xl flex-col md:flex-row items-center justify-center gap-3.5 min-[375px]:gap-5 sm:gap-6 md:gap-8 lg:gap-12 rounded-3xl px-4 sm:px-8 md:px-10 lg:px-12 py-4 min-[375px]:py-5 sm:py-7 md:py-9 lg:py-10 shadow-2xl"
       >
+        {/* LEFT COLUMN (~45%): Prominent Media Frame (adapts to image/video ratio with zero cropping) */}
         <m.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="mx-auto mb-3.5 sm:mb-5 inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-3 sm:px-4.5 py-1.5 text-[11px] sm:text-sm font-medium text-champagne shadow-inner"
+          transition={{
+            delay: reducedMotion ? 0 : 0.08,
+            duration: reducedMotion ? 0.25 : 0.65,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="relative flex w-full md:w-[45%] flex-shrink-0 items-center justify-center"
         >
-          <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
-          <span className="truncate">{general.welcomeBadge}</span>
-          <Stars className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold" />
+          <div className="relative inline-flex max-w-full items-center justify-center">
+            {/* Ambient soft glow halo behind image/video */}
+            <div className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.28)_0%,_rgba(230,198,135,0.14)_50%,_transparent_75%)] blur-xl" />
+
+            {/* Tiny subtle decorative sparkles hugging frame corners */}
+            <Sparkles
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2.5 -right-2 h-4 w-4 text-champagne-gold/85 animate-sparkle z-30"
+            />
+            <Sparkles
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-2 -left-2 h-3.5 w-3.5 text-rose-300/85 animate-sparkle z-30"
+            />
+
+            {/* Snug rounded container adapting to uploaded photo or video proportions without cropping */}
+            <div className="relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-champagne/45 ring-1 ring-rose-300/25 bg-burgundy-deep/80 shadow-[0_20px_48px_rgba(0,0,0,0.58),0_0_28px_rgba(244,63,94,0.22)]">
+              {isPortraitVideo ? (
+                <>
+                  <video
+                    ref={portraitVideoRef}
+                    key={safePortraitVideoUrl}
+                    poster={safePortraitUrl || undefined}
+                    autoPlay={!reducedMotion}
+                    controls={reducedMotion}
+                    muted={isPortraitMuted}
+                    loop
+                    playsInline
+                    preload="metadata"
+                    onError={() => setPortraitVideoError(true)}
+                    className="block w-auto h-auto max-w-[min(78vw,280px)] min-[375px]:max-w-[min(82vw,320px)] sm:max-w-[min(72vw,360px)] md:max-w-full max-h-[min(36dvh,230px)] min-[375px]:max-h-[min(42dvh,300px)] sm:max-h-[min(46dvh,360px)] md:max-h-[min(68dvh,500px)] object-contain"
+                  >
+                    <source
+                      src={safePortraitVideoUrl}
+                      type={getVideoMimeType(safePortraitVideoUrl)}
+                    />
+                  </video>
+
+                  {!reducedMotion && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextMuted = !isPortraitMuted;
+                        setIsPortraitMuted(nextMuted);
+                        if (portraitVideoRef.current) {
+                          portraitVideoRef.current.muted = nextMuted;
+                          portraitVideoRef.current.play().catch(() => {});
+                        }
+                      }}
+                      aria-label={isPortraitMuted ? 'Unmute welcome video' : 'Mute welcome video'}
+                      className="absolute bottom-2 right-2 z-30 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 border border-champagne/40 backdrop-blur-md hover:bg-rose-600/85 transition-colors shadow-lg cursor-pointer"
+                    >
+                      {isPortraitMuted ? (
+                        <VolumeX className="h-3.5 w-3.5 text-rose-200" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5 text-champagne-gold" />
+                      )}
+                    </button>
+                  )}
+                </>
+              ) : !portraitError && safePortraitUrl ? (
+                <Image
+                  src={safePortraitUrl}
+                  alt={`${general.recipientName} Birthday Portrait`}
+                  width={900}
+                  height={1200}
+                  priority
+                  sizes="(max-width: 767px) 82vw, (max-width: 1024px) 40vw, 420px"
+                  className="block w-auto h-auto max-w-[min(78vw,280px)] min-[375px]:max-w-[min(82vw,320px)] sm:max-w-[min(72vw,360px)] md:max-w-full max-h-[min(36dvh,230px)] min-[375px]:max-h-[min(42dvh,300px)] sm:max-h-[min(46dvh,360px)] md:max-h-[min(68dvh,500px)] object-contain"
+                  onError={() => setPortraitError(true)}
+                />
+              ) : (
+                <div className="flex aspect-[4/5] w-[min(60vw,220px)] md:w-[min(100%,320px)] flex-col items-center justify-center bg-gradient-to-br from-burgundy-800 via-burgundy-900 to-burgundy-velvet p-6 text-center">
+                  <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-champagne/35 bg-rose-500/20 text-rose-300">
+                    <Heart className="h-8 w-8 animate-heart-pulse" fill="currentColor" />
+                  </div>
+                  <p className="font-playfair italic text-base text-cream-100">
+                    {general.recipientName}
+                  </p>
+                  <p className="mt-1 text-xs text-rose-200/70 font-sans">
+                    Upload portrait or video in Admin Panel
+                  </p>
+                </div>
+              )}
+
+              {/* Subtle warm inner edge vignette */}
+              <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl shadow-[inset_0_0_24px_rgba(27,3,7,0.35)] ring-1 ring-inset ring-white/15" />
+            </div>
+          </div>
         </m.div>
 
-        <m.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.7 }}
-          className="mb-3 sm:mb-5 font-playfair italic text-[clamp(1.75rem,7.2vw,3.75rem)] font-semibold tracking-normal text-cream-50 leading-[1.18] sm:leading-[1.22] text-glow"
-        >
-          {general.welcomeMessage}
-        </m.h1>
-
+        {/* RIGHT COLUMN (~55%): Preserved Birthday Message & Journey CTA */}
         <m.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ delay: 0.45, duration: 0.7 }}
-          className="my-3.5 sm:my-5 flex items-center justify-center gap-3"
-        >
-          <div className="h-px w-12 sm:w-24 bg-gradient-to-r from-transparent via-rose-400/50 to-rose-400" />
-          <Heart className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-rose-400 animate-heart-pulse drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" fill="currentColor" />
-          <div className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent via-rose-400/50 to-rose-400" />
-        </m.div>
-
-        <m.p
-          initial={{ opacity: 0, y: 15 }}
+          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.7 }}
-          className="mx-auto max-w-lg text-sm sm:text-base md:text-lg font-light text-rose-100/90 leading-relaxed font-sans"
+          transition={{
+            delay: reducedMotion ? 0 : 0.14,
+            duration: reducedMotion ? 0.25 : 0.6,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className="flex w-full md:flex-1 md:min-w-0 flex-col items-center md:items-start text-center md:text-left"
         >
-          {general.welcomeSubtitle}
-        </m.p>
-
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.7 }}
-          className="mt-5 sm:mt-7 flex flex-col items-center"
-        >
-          <RomanticButton
-            size="md"
-            onClick={handleNextClick}
-            className="!min-h-[42px] px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base"
+          {/* 1. Badge */}
+          <m.div
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reducedMotion ? 0 : 0.18, duration: 0.45 }}
+            className="mb-2.5 sm:mb-4 inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-champagne/30 bg-burgundy-deep/70 px-3 sm:px-4 py-1 sm:py-1.5 text-[10.5px] sm:text-xs md:text-sm font-medium text-champagne shadow-inner"
           >
-            <span className="whitespace-nowrap">{general.welcomeCtaLabel}</span>
-            <ArrowRight className="h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-          </RomanticButton>
+            <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold animate-spin-slow" />
+            <span className="truncate">{general.welcomeBadge}</span>
+            <Stars className="h-3.5 w-3.5 flex-shrink-0 text-champagne-gold" />
+          </m.div>
+
+          {/* 2. Main Heading */}
+          <m.h1
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reducedMotion ? 0 : 0.22, duration: 0.55 }}
+            className="mb-2 sm:mb-4 font-playfair italic text-[clamp(1.45rem,6vw,3.35rem)] md:text-[clamp(2rem,3.8vw,3.35rem)] font-semibold tracking-normal text-cream-50 leading-[1.15] text-glow"
+          >
+            {general.welcomeMessage}
+          </m.h1>
+
+          {/* 3. Decorative Heart Divider */}
+          <m.div
+            initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{ delay: reducedMotion ? 0 : 0.28, duration: 0.5 }}
+            className="my-2 sm:my-4 flex items-center justify-center md:justify-start gap-3 origin-center md:origin-left"
+          >
+            <div className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent via-rose-400/60 to-rose-400" />
+            <Heart
+              className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0 text-rose-400 animate-heart-pulse drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"
+              fill="currentColor"
+            />
+            <div className="h-px w-12 sm:w-24 bg-gradient-to-l from-transparent via-rose-400/60 to-rose-400" />
+          </m.div>
+
+          {/* 4. Description */}
+          <m.p
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reducedMotion ? 0 : 0.32, duration: 0.5 }}
+            className="max-w-lg text-xs sm:text-sm md:text-base lg:text-[17px] font-light text-rose-100/90 leading-relaxed font-sans"
+          >
+            {general.welcomeSubtitle}
+          </m.p>
+
+          {/* 5. CTA Button */}
+          <m.div
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reducedMotion ? 0 : 0.38, duration: 0.5 }}
+            className="mt-3.5 sm:mt-6 flex flex-col items-center md:items-start"
+          >
+            <RomanticButton
+              size="md"
+              onClick={handleNextClick}
+              className="!min-h-[42px] px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base hover:shadow-[0_0_28px_rgba(244,63,94,0.55)]"
+            >
+              <span className="whitespace-nowrap">{general.welcomeCtaLabel}</span>
+              <ArrowRight className="h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+            </RomanticButton>
+          </m.div>
         </m.div>
-      </m.div>
+      </m.section>
 
       <StepModal
         isOpen={showCelebrationModal}
