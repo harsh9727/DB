@@ -197,7 +197,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
           className="relative flex w-full md:w-[45%] flex-shrink-0 items-center justify-center"
         >
           <div className="relative inline-flex max-w-full items-center justify-center">
-            {/* Ambient soft glow halo behind image/video */}
+            {/* Ambient soft glow halo behind the Polaroid frame */}
             <div className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.28)_0%,_rgba(230,198,135,0.14)_50%,_transparent_75%)] blur-xl" />
 
             {/* Tiny subtle decorative sparkles hugging frame corners */}
@@ -210,78 +210,94 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
               className="pointer-events-none absolute -bottom-2 -left-2 h-3.5 w-3.5 text-rose-300/85 animate-sparkle z-30"
             />
 
-            {/* Snug rounded container adapting to uploaded photo or video proportions without cropping */}
-            <div className="relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-champagne/45 ring-1 ring-rose-300/25 bg-burgundy-deep/80 shadow-[0_20px_48px_rgba(0,0,0,0.58),0_0_28px_rgba(244,63,94,0.22)]">
-              {isPortraitVideo ? (
-                <>
-                  <video
-                    ref={portraitVideoRef}
-                    key={safePortraitVideoUrl}
-                    poster={safePortraitUrl || undefined}
-                    autoPlay={!reducedMotion}
-                    controls={reducedMotion}
-                    muted={isPortraitMuted}
-                    loop
-                    playsInline
-                    preload="metadata"
-                    onError={() => setPortraitVideoError(true)}
-                    className="block w-auto h-auto max-w-[min(78vw,280px)] min-[375px]:max-w-[min(82vw,320px)] sm:max-w-[min(72vw,360px)] md:max-w-full max-h-[min(36dvh,230px)] min-[375px]:max-h-[min(42dvh,300px)] sm:max-h-[min(46dvh,360px)] md:max-h-[min(68dvh,500px)] object-contain"
-                  >
-                    <source
-                      src={safePortraitVideoUrl}
-                      type={getVideoMimeType(safePortraitVideoUrl)}
-                    />
-                  </video>
-
-                  {!reducedMotion && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextMuted = !isPortraitMuted;
-                        setIsPortraitMuted(nextMuted);
-                        if (portraitVideoRef.current) {
-                          portraitVideoRef.current.muted = nextMuted;
-                          portraitVideoRef.current.play().catch(() => {});
-                        }
-                      }}
-                      aria-label={isPortraitMuted ? 'Unmute welcome video' : 'Mute welcome video'}
-                      className="absolute bottom-2 right-2 z-30 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 border border-champagne/40 backdrop-blur-md hover:bg-rose-600/85 transition-colors shadow-lg cursor-pointer"
+            {/* Aspect-locked Polaroid frame (682x928) wrapping either photo or video cleanly */}
+            <div className="relative aspect-[682/928] w-[min(72vw,calc(38dvh*0.735),280px)] min-[375px]:w-[min(74vw,calc(42dvh*0.735),310px)] sm:w-[min(64vw,calc(46dvh*0.735),350px)] md:w-[min(38vw,calc(66dvh*0.735),390px)] lg:w-[min(38vw,calc(68dvh*0.735),420px)] drop-shadow-[0_20px_42px_rgba(0,0,0,0.58)]">
+              {/* Inner Polaroid window cutout */}
+              <div
+                className="absolute z-10 overflow-hidden bg-[#faf6f0]"
+                style={{ left: '11.29%', top: '6.57%', width: '76.83%', height: '75.32%' }}
+              >
+                {isPortraitVideo ? (
+                  <>
+                    <video
+                      ref={portraitVideoRef}
+                      key={safePortraitVideoUrl}
+                      poster={safePortraitUrl || undefined}
+                      autoPlay={!reducedMotion}
+                      controls={reducedMotion}
+                      muted={isPortraitMuted}
+                      loop
+                      playsInline
+                      preload="metadata"
+                      onError={() => setPortraitVideoError(true)}
+                      className="h-full w-full object-contain"
                     >
-                      {isPortraitMuted ? (
-                        <VolumeX className="h-3.5 w-3.5 text-rose-200" />
-                      ) : (
-                        <Volume2 className="h-3.5 w-3.5 text-champagne-gold" />
-                      )}
-                    </button>
-                  )}
-                </>
-              ) : !portraitError && safePortraitUrl ? (
-                <Image
-                  src={safePortraitUrl}
-                  alt={`${general.recipientName} Birthday Portrait`}
-                  width={900}
-                  height={1200}
-                  priority
-                  sizes="(max-width: 767px) 82vw, (max-width: 1024px) 40vw, 420px"
-                  className="block w-auto h-auto max-w-[min(78vw,280px)] min-[375px]:max-w-[min(82vw,320px)] sm:max-w-[min(72vw,360px)] md:max-w-full max-h-[min(36dvh,230px)] min-[375px]:max-h-[min(42dvh,300px)] sm:max-h-[min(46dvh,360px)] md:max-h-[min(68dvh,500px)] object-contain"
-                  onError={() => setPortraitError(true)}
-                />
-              ) : (
-                <div className="flex aspect-[4/5] w-[min(60vw,220px)] md:w-[min(100%,320px)] flex-col items-center justify-center bg-gradient-to-br from-burgundy-800 via-burgundy-900 to-burgundy-velvet p-6 text-center">
-                  <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-champagne/35 bg-rose-500/20 text-rose-300">
-                    <Heart className="h-8 w-8 animate-heart-pulse" fill="currentColor" />
-                  </div>
-                  <p className="font-playfair italic text-base text-cream-100">
-                    {general.recipientName}
-                  </p>
-                  <p className="mt-1 text-xs text-rose-200/70 font-sans">
-                    Upload portrait or video in Admin Panel
-                  </p>
-                </div>
-              )}
+                      <source
+                        src={safePortraitVideoUrl}
+                        type={getVideoMimeType(safePortraitVideoUrl)}
+                      />
+                    </video>
 
-              {/* Subtle warm inner edge vignette */}
-              <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl shadow-[inset_0_0_24px_rgba(27,3,7,0.35)] ring-1 ring-inset ring-white/15" />
+                    {!reducedMotion && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextMuted = !isPortraitMuted;
+                          setIsPortraitMuted(nextMuted);
+                          if (portraitVideoRef.current) {
+                            portraitVideoRef.current.muted = nextMuted;
+                            portraitVideoRef.current.play().catch(() => {});
+                          }
+                        }}
+                        aria-label={isPortraitMuted ? 'Unmute welcome video' : 'Mute welcome video'}
+                        className="absolute bottom-2 right-2 z-30 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 border border-champagne/40 backdrop-blur-md hover:bg-rose-600/85 transition-colors shadow-lg cursor-pointer"
+                      >
+                        {isPortraitMuted ? (
+                          <VolumeX className="h-3.5 w-3.5 text-rose-200" />
+                        ) : (
+                          <Volume2 className="h-3.5 w-3.5 text-champagne-gold" />
+                        )}
+                      </button>
+                    )}
+                  </>
+                ) : !portraitError && safePortraitUrl ? (
+                  <Image
+                    src={safePortraitUrl}
+                    alt={`${general.recipientName} Birthday Portrait`}
+                    fill
+                    priority
+                    sizes="(max-width: 767px) 62vw, 330px"
+                    className="object-contain"
+                    onError={() => setPortraitError(true)}
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-burgundy-800 via-burgundy-900 to-burgundy-velvet p-4 text-center">
+                    <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-champagne/35 bg-rose-500/20 text-rose-300">
+                      <Heart className="h-7 w-7 animate-heart-pulse" fill="currentColor" />
+                    </div>
+                    <p className="font-playfair italic text-base text-cream-100">
+                      {general.recipientName}
+                    </p>
+                    <p className="mt-1 text-xs text-rose-200/70 font-sans">
+                      Upload portrait or video in Admin Panel
+                    </p>
+                  </div>
+                )}
+
+                {/* Subtle warm inner edge depth */}
+                <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_16px_rgba(27,3,7,0.18)]" />
+              </div>
+
+              {/* Uploaded Polaroid frame with bow, tulips bouquet, and heart doodle */}
+              <Image
+                src="/images/welcome-polaroid-frame.webp"
+                alt=""
+                aria-hidden="true"
+                fill
+                priority
+                sizes="(max-width: 767px) 74vw, 420px"
+                className="pointer-events-none z-20 object-contain select-none"
+              />
             </div>
           </div>
         </m.div>

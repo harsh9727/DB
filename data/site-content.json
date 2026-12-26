@@ -20,28 +20,28 @@
       "id": "cake",
       "title": "Birthday Cupcake",
       "subtitle": "Make a wish & cut the cupcake",
-      "enabled": false,
+      "enabled": true,
       "music": ""
     },
     {
       "id": "puzzle",
       "title": "Memory Puzzle",
       "subtitle": "Piece our memories together",
-      "enabled": false,
+      "enabled": true,
       "music": ""
     },
     {
       "id": "quiz",
       "title": "How Well Do You Know Us?",
       "subtitle": "A playful little love quiz",
-      "enabled": false,
+      "enabled": true,
       "music": ""
     },
     {
       "id": "gift",
       "title": "One Special Gift",
       "subtitle": "Unwrap your romantic surprise",
-      "enabled": false,
+      "enabled": true,
       "music": ""
     },
     {
@@ -55,7 +55,7 @@
       "id": "fireworks",
       "title": "Midnight Fireworks",
       "subtitle": "A sky full of sparkles just for you",
-      "enabled": false,
+      "enabled": true,
       "music": ""
     },
     {
