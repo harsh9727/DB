@@ -24,6 +24,13 @@
       "music": ""
     },
     {
+      "id": "fireworks",
+      "title": "Midnight Fireworks",
+      "subtitle": "A sky full of sparkles just for you",
+      "enabled": true,
+      "music": ""
+    },
+    {
       "id": "puzzle",
       "title": "Memory Puzzle",
       "subtitle": "Piece our memories together",
@@ -48,13 +55,6 @@
       "id": "memories",
       "title": "Memories With You",
       "subtitle": "Every picture holds a little piece of my heart",
-      "enabled": true,
-      "music": ""
-    },
-    {
-      "id": "fireworks",
-      "title": "Midnight Fireworks",
-      "subtitle": "A sky full of sparkles just for you",
       "enabled": true,
       "music": ""
     },
@@ -388,7 +388,7 @@
   "memories": {
     "heading": "Memories With You ❤️",
     "subtitle": "Every picture holds a little piece of my heart.",
-    "continueButtonLabel": "Continue Our Story 💕",
+    "continueButtonLabel": "Open My Heart's Letter 💌",
     "items": [
       {
         "id": 1,
@@ -623,11 +623,11 @@
     ]
   },
   "fireworks": {
-    "photoPath": "/images/birthday-girl.jpg",
-    "celebrationText": "HAPPY BIRTHDAY",
+    "photoPath": "/uploads/1798386667346-d77e8999-new-project.jpg",
+    "celebrationText": "HAPPY BIRTHDAY D.",
     "finalHeading": "You're My Most Beautiful Firework ❤️",
     "finalSubtitle": "May your life always shine brighter than the stars.",
-    "continueButtonLabel": "Open My Heart's Letter 💌",
+    "continueButtonLabel": "Continue Our Story 💕",
     "palette": {
       "gold": [
         "#FFD700",
