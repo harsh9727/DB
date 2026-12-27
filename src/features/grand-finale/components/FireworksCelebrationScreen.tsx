@@ -35,6 +35,8 @@ export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScree
   const [isMuted, setIsMuted] = useState<boolean>(() => fireworksAudio.getMuted());
 
   const timersRef = useRef<number[]>([]);
+  const timingsRef = useRef(fireworks.timings);
+  timingsRef.current = fireworks.timings;
 
   useEffect(() => {
     const unlock = () => fireworksAudio.unlockFromGesture();
@@ -60,7 +62,7 @@ export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScree
       });
 
     const runTimeline = async () => {
-      const t = fireworks.timings;
+      const t = timingsRef.current;
 
       await scheduleStep(reducedMotion ? 500 : t.skyIntroMs, () => {
         setStage('fireworks-show');
@@ -91,7 +93,7 @@ export function FireworksCelebrationScreen({ onNext }: FireworksCelebrationScree
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
-  }, [reducedMotion, fireworks.timings]);
+  }, [reducedMotion]);
 
   const handleToggleMute = useCallback(() => {
     setIsMuted(fireworksAudio.toggleMute());

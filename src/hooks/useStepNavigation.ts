@@ -16,15 +16,17 @@ const STORAGE_UNLOCKED_KEY = 'birthday_unlocked_steps';
  * deep-link step preview (`?step=<id>`), unlock gating, and session persistence.
  */
 export function useStepNavigation(initialContent?: SiteContentConfig) {
-  const [content, setContent] = useState<SiteContentConfig>(
-    () => initialContent ?? DEFAULT_SITE_CONTENT
+  const initialMergedContent = useMemo(
+    () => (initialContent ? mergeSiteContent(initialContent) : DEFAULT_SITE_CONTENT),
+    [initialContent]
   );
+  const [content, setContent] = useState<SiteContentConfig>(initialMergedContent);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [direction, setDirection] = useState<number>(1);
   const [unlockedSteps, setUnlockedSteps] = useState<number[]>([0]);
   const hasRestoredRef = useRef(false);
   const lastSyncAtRef = useRef(0);
-  const lastSnapshotRef = useRef<string>('');
+  const lastSnapshotRef = useRef<string>(JSON.stringify(initialMergedContent));
 
   // Sync live CMS updates when returning to this tab after editing in /admin (throttled & equality-checked)
   useEffect(() => {
