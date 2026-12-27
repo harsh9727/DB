@@ -72,12 +72,8 @@ export function PhotoRevealCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const isLowPower =
-      typeof navigator !== 'undefined' &&
-      typeof navigator.hardwareConcurrency === 'number' &&
-      navigator.hardwareConcurrency > 0 &&
-      navigator.hardwareConcurrency <= 4;
+    let dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+    let isCanvasSized = false;
 
     // Offscreen image source (either loaded birthday-girl.jpg or graceful golden heart fallback)
     const sourceCanvas = document.createElement('canvas');
@@ -153,10 +149,9 @@ export function PhotoRevealCanvas({
       const imgData = sCtx.getImageData(0, 0, rw, rh).data;
 
       const isCompact = width < 640;
-      const baseStep = isCompact
+      const step = isCompact
         ? FIREWORKS_CONFIG.particles.mobilePhotoSampleStep
         : FIREWORKS_CONFIG.particles.desktopPhotoSampleStep;
-      const step = isLowPower ? baseStep + 1 : baseStep;
 
       const originX = width / 2;
       const originY = ry + rh + 48;
@@ -222,13 +217,25 @@ export function PhotoRevealCanvas({
     const resize = () => {
       const nextW = window.innerWidth;
       const nextH = window.innerHeight;
-      if (nextW === width && nextH === height && canvas.width > 0) return;
+      const isCompact = nextW < 640;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+      const targetW = Math.floor(nextW * nextDpr);
+      const targetH = Math.floor(nextH * nextDpr);
+      if (
+        isCanvasSized &&
+        nextW === width &&
+        nextH === height &&
+        canvas.width === targetW &&
+        canvas.height === targetH
+      ) {
+        return;
+      }
+      isCanvasSized = true;
       width = nextW;
       height = nextH;
-      const isCompact = width < 640;
-      dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPower ? 1.25 : 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      dpr = nextDpr;
+      canvas.width = targetW;
+      canvas.height = targetH;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

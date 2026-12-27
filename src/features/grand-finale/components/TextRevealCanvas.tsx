@@ -64,12 +64,8 @@ export function TextRevealCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const isLowPower =
-      typeof navigator !== 'undefined' &&
-      typeof navigator.hardwareConcurrency === 'number' &&
-      navigator.hardwareConcurrency > 0 &&
-      navigator.hardwareConcurrency <= 4;
+    let dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+    let isCanvasSized = false;
 
     const particles: TextSparkleParticle[] = [];
 
@@ -145,10 +141,9 @@ export function TextRevealCanvas({
       }
 
       const imgData = oCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
-      const baseStep = isCompact
+      const step = isCompact
         ? FIREWORKS_CONFIG.particles.mobileTextSampleStep
         : FIREWORKS_CONFIG.particles.desktopTextSampleStep;
-      const step = isLowPower ? baseStep + 1 : baseStep;
 
       // Track horizontal min/max for exact left-to-right progressive ignition
       let minX = offCanvas.width;
@@ -195,22 +190,35 @@ export function TextRevealCanvas({
     };
 
     const setupCanvasSize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      const isCompact = width < 640;
-      dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPower ? 1.25 : 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      const isCompact = nextW < 640;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+      const targetW = Math.floor(nextW * nextDpr);
+      const targetH = Math.floor(nextH * nextDpr);
+      if (
+        isCanvasSized &&
+        nextW === width &&
+        nextH === height &&
+        canvas.width === targetW &&
+        canvas.height === targetH
+      ) {
+        return false;
+      }
+      isCanvasSized = true;
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
+      canvas.width = targetW;
+      canvas.height = targetH;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return true;
     };
 
     const resize = () => {
-      const nextW = window.innerWidth;
-      const nextH = window.innerHeight;
-      if (nextW === width && nextH === height && canvas.width > 0) return;
-      setupCanvasSize();
+      if (!setupCanvasSize()) return;
       sampleTextParticles();
     };
 

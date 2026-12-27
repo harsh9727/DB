@@ -100,11 +100,7 @@ export function FireworksSkyCanvas({
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
-    const isLowPowerDevice =
-      typeof navigator !== 'undefined' &&
-      typeof navigator.hardwareConcurrency === 'number' &&
-      navigator.hardwareConcurrency > 0 &&
-      navigator.hardwareConcurrency <= 4;
+    let isCanvasSized = false;
 
     const stars: Star[] = [];
     const motes: GoldMote[] = [];
@@ -136,10 +132,9 @@ export function FireworksSkyCanvas({
       stars.length = 0;
       motes.length = 0;
       const isCompact = width < 640;
-      const baseStarTotal = isCompact
+      const starTotal = isCompact
         ? FIREWORKS_CONFIG.particles.mobileStars
         : FIREWORKS_CONFIG.particles.desktopStars;
-      const starTotal = isLowPowerDevice ? Math.round(baseStarTotal * 0.72) : baseStarTotal;
 
       const starTints = ['#ffffff', '#fff8f0', '#fef08a', '#fda4af', '#e0e7ff'];
       for (let i = 0; i < starTotal; i++) {
@@ -154,10 +149,7 @@ export function FireworksSkyCanvas({
         });
       }
 
-      const moteTotal = isCompact || isLowPowerDevice
-        ? Math.round(FIREWORKS_CONFIG.particles.ambientGoldMotes * 0.6)
-        : FIREWORKS_CONFIG.particles.ambientGoldMotes;
-      for (let i = 0; i < moteTotal; i++) {
+      for (let i = 0; i < FIREWORKS_CONFIG.particles.ambientGoldMotes; i++) {
         motes.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -173,13 +165,25 @@ export function FireworksSkyCanvas({
     const resize = () => {
       const nextW = window.innerWidth;
       const nextH = window.innerHeight;
-      if (nextW === width && nextH === height && canvas.width > 0) return;
+      const isCompact = nextW < 640;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+      const targetW = Math.floor(nextW * nextDpr);
+      const targetH = Math.floor(nextH * nextDpr);
+      if (
+        isCanvasSized &&
+        nextW === width &&
+        nextH === height &&
+        canvas.width === targetW &&
+        canvas.height === targetH
+      ) {
+        return;
+      }
+      isCanvasSized = true;
       width = nextW;
       height = nextH;
-      const isCompact = width < 640;
-      dpr = Math.min(window.devicePixelRatio || 1, isCompact || isLowPowerDevice ? 1.25 : 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      dpr = nextDpr;
+      canvas.width = targetW;
+      canvas.height = targetH;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -204,7 +208,7 @@ export function FireworksSkyCanvas({
       fireworksAudio.playExplosion(isGrandFinale).catch(() => {});
 
       const isCompact = width < 640;
-      const maxActiveParticles = isCompact || isLowPowerDevice ? 200 : 380;
+      const maxActiveParticles = isCompact ? 260 : 480;
       const remainingCapacity = Math.max(0, maxActiveParticles - particles.length);
       if (remainingCapacity === 0 && !isGrandFinale) return;
 
@@ -216,10 +220,9 @@ export function FireworksSkyCanvas({
         : FIREWORKS_CONFIG.particles.desktopBurstMax;
 
       const rawCount = isGrandFinale
-        ? Math.round(maxP * 1.75)
+        ? Math.round(maxP * 1.85)
         : Math.floor(Math.random() * (maxP - minP + 1)) + minP;
-      const scaledCount = isLowPowerDevice ? Math.round(rawCount * 0.72) : rawCount;
-      const count = isGrandFinale ? scaledCount : Math.min(scaledCount, remainingCapacity);
+      const count = isGrandFinale ? rawCount : Math.min(rawCount, remainingCapacity);
 
       const powerScale = isGrandFinale ? 1.55 : isCompact ? 0.78 : 1.0;
 
