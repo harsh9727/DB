@@ -183,7 +183,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: reducedMotion ? 0.25 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-romantic-card relative z-20 mx-auto my-auto flex w-full max-w-full sm:max-w-xl md:max-w-4xl lg:max-w-5xl flex-col md:flex-row items-center justify-center gap-3.5 min-[375px]:gap-5 sm:gap-6 md:gap-8 lg:gap-12 rounded-3xl px-4 sm:px-8 md:px-10 lg:px-12 py-4 min-[375px]:py-5 sm:py-7 md:py-9 lg:py-10 shadow-2xl"
+        className="glass-romantic-card relative z-20 mx-auto my-auto flex w-full max-w-full sm:max-w-xl md:max-w-3xl lg:max-w-[880px] flex-col md:flex-row items-center justify-center gap-3.5 min-[375px]:gap-5 sm:gap-6 md:gap-7 lg:gap-10 rounded-3xl px-4 sm:px-7 md:px-7 lg:px-8 py-4 min-[375px]:py-5 sm:py-7 md:py-8 lg:py-9 shadow-2xl"
       >
         {/* LEFT COLUMN (~45%): Prominent Media Frame (adapts to image/video ratio with zero cropping) */}
         <m.div
@@ -194,29 +194,26 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             duration: reducedMotion ? 0.25 : 0.65,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="relative flex w-full md:w-[45%] flex-shrink-0 items-center justify-center"
+          className="relative flex w-full md:w-auto flex-shrink-0 items-center justify-center"
         >
           <div className="relative inline-flex max-w-full items-center justify-center">
             {/* Ambient soft glow halo behind the Polaroid frame */}
             <div className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-[radial-gradient(circle_at_center,_rgba(244,63,94,0.28)_0%,_rgba(230,198,135,0.14)_50%,_transparent_75%)] blur-xl" />
 
-            {/* Tiny subtle decorative sparkles hugging frame corners */}
+            {/* Tiny subtle decorative sparkles hugging outer Polaroid corners */}
             <Sparkles
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2.5 -right-2 h-4 w-4 text-champagne-gold/85 animate-sparkle z-30"
+              className="pointer-events-none absolute -top-2.5 -left-2.5 h-4 w-4 text-champagne-gold/85 animate-sparkle z-30"
             />
             <Sparkles
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -left-2 h-3.5 w-3.5 text-rose-300/85 animate-sparkle z-30"
+              className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-3.5 w-3.5 text-rose-300/85 animate-sparkle z-30"
             />
 
-            {/* Aspect-locked Polaroid frame (682x928) wrapping either photo or video cleanly */}
-            <div className="relative aspect-[682/928] w-[min(72vw,calc(38dvh*0.735),280px)] min-[375px]:w-[min(74vw,calc(42dvh*0.735),310px)] sm:w-[min(64vw,calc(46dvh*0.735),350px)] md:w-[min(38vw,calc(66dvh*0.735),390px)] lg:w-[min(38vw,calc(68dvh*0.735),420px)] drop-shadow-[0_20px_42px_rgba(0,0,0,0.58)]">
-              {/* Inner Polaroid window cutout */}
-              <div
-                className="absolute z-10 overflow-hidden bg-[#faf6f0]"
-                style={{ left: '11.29%', top: '6.57%', width: '76.83%', height: '75.32%' }}
-              >
+            {/* Self-fitting Polaroid frame: borders hug exact media aspect ratio with zero inner left/right gaps */}
+            <div className="relative inline-flex max-w-full flex-col bg-gradient-to-b from-[#f8f7f5] via-[#f4f3f1] to-[#eceae7] p-2.5 pb-10 sm:p-3.5 sm:pb-12 md:p-4 md:pb-14 shadow-[0_22px_48px_rgba(0,0,0,0.58),0_2px_10px_rgba(0,0,0,0.25),inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+              {/* Media window tightly hugging uploaded photo or video */}
+              <div className="relative inline-flex max-w-full items-center justify-center overflow-hidden bg-burgundy-deep/10 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.09)]">
                 {isPortraitVideo ? (
                   <>
                     <video
@@ -230,7 +227,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
                       playsInline
                       preload="metadata"
                       onError={() => setPortraitVideoError(true)}
-                      className="h-full w-full object-contain"
+                      className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
                     >
                       <source
                         src={safePortraitVideoUrl}
@@ -264,14 +261,15 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
                   <Image
                     src={safePortraitUrl}
                     alt={`${general.recipientName} Birthday Portrait`}
-                    fill
+                    width={900}
+                    height={1200}
                     priority
-                    sizes="(max-width: 767px) 62vw, 330px"
-                    className="object-contain"
+                    sizes="(max-width: 767px) 70vw, (max-width: 1024px) 36vw, 360px"
+                    className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
                     onError={() => setPortraitError(true)}
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-burgundy-800 via-burgundy-900 to-burgundy-velvet p-4 text-center">
+                  <div className="flex aspect-[4/5] w-[min(58vw,210px)] md:w-[min(100%,280px)] flex-col items-center justify-center bg-gradient-to-br from-burgundy-800 via-burgundy-900 to-burgundy-velvet p-4 text-center">
                     <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-champagne/35 bg-rose-500/20 text-rose-300">
                       <Heart className="h-7 w-7 animate-heart-pulse" fill="currentColor" />
                     </div>
@@ -285,18 +283,40 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
                 )}
 
                 {/* Subtle warm inner edge depth */}
-                <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_16px_rgba(27,3,7,0.18)]" />
+                <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_14px_rgba(27,3,7,0.14)]" />
               </div>
 
-              {/* Uploaded Polaroid frame with bow, tulips bouquet, and heart doodle */}
+              {/* Pink satin bow on top-right Polaroid corner */}
               <Image
-                src="/images/welcome-polaroid-frame.webp"
+                src="/images/polaroid-bow.webp"
                 alt=""
                 aria-hidden="true"
-                fill
+                width={138}
+                height={144}
                 priority
-                sizes="(max-width: 767px) 74vw, 420px"
-                className="pointer-events-none z-20 object-contain select-none"
+                className="pointer-events-none absolute -top-3.5 -right-3.5 sm:-top-4 sm:-right-4 md:-top-5 md:-right-5 z-30 h-auto w-11 sm:w-14 md:w-[68px] select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.22)]"
+              />
+
+              {/* Pink tulips bouquet sticker on bottom-left Polaroid corner */}
+              <Image
+                src="/images/polaroid-tulips.webp"
+                alt=""
+                aria-hidden="true"
+                width={140}
+                height={248}
+                priority
+                className="pointer-events-none absolute -bottom-1.5 -left-3.5 sm:-bottom-2 sm:-left-4 md:-bottom-2.5 md:-left-5 z-30 h-auto w-11 sm:w-14 md:w-[68px] select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.22)]"
+              />
+
+              {/* Hand-drawn heart doodle in the bottom-right Polaroid chin */}
+              <Image
+                src="/images/polaroid-heart.webp"
+                alt=""
+                aria-hidden="true"
+                width={64}
+                height={66}
+                priority
+                className="pointer-events-none absolute bottom-2 right-5 sm:bottom-2.5 sm:right-7 md:bottom-3 md:right-9 z-30 h-auto w-5 sm:w-6 md:w-7 select-none opacity-85"
               />
             </div>
           </div>

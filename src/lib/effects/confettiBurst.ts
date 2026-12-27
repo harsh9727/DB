@@ -1,17 +1,64 @@
 'use client';
 
-import type { Options as ConfettiOptions } from 'canvas-confetti';
+import type { CreateTypes, Options as ConfettiOptions } from 'canvas-confetti';
 
 const DEFAULT_ROMANTIC_COLORS = ['#ffd6e0', '#fb7185', '#f43f5e', '#d4af37', '#fff8f0'];
+const CONFETTI_CANVAS_ID = 'birthday-confetti-canvas';
+
+let confettiInstance: CreateTypes | null = null;
+let confettiPromise: Promise<CreateTypes | null> | null = null;
+
+/**
+ * Lazily initializes a main-thread full-viewport confetti canvas (`useWorker: false`)
+ * so viewport resizes, zoom changes, and DevTools toggles clear every frame cleanly
+ * without leaving stale OffscreenCanvas streaks along the bottom/right edges.
+ */
+async function getConfettiRunner(): Promise<CreateTypes | null> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  if (confettiInstance) return confettiInstance;
+
+  if (!confettiPromise) {
+    confettiPromise = import('canvas-confetti')
+      .then(({ default: confetti }) => {
+        const existing = document.getElementById(CONFETTI_CANVAS_ID);
+        let canvas = existing instanceof HTMLCanvasElement ? existing : null;
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.id = CONFETTI_CANVAS_ID;
+          canvas.setAttribute('aria-hidden', 'true');
+          canvas.style.position = 'fixed';
+          canvas.style.inset = '0';
+          canvas.style.width = '100%';
+          canvas.style.height = '100%';
+          canvas.style.pointerEvents = 'none';
+          canvas.style.zIndex = '100';
+          document.body.appendChild(canvas);
+        }
+
+        confettiInstance = confetti.create(canvas, {
+          resize: true,
+          useWorker: false,
+          disableForReducedMotion: true,
+        });
+        return confettiInstance;
+      })
+      .catch(() => {
+        confettiPromise = null;
+        return null;
+      });
+  }
+
+  return confettiPromise;
+}
 
 /**
  * Lazily loads canvas-confetti only when a celebration burst triggers.
  */
 export async function fireConfetti(options: ConfettiOptions): Promise<void> {
-  if (typeof window === 'undefined') return;
   try {
-    const { default: confetti } = await import('canvas-confetti');
-    confetti(options);
+    const runner = await getConfettiRunner();
+    if (!runner) return;
+    await runner(options);
   } catch {
     // Graceful fallback if confetti fails
   }
@@ -45,11 +92,12 @@ export function fireSideConfetti(options?: {
   let cancelled = false;
   let rafId = 0;
 
-  import('canvas-confetti')
-    .then(({ default: confetti }) => {
-      if (cancelled) return;
+  getConfettiRunner()
+    .then((runner) => {
+      if (cancelled || !runner) return;
+
       if (initialBurstCount > 0) {
-        confetti({
+        runner({
           particleCount: initialBurstCount,
           spread: 78,
           origin: { y: 0.56 },
@@ -60,14 +108,14 @@ export function fireSideConfetti(options?: {
       const end = Date.now() + durationMs;
       const frame = () => {
         if (cancelled) return;
-        confetti({
+        runner({
           particleCount,
           angle: 60,
           spread,
           origin: { x: originXOffset, y: originY },
           colors,
         });
-        confetti({
+        runner({
           particleCount,
           angle: 120,
           spread,
@@ -86,5 +134,8 @@ export function fireSideConfetti(options?: {
   return () => {
     cancelled = true;
     cancelAnimationFrame(rafId);
+    if (confettiInstance) {
+      confettiInstance.reset();
+    }
   };
 }
