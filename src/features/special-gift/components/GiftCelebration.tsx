@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { m } from 'framer-motion';
-import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { Sparkles, Heart } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 
@@ -11,21 +10,10 @@ interface GiftCelebrationProps {
 }
 
 /**
- * Celebration banner & golden/blush confetti burst shown when the gift surprise opens.
+ * Celebration banner shown when the gift surprise opens.
  */
-export function GiftCelebration({ reducedMotion = false }: GiftCelebrationProps) {
+export function GiftCelebration({}: GiftCelebrationProps) {
   const { gift } = useSiteContent();
-  useEffect(() => {
-    if (reducedMotion) return;
-    return fireSideConfetti({
-      durationMs: 1400,
-      initialBurstCount: 60,
-      particleCount: 2,
-      spread: 50,
-      originXOffset: 0.12,
-      originY: 0.68,
-    });
-  }, [reducedMotion]);
 
   return (
     <m.div

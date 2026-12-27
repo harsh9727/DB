@@ -3,7 +3,6 @@
 import React, { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { AnimatePresence } from 'framer-motion';
 import type { CakeStage } from './CakeCanvas';
 import { CakeOverlayUI } from './CakeOverlayUI';
@@ -89,14 +88,6 @@ export function CakeCuttingScreen({ onNext, hasNextStep = false }: CakeCuttingSc
 
   const handleCutComplete = useCallback(() => {
     setStage('CELEBRATION');
-    fireSideConfetti({
-      durationMs: 1500,
-      particleCount: 4,
-      spread: 60,
-      originXOffset: 0.1,
-      originY: 0.7,
-      colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
-    });
   }, []);
 
   const handleNextStep = useCallback(() => {

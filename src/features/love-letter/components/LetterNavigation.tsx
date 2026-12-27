@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { fireConfetti } from '@/lib/effects/confettiBurst';
 import { ArrowRight, Sparkles, Heart } from 'lucide-react';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 
@@ -31,15 +30,6 @@ export function LetterNavigation({
   onNextPage,
   onFinishReading,
 }: LetterNavigationProps) {
-  const handleFinalCelebrate = () => {
-    fireConfetti({
-      particleCount: 70,
-      spread: 85,
-      origin: { y: 0.72 },
-      colors: ['#ffd6e0', '#fb7185', '#f43f5e', '#d4af37', '#fff8f0'],
-    });
-  };
-
   return (
     <div className="relative z-30 flex items-center justify-center gap-3 px-4 py-1 min-h-[44px] select-none">
       <AnimatePresence mode="popLayout">
@@ -89,7 +79,7 @@ export function LetterNavigation({
             className="flex items-center justify-center"
           >
             <RomanticButton
-              onClick={handleFinalCelebrate}
+              onClick={onContinue}
               size="md"
               hoverScale={1.03}
               className="max-w-[92vw] text-xs sm:text-sm"

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { fireConfetti } from '@/lib/effects/confettiBurst';
 import Image from 'next/image';
 import { PuzzlePieceData, PuzzleBoardSlot, PuzzleGameStatus } from '../types/puzzle.types';
 import {
@@ -118,13 +117,6 @@ export function PuzzleGame({
       if (newCompletedCount === TOTAL_PIECES) {
         setIsAllCompleted(true);
         puzzleAudio.playCelebration();
-
-        fireConfetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
-        });
 
         // Reveal complete modal after brief pause
         setTimeout(() => {

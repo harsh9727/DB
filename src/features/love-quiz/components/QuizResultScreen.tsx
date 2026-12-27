@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { m } from 'framer-motion';
-import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { Heart, Sparkles, ArrowRight, Trophy } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { quizAudio } from '../utils/quizAudio';
@@ -40,20 +39,10 @@ export function QuizResultScreen({
     'You Know Us So Well! ❤️';
   const wrongCount = Math.max(0, totalAnswered - score);
 
-  // Trigger confetti celebration & audio chime on mount
+  // Trigger celebration chime on mount
   useEffect(() => {
     quizAudio.playCelebration().catch(() => {});
-    if (reducedMotion) return;
-
-    return fireSideConfetti({
-      durationMs: 1400,
-      initialBurstCount: 65,
-      particleCount: 2,
-      spread: 52,
-      originXOffset: 0.1,
-      originY: 0.7,
-    });
-  }, [reducedMotion]);
+  }, []);
 
   // Smooth score count-up animation
   useEffect(() => {
