@@ -15,6 +15,7 @@ import { PuzzleIntro } from './PuzzleIntro';
 import { PuzzleBoard } from './PuzzleBoard';
 import { PuzzlePiece } from './PuzzlePiece';
 import { PuzzleProgress } from './PuzzleProgress';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 import { PuzzleCompletion } from './PuzzleCompletion';
 import { useSiteContent } from '@/hooks/useSiteContent';
 
@@ -296,9 +297,18 @@ export function PuzzleGame({
               onClick={() => setIsPeeking(false)}
               className="absolute z-40 flex flex-col items-center justify-center rounded-2xl bg-burgundy-950/95 p-3 shadow-2xl border-2 border-champagne-gold/70 backdrop-blur-md cursor-pointer"
             >
-              <div className="relative h-40 w-52 sm:h-56 sm:w-72 overflow-hidden rounded-xl border border-white/20">
-                <Image src={photoUrl} alt="Original Reference" fill className="object-cover" />
-              </div>
+              <ProtectedMediaFrame
+                watermarkVariant="compact"
+                className="relative h-40 w-52 sm:h-56 sm:w-72 overflow-hidden rounded-xl border border-white/20"
+              >
+                <Image
+                  src={photoUrl}
+                  alt="Original Reference"
+                  fill
+                  draggable={false}
+                  className="object-cover"
+                />
+              </ProtectedMediaFrame>
               <span className="text-[11px] text-rose-200/80 mt-2">Tap anywhere to close peek</span>
             </m.div>
           )}

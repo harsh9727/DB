@@ -56,6 +56,8 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          data-protected-media="true"
+          onContextMenu={(e) => e.preventDefault()}
           className="relative flex flex-col w-[94vw] max-w-[440px] h-full max-h-[76dvh] sm:max-h-none sm:h-auto sm:w-[min(94vw,1060px,calc(72dvh*1376/768))] sm:max-w-[94vw] sm:aspect-[1376/768] overflow-hidden rounded-xl shadow-[0_26px_65px_rgba(0,0,0,0.62),0_0_45px_rgba(244,63,94,0.16)] border border-[#e8dccb]/25"
         >
           <Image
@@ -63,6 +65,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
             alt="Vintage Handmade Letter Paper with Dried White Flowers"
             fill
             priority
+            draggable={false}
             sizes="(max-width: 640px) 100vw, 1060px"
             className="hidden sm:block object-cover object-center pointer-events-none select-none"
           />
@@ -72,6 +75,7 @@ export function VintageLetter({ onNext, hasNextStep = true }: VintageLetterProps
             alt="Vintage Handmade Letter Paper with Dried White Flowers"
             fill
             priority
+            draggable={false}
             sizes="94vw"
             className="block sm:hidden object-cover object-center pointer-events-none select-none"
           />

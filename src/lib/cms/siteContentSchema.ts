@@ -57,6 +57,7 @@ export type StepNavigationMode = 'after-password' | 'always-free' | 'sequential'
 export interface SiteContentConfig {
   adminPasscode: string;
   navigationMode?: StepNavigationMode;
+  privacyShieldEnabled?: boolean;
   steps: ManagedStepItem[];
   general: GeneralContentConfig;
   cake: CakeContentConfig;
@@ -73,6 +74,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
   // Never store a hardcoded admin secret inside client-reachable schema defaults.
   adminPasscode: '',
   navigationMode: 'sequential',
+  privacyShieldEnabled: true,
   steps: STEP_DEFINITIONS.map((step) => ({
     id: step.id,
     title: step.title,
@@ -252,6 +254,10 @@ export function mergeSiteContent(
       incoming.navigationMode === 'after-password'
         ? incoming.navigationMode
         : base.navigationMode,
+    privacyShieldEnabled:
+      typeof incoming.privacyShieldEnabled === 'boolean'
+        ? incoming.privacyShieldEnabled
+        : base.privacyShieldEnabled,
     steps: mergedSteps,
     general: {
       ...base.general,

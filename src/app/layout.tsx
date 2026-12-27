@@ -34,7 +34,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`h-full w-full overflow-x-hidden ${handwritingFont.variable} ${calligraphyFont.variable}`}>
-      <body className="min-h-[100dvh] h-full w-full overflow-x-hidden overflow-y-hidden bg-burgundy-velvet text-cream-50 antialiased select-none">
+      <body className="min-h-[100dvh] h-full w-full overflow-x-hidden overflow-y-hidden bg-burgundy-velvet text-cream-50 antialiased">
         <GoogleFontsLoader />
         {children}
       </body>

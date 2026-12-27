@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { LazyMotion, domAnimation } from 'framer-motion';
+import { ContentProtectionProvider } from '@/components/security/ContentProtectionProvider';
 import { SiteContentProvider } from '@/hooks/useSiteContent';
 import { ActiveStepProvider } from '@/providers/ActiveStepProvider';
 import { useStepNavigation } from '@/hooks/useStepNavigation';
@@ -105,16 +106,21 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
   return (
     <LazyMotion features={domAnimation} strict>
       <SiteContentProvider content={content}>
+      <ContentProtectionProvider initialPrivacyEnabled={content.privacyShieldEnabled ?? true}>
       <ActiveStepProvider activeStepId={currentStep?.id}>
-      <main className="relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] overflow-hidden bg-burgundy-velvet select-none">
+      <main className="protected-journey-root relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] overflow-hidden bg-burgundy-velvet">
         {/* Master Background Theme (Same romantic theme from Screen 1 across ALL screens) */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div
+          data-protected-media="true"
+          className="protected-media pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
           <Image
             src={content.general.media.passwordBackground}
             alt="Romantic Background"
             fill
             priority
             sizes="100vw"
+            draggable={false}
             className="object-cover object-center opacity-25 scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-burgundy-velvet via-burgundy-900/85 to-burgundy-950/90" />
@@ -206,6 +212,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
         )}
       </main>
       </ActiveStepProvider>
+      </ContentProtectionProvider>
     </SiteContentProvider>
     </LazyMotion>
   );

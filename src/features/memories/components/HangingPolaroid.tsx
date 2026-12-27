@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Maximize2, Play, Film, Music, Heart } from 'lucide-react';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 import { derivePosterUrl, resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { MemoryItem } from '../constants/memoriesData';
 import { FairyLightWire } from './FairyLightWire';
@@ -69,7 +70,11 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
             : 'shadow-[0_12px_24px_rgba(0,0,0,0.22),0_2px_6px_rgba(0,0,0,0.12)] hover:shadow-[0_18px_34px_rgba(0,0,0,0.32),0_0_16px_rgba(253,224,71,0.45)]'
         } border border-white/95 -mt-2 group`}
       >
-        <div className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-neutral-900 shadow-inner">
+        <ProtectedMediaFrame
+          watermark={Boolean(!mediaError && displayPoster)}
+          watermarkVariant="compact"
+          className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-neutral-900 shadow-inner"
+        >
           {mediaError || !displayPoster ? (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-burgundy-900 to-rose-950">
               {isVideo ? (
@@ -130,7 +135,7 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
               <span>Music</span>
             </div>
           )}
-        </div>
+        </ProtectedMediaFrame>
 
         <div className="mt-2 text-center px-1">
           <p className="font-playfair italic text-[12px] sm:text-[13px] md:text-[14px] font-bold text-neutral-800 truncate leading-snug">

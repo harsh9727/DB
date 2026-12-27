@@ -225,13 +225,20 @@ export function MediaField({
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           {mediaKind === 'video' ? (
-            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-rose-300/25 bg-black/50 flex items-center justify-center">
+            <div
+              data-protected-media="true"
+              onContextMenu={(e) => e.preventDefault()}
+              className="protected-media relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-rose-300/25 bg-black/50 flex items-center justify-center"
+            >
               {value ? (
                 <video
                   src={value}
                   poster={derivePosterUrl(value) || undefined}
                   muted
                   playsInline
+                  controlsList="nodownload"
+                  disablePictureInPicture
+                  draggable={false}
                   preload="none"
                   className="h-full w-full object-cover"
                 />
@@ -240,12 +247,17 @@ export function MediaField({
               )}
             </div>
           ) : mediaKind === 'image' ? (
-            <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-rose-300/25 bg-black/40 flex items-center justify-center">
+            <div
+              data-protected-media="true"
+              onContextMenu={(e) => e.preventDefault()}
+              className="protected-media relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-rose-300/25 bg-black/40 flex items-center justify-center"
+            >
               {value ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={value}
                   alt={label}
+                  draggable={false}
                   className="h-full w-full object-cover"
                 />
               ) : (

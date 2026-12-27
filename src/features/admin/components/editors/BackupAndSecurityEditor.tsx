@@ -1,23 +1,25 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Download, KeyRound, RotateCcw, Upload } from 'lucide-react';
+import { Download, KeyRound, RotateCcw, Shield, Upload } from 'lucide-react';
 import { ADMIN_AUTH_CONFIG } from '@/config/app.config';
 import {
   mergeSiteContent,
   type SiteContentConfig,
 } from '@/lib/cms/siteContentSchema';
 import { validateSiteContentPayload } from '@/lib/cms/cmsValidation';
-import { FieldInput, SectionCard } from '../AdminFormPrimitives';
+import { FieldInput, SectionCard, SegmentedToggle } from '../AdminFormPrimitives';
 
 export function BackupAndSecurityEditor({
   content,
+  onPrivacyShieldChange,
   newAdminPasscode,
   onNewAdminPasscodeChange,
   onImportContent,
   onResetDefaults,
 }: {
   content: SiteContentConfig;
+  onPrivacyShieldChange: (enabled: boolean) => void;
   newAdminPasscode: string;
   onNewAdminPasscodeChange: (val: string) => void;
   onImportContent: (imported: SiteContentConfig) => void;
@@ -68,6 +70,31 @@ export function BackupAndSecurityEditor({
 
   return (
     <div className="space-y-5">
+      <SectionCard
+        title="Content Protection & Tab Privacy Shield"
+        description="Configure subtle watermarks and automatic tab-switch blurring for personal photos and videos. Browser-level measures deter casual saving and printing, though OS-level capture cannot be guaranteed blocked."
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-champagne-light">
+              <Shield className="h-3.5 w-3.5 text-rose-400" />
+              <span>Obscure Media When Tab Is Hidden</span>
+            </div>
+            <p className="text-[11px] text-rose-200/75">
+              Temporarily blurs protected photos and videos when switching tabs or minimizing, without interrupting playback or resetting progress.
+            </p>
+          </div>
+          <SegmentedToggle
+            value={(content.privacyShieldEnabled ?? true) ? 'on' : 'off'}
+            onChange={(val) => onPrivacyShieldChange(val === 'on')}
+            options={[
+              { id: 'on', label: 'Enabled' },
+              { id: 'off', label: 'Disabled' },
+            ]}
+          />
+        </div>
+      </SectionCard>
+
       <SectionCard
         title="Admin Panel Passcode"
         description="Leave blank to keep your existing admin passcode. Applied when you click Save All Changes."

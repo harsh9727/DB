@@ -6,6 +6,7 @@ import { Heart, Sparkles, Stars, Puzzle } from 'lucide-react';
 import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { RomanticButton } from '@/components/ui/RomanticButton';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 
 interface PuzzleIntroProps {
   photoUrl: string;
@@ -94,11 +95,15 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
           </div>
 
           {/* Mystery Blurred Photo */}
-          <div className="relative h-full w-full overflow-hidden rounded-lg">
+          <ProtectedMediaFrame
+            watermark={false}
+            className="relative h-full w-full overflow-hidden rounded-lg"
+          >
             <Image
               src={photoUrl}
               alt="Mystery Puzzle Photo"
               fill
+              draggable={false}
               className="object-cover filter blur-sm scale-105 opacity-75"
             />
             {/* Romantic Overlay with Puzzle Icon */}
@@ -110,7 +115,7 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
                 Mystery Memory
               </span>
             </div>
-          </div>
+          </ProtectedMediaFrame>
         </m.div>
 
         {/* CTA Button */}

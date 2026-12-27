@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles, Camera, Film } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 import { ReliableVideoPlayer } from '@/components/ui/ReliableVideoPlayer';
 import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { GIFT_CONTENT } from '../constants/giftContent';
@@ -101,19 +102,25 @@ export function GiftSurpriseReveal() {
               transition={{ duration: 0.35 }}
               className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-cream-100/90 bg-burgundy-950 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
             >
-              <ReliableVideoPlayer
-                src={videoUrl}
-                poster={photoUrl || undefined}
-                ariaLabel="Gift surprise video"
-                controls
-                preload="metadata"
-                isActive={activeTab === 'video'}
-                objectFit="cover"
-                onError={() => {
-                  setHasValidVideo(false);
-                  setActiveTab('photo');
-                }}
-              />
+              <ProtectedMediaFrame
+                watermarkVariant="standard"
+                clearBottomControls
+                className="h-full w-full"
+              >
+                <ReliableVideoPlayer
+                  src={videoUrl}
+                  poster={photoUrl || undefined}
+                  ariaLabel="Gift surprise video"
+                  controls
+                  preload="metadata"
+                  isActive={activeTab === 'video'}
+                  objectFit="cover"
+                  onError={() => {
+                    setHasValidVideo(false);
+                    setActiveTab('photo');
+                  }}
+                />
+              </ProtectedMediaFrame>
             </m.div>
           ) : (
             <m.div
@@ -129,13 +136,18 @@ export function GiftSurpriseReveal() {
                 <Sparkles className="h-3.5 w-3.5" />
               </div>
 
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-burgundy-900/40">
+              <ProtectedMediaFrame
+                watermark={Boolean(!photoError && photoUrl)}
+                watermarkVariant="standard"
+                className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-burgundy-900/40"
+              >
                 {!photoError && photoUrl ? (
                   <Image
                     src={photoUrl}
                     alt={gift.media.photoAlt}
                     fill
                     priority
+                    draggable={false}
                     sizes="(max-width: 640px) 330px, 390px"
                     onError={() => setPhotoError(true)}
                     className="object-cover object-center"
@@ -151,7 +163,7 @@ export function GiftSurpriseReveal() {
                     </span>
                   </div>
                 )}
-              </div>
+              </ProtectedMediaFrame>
 
               {gift.media.photoCaption && (
                 <p className="mt-1.5 text-center font-playfair italic text-xs sm:text-sm font-semibold text-burgundy-900">

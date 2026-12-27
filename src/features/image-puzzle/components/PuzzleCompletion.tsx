@@ -6,6 +6,7 @@ import { Heart, Sparkles, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { RomanticButton } from '@/components/ui/RomanticButton';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 
 interface PuzzleCompletionProps {
   photoUrl: string;
@@ -85,14 +86,18 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
             <Heart className="h-3 w-3 text-rose-600 fill-rose-600 drop-shadow-sm" />
           </div>
 
-          <div className="relative h-full w-full overflow-hidden rounded-xl border border-neutral-200">
+          <ProtectedMediaFrame
+            watermarkVariant="compact"
+            className="relative h-full w-full overflow-hidden rounded-xl border border-neutral-200"
+          >
             <Image
               src={photoUrl}
               alt="Completed Beautiful Memory"
               fill
+              draggable={false}
               className="object-cover"
             />
-          </div>
+          </ProtectedMediaFrame>
           <Sparkles className="absolute top-2 right-2 h-5 w-5 text-champagne-gold animate-spin-slow" />
         </div>
 

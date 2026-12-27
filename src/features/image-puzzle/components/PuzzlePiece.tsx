@@ -34,8 +34,12 @@ export const PuzzlePiece = React.memo(function PuzzlePiece({
 }: PuzzlePieceProps) {
   return (
     <div
+      data-protected-media="true"
+      draggable={false}
       onPointerDown={onPointerDown}
       onClick={onClick}
+      onContextMenu={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
       style={{
         backgroundImage: `url("${toSafeCssUrl(photoUrl)}")`,
         backgroundSize: '300% 300%',

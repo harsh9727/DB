@@ -3,6 +3,7 @@
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Heart } from 'lucide-react';
+import { MediaWatermark } from '@/components/security/MediaWatermark';
 import { PuzzlePieceData, PuzzleBoardSlot } from '../types/puzzle.types';
 import { PuzzlePiece } from './PuzzlePiece';
 import { toSafeCssUrl } from '@/lib/media/mediaTypes';
@@ -129,7 +130,10 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
             <div
               ref={ref}
               data-puzzle-board="true"
-              className="relative grid grid-cols-3 grid-rows-3 gap-1 sm:gap-1.5 p-1 rounded-lg sm:rounded-xl bg-[#faf6f0] aspect-[4/3] w-[min(80vw,calc(38dvh*4/3),410px)] sm:w-[min(78vw,calc(42dvh*4/3),410px)] md:w-[min(410px,calc(44dvh*4/3))] overflow-hidden shadow-inner"
+              data-protected-media="true"
+              onContextMenu={(e) => e.preventDefault()}
+              onDragStart={(e) => e.preventDefault()}
+              className="protected-media relative grid grid-cols-3 grid-rows-3 gap-1 sm:gap-1.5 p-1 rounded-lg sm:rounded-xl bg-[#faf6f0] aspect-[4/3] w-[min(80vw,calc(38dvh*4/3),410px)] sm:w-[min(78vw,calc(42dvh*4/3),410px)] md:w-[min(410px,calc(44dvh*4/3))] overflow-hidden shadow-inner"
             >
             {/* 9 Puzzle Slots */}
             {slots.map((slot) => {
@@ -184,8 +188,9 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
                     backgroundPosition: 'center',
                   }}
                 >
-                  {/* Subtle golden shimmer shine */}
+                  {/* Subtle golden shimmer shine + watermark */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-rose-500/10 via-transparent to-champagne/25" />
+                  <MediaWatermark variant="compact" />
                 </m.div>
               )}
             </AnimatePresence>

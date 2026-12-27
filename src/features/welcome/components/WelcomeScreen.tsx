@@ -10,6 +10,7 @@ import { useSiteContent } from '@/hooks/useSiteContent';
 import { useActiveStepId } from '@/providers/ActiveStepProvider';
 import { getVideoMimeType, resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { RomanticButton } from '@/components/ui/RomanticButton';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 import { StepModal } from '@/components/ui/StepModal';
 import { useWelcomeStepAudio } from '../hooks/useWelcomeStepAudio';
 
@@ -156,7 +157,10 @@ export function WelcomeScreen({
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-3.5 sm:px-6 md:px-8 pt-14 sm:pt-16 pb-5 sm:pb-6">
       {/* Background Media Container */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
+      <div
+        data-protected-media="true"
+        className="protected-media pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
         {hasValidWelcomeVideo && !videoError && !reducedMotion && (
           <video
             ref={videoRef}
@@ -166,6 +170,9 @@ export function WelcomeScreen({
             loop
             playsInline
             preload="auto"
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            draggable={false}
             onLoadedData={() => setVideoLoaded(true)}
             onError={() => setVideoError(true)}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
@@ -233,23 +240,32 @@ export function WelcomeScreen({
               <div className="relative inline-flex max-w-full items-center justify-center overflow-hidden bg-burgundy-deep/10 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.09)]">
                 {isPortraitVideo ? (
                   <>
-                    <video
-                      ref={portraitVideoRef}
-                      key={safePortraitVideoUrl}
-                      poster={safePortraitUrl || undefined}
-                      controls={reducedMotion}
-                      muted={hasStepMusic || isPortraitMuted}
-                      loop
-                      playsInline
-                      preload={isStepActive ? 'auto' : 'metadata'}
-                      onError={() => setPortraitVideoError(true)}
-                      className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
+                    <ProtectedMediaFrame
+                      fit="intrinsic"
+                      watermarkVariant="standard"
+                      clearBottomControls={reducedMotion}
                     >
-                      <source
-                        src={safePortraitVideoUrl}
-                        type={getVideoMimeType(safePortraitVideoUrl)}
-                      />
-                    </video>
+                      <video
+                        ref={portraitVideoRef}
+                        key={safePortraitVideoUrl}
+                        poster={safePortraitUrl || undefined}
+                        controls={reducedMotion}
+                        controlsList="nodownload noplaybackrate"
+                        disablePictureInPicture
+                        muted={hasStepMusic || isPortraitMuted}
+                        loop
+                        playsInline
+                        draggable={false}
+                        preload={isStepActive ? 'auto' : 'metadata'}
+                        onError={() => setPortraitVideoError(true)}
+                        className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
+                      >
+                        <source
+                          src={safePortraitVideoUrl}
+                          type={getVideoMimeType(safePortraitVideoUrl)}
+                        />
+                      </video>
+                    </ProtectedMediaFrame>
 
                     {!reducedMotion && !hasStepMusic && (
                       <button
@@ -268,16 +284,19 @@ export function WelcomeScreen({
                     )}
                   </>
                 ) : !portraitError && safePortraitUrl ? (
-                  <Image
-                    src={safePortraitUrl}
-                    alt={`${general.recipientName} Birthday Portrait`}
-                    width={900}
-                    height={1200}
-                    priority
-                    sizes="(max-width: 767px) 70vw, (max-width: 1024px) 36vw, 360px"
-                    className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
-                    onError={() => setPortraitError(true)}
-                  />
+                  <ProtectedMediaFrame fit="intrinsic" watermarkVariant="standard">
+                    <Image
+                      src={safePortraitUrl}
+                      alt={`${general.recipientName} Birthday Portrait`}
+                      width={900}
+                      height={1200}
+                      priority
+                      draggable={false}
+                      sizes="(max-width: 767px) 70vw, (max-width: 1024px) 36vw, 360px"
+                      className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
+                      onError={() => setPortraitError(true)}
+                    />
+                  </ProtectedMediaFrame>
                 ) : (
                   <div className="flex aspect-[4/5] w-[min(58vw,210px)] md:w-[min(100%,280px)] flex-col items-center justify-center bg-gradient-to-br from-burgundy-800 via-burgundy-900 to-burgundy-velvet p-4 text-center">
                     <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-champagne/35 bg-rose-500/20 text-rose-300">

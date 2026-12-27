@@ -5,6 +5,7 @@ import type { SiteContentConfig } from './siteContentSchema';
 const ALLOWED_TOP_LEVEL_KEYS = new Set([
   'adminPasscode',
   'navigationMode',
+  'privacyShieldEnabled',
   'steps',
   'general',
   'cake',
@@ -50,6 +51,13 @@ export function validateSiteContentPayload(
     raw.navigationMode !== 'sequential'
   ) {
     return { ok: false, error: 'Invalid navigationMode value.' };
+  }
+
+  if (
+    raw.privacyShieldEnabled !== undefined &&
+    typeof raw.privacyShieldEnabled !== 'boolean'
+  ) {
+    return { ok: false, error: 'Invalid privacyShieldEnabled value.' };
   }
 
   if (raw.steps !== undefined && !Array.isArray(raw.steps)) {

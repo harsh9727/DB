@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles } from 'lucide-react';
+import { MediaWatermark } from '@/components/security/MediaWatermark';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { GIFT_CONTENT, type GiftStage } from '../constants/giftContent';
@@ -169,17 +170,26 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
               }}
               className="absolute inset-0 rounded-xl border-2 border-champagne-light bg-[#fdfcfb] p-1.5 sm:p-2 shadow-[0_12px_28px_rgba(0,0,0,0.45),0_0_20px_rgba(253,224,71,0.35)]"
             >
-              <div className="relative h-full w-full overflow-hidden rounded-lg bg-burgundy-950">
+              <div
+                data-protected-media="true"
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+                className="protected-media relative h-full w-full overflow-hidden rounded-lg bg-burgundy-950"
+              >
                 {!photoError && photoUrl ? (
-                  <Image
-                    src={photoUrl}
-                    alt={gift.media.photoAlt || GIFT_CONTENT.media.photoAlt}
-                    fill
-                    priority
-                    sizes="180px"
-                    onError={() => setPhotoError(true)}
-                    className="object-cover object-center"
-                  />
+                  <>
+                    <Image
+                      src={photoUrl}
+                      alt={gift.media.photoAlt || GIFT_CONTENT.media.photoAlt}
+                      fill
+                      priority
+                      draggable={false}
+                      sizes="180px"
+                      onError={() => setPhotoError(true)}
+                      className="object-cover object-center"
+                    />
+                    <MediaWatermark variant="compact" />
+                  </>
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-burgundy-900 to-rose-950">
                     <Heart className="h-8 w-8 text-rose-400" fill="currentColor" />

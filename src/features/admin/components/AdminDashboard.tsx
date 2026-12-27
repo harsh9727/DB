@@ -21,6 +21,7 @@ import {
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
 import type { AdminTabId } from '../types/admin.types';
 import { AdminLoginScreen } from './AdminLoginScreen';
+import { ContentProtectionProvider } from '@/components/security/ContentProtectionProvider';
 import { MediaPickerModal } from './MediaPickerModal';
 import { StepManagerTab } from './StepManagerTab';
 import { BackupAndSecurityEditor } from './editors/BackupAndSecurityEditor';
@@ -91,6 +92,7 @@ export function AdminDashboard() {
   }
 
   return (
+    <ContentProtectionProvider initialPrivacyEnabled={false} protectKeyboardShortcuts={false}>
     <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-gradient-to-br from-[#140206] via-[#21050c] to-[#120205] text-cream-50 select-text">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-300/15 bg-burgundy-950/90 px-4 py-3 sm:px-6 backdrop-blur-md shrink-0">
         <div className="flex items-center gap-3">
@@ -256,6 +258,9 @@ export function AdminDashboard() {
             {activeTab === 'security' && (
               <BackupAndSecurityEditor
                 content={content}
+                onPrivacyShieldChange={(enabled) =>
+                  handleContentChange({ ...content, privacyShieldEnabled: enabled })
+                }
                 newAdminPasscode={newAdminPasscode}
                 onNewAdminPasscodeChange={handleNewPasscodeChange}
                 onImportContent={handleImportContent}
@@ -276,5 +281,6 @@ export function AdminDashboard() {
         onClose={closeMediaPicker}
       />
     </div>
+    </ContentProtectionProvider>
   );
 }

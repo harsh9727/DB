@@ -1,6 +1,7 @@
 {
   "adminPasscode": "scrypt$e407e80ae3fddeb06f67a90eeb6a516b$b3672046fb0083935cbafdd1337662fd063a7e98fa38665c8525fa1372f32d8498145ed30ef6a373c210249ccd2952cde1c8c0231c80f9e2755bbecd541aa763",
   "navigationMode": "sequential",
+  "privacyShieldEnabled": true,
   "steps": [
     {
       "id": "password",

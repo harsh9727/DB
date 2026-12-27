@@ -91,6 +91,7 @@ export function Cupcake2DFallback({
                 alt="Birthday Cupcake"
                 fill
                 priority
+                draggable={false}
                 onLoad={notifyReady}
                 onError={notifyReady}
                 className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
@@ -111,6 +112,7 @@ export function Cupcake2DFallback({
                     src="/images/cupcake-transparent.png"
                     alt="Cupcake Left Half"
                     fill
+                    draggable={false}
                     className="object-contain object-left drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
                   />
                 </div>
@@ -128,6 +130,7 @@ export function Cupcake2DFallback({
                     src="/images/cupcake-transparent.png"
                     alt="Cupcake Right Half"
                     fill
+                    draggable={false}
                     className="object-contain object-right drop-shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
                   />
                 </div>
@@ -151,6 +154,7 @@ export function Cupcake2DFallback({
                 src="/images/knife-trimmed.png"
                 alt="Cutting Knife"
                 fill
+                draggable={false}
                 className="object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]"
               />
             </m.div>

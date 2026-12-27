@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 import { ReliableVideoPlayer } from '@/components/ui/ReliableVideoPlayer';
 import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { MemoryItem } from '../constants/memoriesData';
@@ -193,7 +194,12 @@ export function MemoryLightbox({
             )}
 
             {/* Photo or Video Container */}
-            <div className="relative w-full h-[38dvh] min-h-[190px] sm:h-[50dvh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center flex-shrink-0">
+            <ProtectedMediaFrame
+              watermark={Boolean(isVideo || (!mediaError && safeImage))}
+              watermarkVariant="standard"
+              clearBottomControls={isVideo}
+              className="relative w-full h-[38dvh] min-h-[190px] sm:h-[50dvh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center flex-shrink-0"
+            >
               {isVideo ? (
                 <ReliableVideoPlayer
                   src={safeVideo}
@@ -216,6 +222,7 @@ export function MemoryLightbox({
                     alt={memory.title}
                     fill
                     priority
+                    draggable={false}
                     sizes="(max-width: 640px) 92vw, 576px"
                     onError={() => setMediaError(true)}
                     className="object-contain"
@@ -234,7 +241,7 @@ export function MemoryLightbox({
                       <button
                         type="button"
                         onClick={handleToggleMusic}
-                        className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/80 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm border border-white/20 shadow-md transition-all cursor-pointer"
+                        className="absolute bottom-3 left-3 z-30 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/80 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm border border-white/20 shadow-md transition-all cursor-pointer"
                       >
                         <Music className="h-3 w-3 text-amber-300" />
                         {isMusicPlaying && !isMusicMuted ? (
@@ -253,7 +260,7 @@ export function MemoryLightbox({
                   )}
                 </>
               )}
-            </div>
+            </ProtectedMediaFrame>
 
             {/* Polaroid Chin: Date, Title & Caption Below Image */}
             <div className="mt-2.5 sm:mt-3.5 w-full text-center px-2">

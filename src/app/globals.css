@@ -16,8 +16,6 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    user-select: none;
-    -webkit-user-select: none;
     background-color: #1b0307;
     color: #fff8f0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -191,5 +189,35 @@
   .animate-polaroid-sway,
   .animate-fairy-bulb {
     animation: none;
+  }
+}
+
+/* Targeted media protection utilities (does not block normal text selection globally) */
+.protected-media,
+.protected-media img,
+.protected-media video,
+.protected-media canvas {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media print {
+  .protected-journey-root > * {
+    display: none !important;
+  }
+  .protected-journey-root::after {
+    content: "Private Birthday Memories ❤️ — Printing is disabled for privacy.";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+    color: #fff8f0;
+    background-color: #1b0307;
+    padding: 2rem;
+    text-align: center;
   }
 }

@@ -231,7 +231,11 @@ export function MediaPickerModal({
                         : 'border-rose-300/15 bg-burgundy-950/60 hover:border-rose-300/45'
                     }`}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/40 flex items-center justify-center">
+                    <div
+                      data-protected-media="true"
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="protected-media relative aspect-[4/3] w-full overflow-hidden bg-black/40 flex items-center justify-center"
+                    >
                       {mediaKind === 'video' ? (
                         <div className="relative h-full w-full flex items-center justify-center bg-burgundy-950/80">
                           {/* Load lightweight generated WebP poster instead of 16 eager videos */}
@@ -240,6 +244,7 @@ export function MediaPickerModal({
                             src={derivePosterUrl(mediaUrl)}
                             alt={fileName}
                             loading="lazy"
+                            draggable={false}
                             onError={(e) => {
                               e.currentTarget.style.display = 'none';
                             }}
@@ -255,6 +260,7 @@ export function MediaPickerModal({
                           src={mediaUrl}
                           alt={fileName}
                           loading="lazy"
+                          draggable={false}
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       )}

@@ -212,7 +212,10 @@ export function ReliableVideoPlayer({
   return (
     <div
       ref={containerRef}
-      className={`relative h-full w-full overflow-hidden bg-neutral-950 ${className}`}
+      data-protected-media="true"
+      onContextMenu={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
+      className={`protected-media relative h-full w-full overflow-hidden bg-neutral-950 ${className}`}
     >
       {errorMessage ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-burgundy-950 via-burgundy-900 to-rose-950 p-5 text-center">
@@ -236,12 +239,17 @@ export function ReliableVideoPlayer({
             ref={videoRef}
             poster={resolvedPoster || undefined}
             controls={controls}
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
             autoPlay={autoPlay && isActive}
             muted={muted}
             loop={loop}
             playsInline
             preload={autoPlay ? 'auto' : preload}
             aria-label={ariaLabel}
+            draggable={false}
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
             onLoadStart={() => setIsBuffering(true)}
             onWaiting={() => setIsBuffering(true)}
             onCanPlay={() => setIsBuffering(false)}
