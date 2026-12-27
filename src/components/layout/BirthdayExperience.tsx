@@ -73,8 +73,13 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
     activeSteps,
     currentStep,
     safeStepIndex,
+    highestUnlockedIndex,
     direction,
     unlockedSteps,
+    completedSteps,
+    lockedFeedback,
+    lockedAttemptId,
+    triggerLockedFeedback,
     hasNextStep,
     goToStep,
     handleNext,
@@ -124,10 +129,15 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           <ProgressIndicator
             steps={activeSteps}
             currentIndex={safeStepIndex}
+            highestUnlockedIndex={highestUnlockedIndex}
             onBack={handleBack}
             canGoBack={safeStepIndex > 0}
             unlockedSteps={unlockedSteps}
+            completedSteps={completedSteps}
             onSelectStep={goToStep}
+            onLockedAttempt={triggerLockedFeedback}
+            lockedFeedback={lockedFeedback}
+            lockedAttemptId={lockedAttemptId}
           />
         )}
 

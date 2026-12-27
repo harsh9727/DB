@@ -118,16 +118,16 @@ export function StepManagerTab({
               Top Progress Dot Navigation Mode
             </span>
             <span className="text-[11px] text-rose-200/70">
-              Allow clicking any step dot (1–{steps.length}) directly without repeating earlier steps.
+              Control whether future steps stay locked until the previous step is completed.
             </span>
           </div>
           <SegmentedToggle
             value={navigationMode}
             onChange={onNavigationModeChange}
             options={[
+              { id: 'sequential', label: 'Step-by-Step Lock' },
               { id: 'after-password', label: 'Unlock All After Password' },
               { id: 'always-free', label: 'Always Clickable (Test)' },
-              { id: 'sequential', label: 'Step-by-Step Lock' },
             ]}
           />
         </div>

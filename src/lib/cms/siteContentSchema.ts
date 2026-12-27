@@ -72,7 +72,7 @@ export interface SiteContentConfig {
 export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
   // Never store a hardcoded admin secret inside client-reachable schema defaults.
   adminPasscode: '',
-  navigationMode: 'after-password',
+  navigationMode: 'sequential',
   steps: STEP_DEFINITIONS.map((step) => ({
     id: step.id,
     title: step.title,
