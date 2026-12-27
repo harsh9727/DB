@@ -15,6 +15,21 @@ let confettiPromise: Promise<CreateTypes | null> | null = null;
  */
 async function getConfettiRunner(): Promise<CreateTypes | null> {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+
+  const existingEl = document.getElementById(CONFETTI_CANVAS_ID);
+  if (existingEl instanceof HTMLCanvasElement && confettiInstance) {
+    const targetW = document.documentElement.clientWidth;
+    const targetH = document.documentElement.clientHeight;
+    if (existingEl.width === targetW && existingEl.height === targetH) {
+      return confettiInstance;
+    }
+    // Recreate runner cleanly if viewport changed while confetti was idle
+    confettiInstance.reset();
+    existingEl.remove();
+    confettiInstance = null;
+    confettiPromise = null;
+  }
+
   if (confettiInstance) return confettiInstance;
 
   if (!confettiPromise) {

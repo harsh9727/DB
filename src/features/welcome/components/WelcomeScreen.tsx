@@ -1,30 +1,39 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { m } from 'framer-motion';
-import { Heart, Sparkles, Stars, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { Heart, Sparkles, Stars, ArrowRight, Volume2, VolumeX, Play, Pause, Music } from 'lucide-react';
 import Image from 'next/image';
-import { fireSideConfetti } from '@/lib/effects/confettiBurst';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { useActiveStepId } from '@/providers/ActiveStepProvider';
 import { getVideoMimeType, resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 import { StepModal } from '@/components/ui/StepModal';
+import { useWelcomeStepAudio } from '../hooks/useWelcomeStepAudio';
 
 interface WelcomeScreenProps {
   onNext?: () => void;
   hasNextStep?: boolean;
+  hasStepMusic?: boolean;
 }
 
 /**
  * STEP 02: Birthday Welcome Screen ❤️
  * Premium two-column romantic split layout:
- * - Left (~45%): Portrait photo frame of the birthday girl with soft rose-gold trim & subtle sparkles
- * - Right (~55%): Celebratory badge, birthday headline, heart divider, dedication copy, and journey CTA
- * Stacks vertically on mobile (photo first, content below).
+ * - Left: Polaroid photo/video showcase of the birthday girl with soft rose-gold trim & subtle sparkles
+ * - Right: Celebratory badge, birthday headline, heart divider, dedication copy, and journey CTA
+ * Stacks vertically on mobile (showcase first, content below).
  */
-export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProps) {
+export function WelcomeScreen({
+  onNext,
+  hasNextStep = false,
+  hasStepMusic = false,
+}: WelcomeScreenProps) {
   const { general, fireworks } = useSiteContent();
+  const activeStepId = useActiveStepId();
+  const isStepActive = activeStepId === undefined || activeStepId === 'welcome';
   const reducedMotion = useReducedMotion();
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [hasValidWelcomeVideo, setHasValidWelcomeVideo] = useState(false);
@@ -32,10 +41,14 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
   const [imageError, setImageError] = useState(false);
   const [portraitError, setPortraitError] = useState(false);
   const [portraitVideoError, setPortraitVideoError] = useState(false);
-  const [isPortraitMuted, setIsPortraitMuted] = useState(true);
   const [showCelebrationModal, setShowCelebrationModal] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const portraitVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const safeWelcomeVideo = resolveSafeMediaUrl(general.media.welcomeVideo, '');
   const safeWelcomeBg = resolveSafeMediaUrl(
@@ -54,6 +67,22 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
     general.media.welcomeMediaType === 'video' &&
     Boolean(safePortraitVideoUrl) &&
     !portraitVideoError;
+
+  const {
+    isMuted: isPortraitMuted,
+    isPlaying: isPortraitPlaying,
+    isAutoplayBlocked,
+    status: welcomeAudioStatus,
+    toggleMute: togglePortraitMute,
+    togglePlayPause: togglePortraitPlayPause,
+    enableMusicFromGesture,
+  } = useWelcomeStepAudio({
+    mediaRef: portraitVideoRef,
+    isActive: isStepActive,
+    hasVideo: isPortraitVideo,
+    hasSeparateStepMusic: hasStepMusic,
+    mediaKey: safePortraitVideoUrl,
+  });
 
   // Reset media error state whenever configured URL changes
   useEffect(() => {
@@ -115,18 +144,6 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
       }
     };
   }, [safeWelcomeVideo]);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    return fireSideConfetti({
-      durationMs: 1200,
-      particleCount: 3,
-      spread: 55,
-      originXOffset: 0,
-      originY: 0.7,
-      colors: ['#f43f5e', '#fb7185', '#ffe4e6', '#d4af37', '#ffffff'],
-    });
-  }, [reducedMotion]);
 
   const handleNextClick = () => {
     if (hasNextStep && onNext) {
@@ -220,12 +237,11 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
                       ref={portraitVideoRef}
                       key={safePortraitVideoUrl}
                       poster={safePortraitUrl || undefined}
-                      autoPlay={!reducedMotion}
                       controls={reducedMotion}
-                      muted={isPortraitMuted}
+                      muted={hasStepMusic || isPortraitMuted}
                       loop
                       playsInline
-                      preload="metadata"
+                      preload={isStepActive ? 'auto' : 'metadata'}
                       onError={() => setPortraitVideoError(true)}
                       className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
                     >
@@ -235,17 +251,11 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
                       />
                     </video>
 
-                    {!reducedMotion && (
+                    {!reducedMotion && !hasStepMusic && (
                       <button
                         type="button"
-                        onClick={() => {
-                          const nextMuted = !isPortraitMuted;
-                          setIsPortraitMuted(nextMuted);
-                          if (portraitVideoRef.current) {
-                            portraitVideoRef.current.muted = nextMuted;
-                            portraitVideoRef.current.play().catch(() => {});
-                          }
-                        }}
+                        data-music-control="true"
+                        onClick={togglePortraitMute}
                         aria-label={isPortraitMuted ? 'Unmute welcome video' : 'Mute welcome video'}
                         className="absolute bottom-2 right-2 z-30 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-burgundy-950/75 text-cream-50 border border-champagne/40 backdrop-blur-md hover:bg-rose-600/85 transition-colors shadow-lg cursor-pointer"
                       >
@@ -390,6 +400,7 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
             <RomanticButton
               size="md"
               onClick={handleNextClick}
+              data-no-audio-unlock="true"
               className="!min-h-[42px] px-5 sm:px-8 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base hover:shadow-[0_0_28px_rgba(244,63,94,0.55)]"
             >
               <span className="whitespace-nowrap">{general.welcomeCtaLabel}</span>
@@ -411,6 +422,85 @@ export function WelcomeScreen({ onNext, hasNextStep = false }: WelcomeScreenProp
         actionLabel="Close & Enjoy the Moment ❤️"
         onClose={() => setShowCelebrationModal(false)}
       />
+
+      {/* Fixed viewport Step 02 Audio Controls rendered via portal so StepTransition transforms never shift fixed coordinates */}
+      {isMounted &&
+        isStepActive &&
+        isPortraitVideo &&
+        !hasStepMusic &&
+        createPortal(
+          <>
+            <div
+              style={{ paddingTop: 'max(0.65rem, env(safe-area-inset-top))' }}
+              className="fixed right-2 sm:right-6 top-0 z-40 pointer-events-none"
+            >
+              <div
+                data-music-control="true"
+                className="pointer-events-auto inline-flex min-h-[30px] sm:min-h-[32px] items-center gap-0.5 sm:gap-1.5 rounded-full px-1.5 sm:px-2.5 py-1 text-[11px] font-medium text-rose-200/95 glass-romantic shadow-md"
+              >
+                <button
+                  type="button"
+                  onClick={togglePortraitPlayPause}
+                  aria-label={isPortraitPlaying ? 'Pause welcome music' : 'Play welcome music'}
+                  className="inline-flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full text-champagne-gold hover:bg-rose-500/25 transition-colors cursor-pointer"
+                >
+                  {isPortraitPlaying ? (
+                    <Pause className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-current" />
+                  ) : (
+                    <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-current" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={togglePortraitMute}
+                  aria-label={isPortraitMuted ? 'Unmute welcome music' : 'Mute welcome music'}
+                  className="inline-flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full hover:bg-rose-500/25 transition-colors cursor-pointer"
+                >
+                  {isPortraitMuted ? (
+                    <VolumeX className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-rose-400" />
+                  ) : (
+                    <Volume2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-champagne-gold" />
+                  )}
+                </button>
+
+                <span className="hidden sm:inline-flex items-center gap-1 pr-1 text-[11px] text-rose-100/90 whitespace-nowrap">
+                  <Music
+                    className={`h-3 w-3 text-champagne-gold ${
+                      welcomeAudioStatus === 'playing' ? 'animate-pulse' : 'opacity-60'
+                    }`}
+                  />
+                  <span>
+                    {welcomeAudioStatus === 'blocked'
+                      ? 'Tap to enable'
+                      : welcomeAudioStatus === 'paused'
+                      ? 'Paused'
+                      : welcomeAudioStatus === 'muted'
+                      ? 'Muted'
+                      : 'Music On'}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            {isAutoplayBlocked && (
+              <div
+                style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+                className="fixed bottom-0 left-1/2 -translate-x-1/2 z-40 pointer-events-none"
+              >
+                <button
+                  type="button"
+                  data-music-control="true"
+                  onClick={enableMusicFromGesture}
+                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-champagne/45 bg-burgundy-950/90 px-4 py-2 text-xs font-medium text-cream-50 shadow-xl backdrop-blur-md hover:bg-rose-600/90 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Tap to enable music 🎵</span>
+                </button>
+              </div>
+            )}
+          </>,
+          document.body
+        )}
     </div>
   );
 }

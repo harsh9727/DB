@@ -37,6 +37,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={onBack}
+            data-no-audio-unlock="true"
             className="pointer-events-auto inline-flex min-h-[30px] sm:min-h-[32px] items-center gap-0.5 sm:gap-1 rounded-full px-2 sm:px-3 py-1 text-[10.5px] sm:text-[11px] font-medium text-rose-200/90 glass-romantic hover:text-white hover:border-rose-400/40 transition-colors whitespace-nowrap cursor-pointer"
             aria-label="Previous step"
           >
@@ -65,6 +66,7 @@ export const ProgressIndicator = React.memo(function ProgressIndicator({
                   }
                 }}
                 disabled={!isUnlocked}
+                data-no-audio-unlock="true"
                 className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 shadow-sm p-0 border-0 flex-shrink-0 ${
                   isActive
                     ? 'w-3 sm:w-6 bg-[#f43f5e]'

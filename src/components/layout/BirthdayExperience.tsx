@@ -5,8 +5,10 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { SiteContentProvider } from '@/hooks/useSiteContent';
+import { ActiveStepProvider } from '@/providers/ActiveStepProvider';
 import { useStepNavigation } from '@/hooks/useStepNavigation';
 import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
+import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { StepId } from '@/types/birthday.types';
 import { FloatingHearts } from '@/components/animations/FloatingHearts';
 import { ProgressIndicator } from '@/components/layout/ProgressIndicator';
@@ -98,6 +100,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
   return (
     <LazyMotion features={domAnimation} strict>
       <SiteContentProvider content={content}>
+      <ActiveStepProvider activeStepId={currentStep?.id}>
       <main className="relative h-[100dvh] min-h-[100svh] w-full max-w-[100vw] overflow-hidden bg-burgundy-velvet select-none">
         {/* Master Background Theme (Same romantic theme from Screen 1 across ALL screens) */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -129,7 +132,10 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
         )}
 
         {/* Per-screen Background Music Controller (active whenever current step has music set in CMS) */}
-        <StepMusicPlayer musicUrl={currentStep?.music} />
+        <StepMusicPlayer
+          activeStepId={currentStep?.id}
+          musicUrl={currentStep?.music}
+        />
 
         {/* Horizontal Step Transition Container */}
         {currentStep && (
@@ -139,7 +145,11 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           )}
 
           {currentStep.id === 'welcome' && (
-            <WelcomeScreen onNext={handleNext} hasNextStep={hasNextStep} />
+            <WelcomeScreen
+              onNext={handleNext}
+              hasNextStep={hasNextStep}
+              hasStepMusic={Boolean(resolveSafeMediaUrl(currentStep.music, ''))}
+            />
           )}
 
           {currentStep.id === 'cake' && (
@@ -185,6 +195,7 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
         </StepTransition>
         )}
       </main>
+      </ActiveStepProvider>
     </SiteContentProvider>
     </LazyMotion>
   );
