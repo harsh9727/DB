@@ -31,23 +31,30 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
 
   const interiorTexture = createVanillaCakeInteriorTexture();
 
-  // Load the user's isolated cupcake textures (main body and interactive cut slice)
+  // Load the whole cupcake (seamless uncut state) + split halves for cutting animation
   const textureLoader = new THREE.TextureLoader(loadingManager);
+  const wholeTexture = textureLoader.load('/images/cupcake-transparent.png');
   const mainTexture = textureLoader.load('/images/cupcake-main.png');
   const sliceTexture = textureLoader.load('/images/cupcake-slice.png');
 
+  wholeTexture.colorSpace = THREE.SRGBColorSpace;
   mainTexture.colorSpace = THREE.SRGBColorSpace;
   sliceTexture.colorSpace = THREE.SRGBColorSpace;
 
   // Cupcake Mesh Materials (preserving exact photo colors with soft ambient response)
   const cupcakeMaterialConfig = {
     transparent: true,
-    alphaTest: 0.015,
+    alphaTest: 0.12,
     roughness: 0.32,
     metalness: 0.02,
     side: THREE.DoubleSide,
     shadowSide: THREE.DoubleSide,
   };
+
+  const wholeMat = new THREE.MeshStandardMaterial({
+    map: wholeTexture,
+    ...cupcakeMaterialConfig,
+  });
 
   const mainMat = new THREE.MeshStandardMaterial({
     map: mainTexture,
@@ -105,36 +112,46 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
     return geom;
   }
 
-  // Main cupcake body mesh
+  // Seamless uncut cupcake mesh (prevents any vertical split seam before cutting)
+  const wholeGeom = createCurvedPlaneGeometry();
+  const wholeMesh = new THREE.Mesh(wholeGeom, wholeMat);
+  wholeMesh.position.set(0, 0.94, 0);
+  wholeMesh.castShadow = true;
+  wholeMesh.receiveShadow = true;
+  rootGroup.add(wholeMesh);
+
+  // Main cupcake body mesh (shown once cutting starts)
   const mainGeom = createCurvedPlaneGeometry();
   const mainMesh = new THREE.Mesh(mainGeom, mainMat);
   mainMesh.position.set(0, 0.94, 0);
   mainMesh.castShadow = true;
   mainMesh.receiveShadow = true;
+  mainMesh.visible = false;
   rootGroup.add(mainMesh);
 
-  // Cut Slice group and mesh
+  // Cut Slice group and mesh (shown once cutting starts)
   const sliceGroup = new THREE.Group();
   sliceGroup.name = 'CupcakeInteractiveSlice';
+  sliceGroup.visible = false;
 
   const sliceGeom = createCurvedPlaneGeometry();
   const sliceMesh = new THREE.Mesh(sliceGeom, sliceMat);
-  sliceMesh.position.set(0, 0.94, 0);
+  sliceMesh.position.set(0, 0.94, 0.002);
   sliceMesh.castShadow = true;
   sliceMesh.receiveShadow = true;
   sliceGroup.add(sliceMesh);
 
-  // Interior Cut Seam Geometry (revealed when slice slides outward)
+  // Interior Cut Seam Geometry (revealed strictly when slice slides outward)
   const cutPlaneGeom = new THREE.BufferGeometry();
   const cutVertices = new Float32Array([
-    // Apex top to bottom along cut line
-    0.02, 1.84, 0.16,
+    // Apex top to bottom along cut line (kept tucked behind the curved frosting arc)
+    0.02, 1.84, 0.145,
     0.02, 1.84, -0.04,
     0.32, -0.07, -0.04,
 
-    0.02, 1.84, 0.16,
+    0.02, 1.84, 0.145,
     0.32, -0.07, -0.04,
-    0.32, -0.07, 0.14,
+    0.32, -0.07, 0.125,
   ]);
   const cutUvs = new Float32Array([
     0.5, 1.0,
@@ -150,6 +167,7 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
   cutPlaneGeom.computeVertexNormals();
 
   const cutInteriorMesh = new THREE.Mesh(cutPlaneGeom, interiorMat);
+  cutInteriorMesh.visible = false;
   sliceGroup.add(cutInteriorMesh);
 
   rootGroup.add(sliceGroup);
@@ -161,22 +179,27 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
   const sparklerTopY = 1.94; // Apex of the user's cupcake swirl
   const wireLength = 0.62;
 
-  // Thin metallic wire
-  const wireGeom = new THREE.CylinderGeometry(0.01, 0.01, wireLength, 10);
+  // Thin sterling-silver wire stem
+  const wireGeom = new THREE.CylinderGeometry(0.01, 0.01, wireLength, 12);
   const wireMat = new THREE.MeshStandardMaterial({
-    color: 0xe5e7eb,
-    metalness: 0.92,
-    roughness: 0.15,
+    color: 0xf1f5f9,
+    emissive: 0x94a3b8,
+    emissiveIntensity: 0.42,
+    metalness: 0.35,
+    roughness: 0.2,
   });
   const wireMesh = new THREE.Mesh(wireGeom, wireMat);
   wireMesh.position.set(0.02, sparklerTopY + wireLength / 2 - 0.1, 0.05);
   sparklerGroup.add(wireMesh);
 
-  // Pyrotechnic sparkler coating
-  const coatingGeom = new THREE.CylinderGeometry(0.02, 0.02, 0.32, 10);
+  // Crisp pearl-white / silver sparkler coating
+  const coatingGeom = new THREE.CylinderGeometry(0.02, 0.02, 0.32, 12);
   const coatingMat = new THREE.MeshStandardMaterial({
-    color: 0x3d3d3d,
-    roughness: 0.95,
+    color: 0xffffff,
+    emissive: 0xe2e8f0,
+    emissiveIntensity: 0.35,
+    metalness: 0.18,
+    roughness: 0.28,
   });
   const coatingMesh = new THREE.Mesh(coatingGeom, coatingMat);
   coatingMesh.position.set(0.02, sparklerTopY + 0.36, 0.05);
@@ -307,6 +330,11 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
 
     setSliceProgress: (progress: number) => {
       currentSliceProgress = Math.max(0, Math.min(1, progress));
+      const isCuttingStarted = currentSliceProgress > 0.005;
+      wholeMesh.visible = !isCuttingStarted;
+      mainMesh.visible = isCuttingStarted;
+      sliceGroup.visible = isCuttingStarted;
+      cutInteriorMesh.visible = currentSliceProgress > 0.02;
       refs.sliceSeparated = currentSliceProgress > 0.05;
 
       const maxDistance = 0.65;
@@ -358,9 +386,11 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
     },
 
     dispose: () => {
+      wholeTexture.dispose();
       mainTexture.dispose();
       sliceTexture.dispose();
       interiorTexture.dispose();
+      wholeGeom.dispose();
       mainGeom.dispose();
       sliceGeom.dispose();
       cutPlaneGeom.dispose();
@@ -372,6 +402,7 @@ export function createCakeModel(loadingManager?: THREE.LoadingManager): CakeMode
       coatingMat.dispose();
       sparkGeom.dispose();
       sparkMat.dispose();
+      wholeMat.dispose();
       mainMat.dispose();
       sliceMat.dispose();
       plateMat.dispose();
