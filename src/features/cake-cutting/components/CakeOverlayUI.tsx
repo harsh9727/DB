@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { Flame, Wind, Sparkles, Heart, ArrowRight } from 'lucide-react';
+import { Wind, Sparkles, Heart, ArrowRight } from 'lucide-react';
 import { CakeStage } from './CakeCanvas';
 import { useSiteContent } from '@/hooks/useSiteContent';
 

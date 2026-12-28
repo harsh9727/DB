@@ -4,12 +4,16 @@ import React, { useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { AnimatePresence } from 'framer-motion';
-import type { CakeStage } from './CakeCanvas';
+import type { CakeCanvasProps, CakeStage } from './CakeCanvas';
 import { CakeOverlayUI } from './CakeOverlayUI';
 import { cakeAudio } from '../utils/cakeAudio';
-import { Cupcake2DFallback } from './Cupcake2DFallback';
 import { CakeLoader } from './CakeLoader';
 import { StepModal } from '@/components/ui/StepModal';
+
+const Cupcake2DFallback = dynamic(
+  () => import('./Cupcake2DFallback').then((mod) => mod.Cupcake2DFallback),
+  { ssr: false, loading: () => null }
+);
 
 interface CanvasErrorBoundaryProps {
   children: React.ReactNode;
@@ -44,13 +48,15 @@ class CanvasErrorBoundary extends React.Component<CanvasErrorBoundaryProps, Canv
 
 // Dynamically import the 3D Canvas with ssr: false and chunk failure recovery.
 // Loading UI is rendered continuously by CakeCuttingScreen until 3D textures finish loading.
-const CakeCanvas = dynamic(
+const CakeCanvas = dynamic<CakeCanvasProps>(
   () =>
     import('./CakeCanvas')
       .then((mod) => mod.CakeCanvas)
       .catch((err) => {
         console.warn('ChunkLoadError intercepted safely for CakeCanvas, falling back to 2D Cupcake:', err);
-        return Cupcake2DFallback;
+        return function CakeCanvasFallback(props: CakeCanvasProps) {
+          return <Cupcake2DFallback {...props} />;
+        };
       }),
   {
     ssr: false,

@@ -42,24 +42,16 @@ const config: Config = {
         }
       },
       fontFamily: {
-        romantic: ['"Great Vibes"', '"Dancing Script"', 'cursive', 'serif'],
-        handwriting: ['var(--font-handwriting)', '"Dancing Script"', 'cursive', 'serif'],
-        calligraphy: ['var(--font-calligraphy)', '"Great Vibes"', '"Playfair Display"', 'cursive', 'serif'],
+        handwriting: ['var(--font-handwriting)', 'cursive', 'serif'],
+        calligraphy: ['var(--font-calligraphy)', '"Playfair Display"', 'cursive', 'serif'],
         playfair: ['"Playfair Display"', 'Georgia', 'serif'],
-        cormorant: ['"Cormorant Garamond"', 'Garamond', 'serif'],
-        serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
         sans: ['system-ui', '-apple-system', 'sans-serif'],
       },
       animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float-slow': 'float 6s ease-in-out infinite',
         'sparkle': 'sparkle 2.5s ease-in-out infinite',
       },
       keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
-          '50%': { transform: 'translateY(-12px) rotate(3deg)' },
-        },
         sparkle: {
           '0%, 100%': { opacity: '0.3', transform: 'scale(0.8)' },
           '50%': { opacity: '1', transform: 'scale(1.2)' },

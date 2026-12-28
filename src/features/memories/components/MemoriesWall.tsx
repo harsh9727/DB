@@ -15,7 +15,6 @@ const MemoryLightbox = dynamic(
 
 interface MemoriesWallProps {
   onContinue: () => void;
-  onBack?: () => void;
 }
 
 /**

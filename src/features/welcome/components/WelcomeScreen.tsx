@@ -9,6 +9,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { useActiveStepId } from '@/providers/ActiveStepProvider';
 import { getVideoMimeType, resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
+import { registerActiveVideo, unregisterActiveVideo } from '@/lib/media/videoRegistry';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 import { ProtectedMediaFrame } from '@/components/security/ProtectedMediaFrame';
 import { StepModal } from '@/components/ui/StepModal';
@@ -96,6 +97,7 @@ export function WelcomeScreen({
     const el = portraitVideoRef.current;
     return () => {
       if (el) {
+        unregisterActiveVideo(el);
         try {
           el.pause();
           el.removeAttribute('src');
@@ -252,7 +254,10 @@ export function WelcomeScreen({
                         loop
                         playsInline
                         draggable={false}
-                        preload={isStepActive ? 'auto' : 'metadata'}
+                        preload={isStepActive ? 'auto' : 'none'}
+                        onPlay={(e) => registerActiveVideo(e.currentTarget)}
+                        onPause={(e) => unregisterActiveVideo(e.currentTarget)}
+                        onEnded={(e) => unregisterActiveVideo(e.currentTarget)}
                         onError={() => setPortraitVideoError(true)}
                         className="block w-auto h-auto max-w-[min(68vw,250px)] min-[375px]:max-w-[min(70vw,280px)] sm:max-w-[min(60vw,320px)] md:max-w-full max-h-[min(32dvh,200px)] min-[375px]:max-h-[min(36dvh,260px)] sm:max-h-[min(40dvh,310px)] md:max-h-[min(56dvh,420px)] object-contain"
                       >

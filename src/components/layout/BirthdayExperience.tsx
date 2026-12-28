@@ -184,13 +184,12 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           {currentStep.id === 'quiz' && <LoveQuizScreen onNext={handleNext} />}
 
           {currentStep.id === 'gift' && (
-            <OneSpecialGiftScreen onNext={handleNext} onBack={handleBack} />
+            <OneSpecialGiftScreen onNext={handleNext} />
           )}
 
           {currentStep.id === 'memories' && (
             <MemoriesScreen
               onNext={handleNext}
-              onBack={handleBack}
               hasNextStep={hasNextStep}
             />
           )}
@@ -202,7 +201,6 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           {currentStep.id === 'letter' && (
             <VintageLetter
               onNext={handleNext}
-              onBack={handleBack}
               hasNextStep={hasNextStep}
             />
           )}

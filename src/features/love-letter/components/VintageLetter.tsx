@@ -14,7 +14,6 @@ import { LetterNavigation } from './LetterNavigation';
 
 interface VintageLetterProps {
   onNext: () => void;
-  onBack?: () => void;
   hasNextStep?: boolean;
 }
 

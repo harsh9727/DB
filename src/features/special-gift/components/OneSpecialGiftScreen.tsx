@@ -13,7 +13,6 @@ import { GiftNavigation } from './GiftNavigation';
 
 interface OneSpecialGiftScreenProps {
   onNext: () => void;
-  onBack?: () => void;
 }
 
 /**
@@ -24,7 +23,7 @@ interface OneSpecialGiftScreenProps {
  * 3. Independent 3D lid hinge opening + golden light & sparkle emergence (`lid-opening`)
  * 4. Surprise reveal (local photo, message, optional video) + celebration + Step 08 unlock (`revealed`)
  */
-export function OneSpecialGiftScreen({ onNext, onBack }: OneSpecialGiftScreenProps) {
+export function OneSpecialGiftScreen({ onNext }: OneSpecialGiftScreenProps) {
   const [stage, setStage] = useState<GiftStage>('intro');
   const [isMuted, setIsMuted] = useState<boolean>(() => giftAudio.getMuted());
   const reducedMotion = useReducedMotion();

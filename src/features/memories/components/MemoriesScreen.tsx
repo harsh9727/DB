@@ -5,7 +5,6 @@ import { MemoriesWall } from './MemoriesWall';
 
 interface MemoriesScreenProps {
   onNext?: () => void;
-  onBack?: () => void;
   hasNextStep?: boolean;
 }
 
@@ -15,7 +14,7 @@ interface MemoriesScreenProps {
  * 
  * Recreates the full-screen romantic memory wall from the user's reference photograph.
  */
-export function MemoriesScreen({ onNext, onBack }: MemoriesScreenProps) {
+export function MemoriesScreen({ onNext }: MemoriesScreenProps) {
   const handleContinue = () => {
     if (onNext) {
       onNext();
@@ -24,10 +23,7 @@ export function MemoriesScreen({ onNext, onBack }: MemoriesScreenProps) {
 
   return (
     <div className="relative h-full w-full select-none overflow-hidden">
-      <MemoriesWall
-        onContinue={handleContinue}
-        onBack={onBack}
-      />
+      <MemoriesWall onContinue={handleContinue} />
     </div>
   );
 }

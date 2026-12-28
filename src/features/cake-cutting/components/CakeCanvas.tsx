@@ -1,17 +1,22 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { isWebGLAvailable } from '@/lib/performance/webglUtils';
 import { createCakeModel, CakeModelRefs } from '../utils/cakeModel';
 import { createCakeKnife } from '../utils/cakeKnifeMesh';
 import { cakeAudio } from '../utils/cakeAudio';
-import { Cupcake2DFallback } from './Cupcake2DFallback';
+
+const Cupcake2DFallback = dynamic(
+  () => import('./Cupcake2DFallback').then((mod) => mod.Cupcake2DFallback),
+  { ssr: false, loading: () => null }
+);
 
 export type CakeStage = 'UNLIT' | 'LIT' | 'BLOWN' | 'KNIFE_READY' | 'CUTTING' | 'CELEBRATION';
 
-interface CakeCanvasProps {
+export interface CakeCanvasProps {
   stage: CakeStage;
   onCandlesLit?: () => void;
   onCandlesBlown?: () => void;

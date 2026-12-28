@@ -30,14 +30,6 @@
     width: 100%;
     overflow: hidden;
   }
-
-  /* Safe-area aware padding helpers */
-  .pt-safe {
-    padding-top: max(0.75rem, env(safe-area-inset-top));
-  }
-  .pb-safe {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  }
 }
 
 /* Custom romantic glow utilities */
@@ -79,10 +71,6 @@
 
 .text-glow {
   text-shadow: 0 0 24px rgba(244, 63, 94, 0.55), 0 0 48px rgba(255, 117, 143, 0.3);
-}
-
-.gold-glow {
-  text-shadow: 0 0 18px rgba(212, 175, 55, 0.6);
 }
 
 /* Romantic button gradient */
