@@ -298,7 +298,6 @@ export function PuzzleGame({
               className="absolute z-40 flex flex-col items-center justify-center rounded-2xl bg-burgundy-950/95 p-3 shadow-2xl border-2 border-champagne-gold/70 backdrop-blur-md cursor-pointer"
             >
               <ProtectedMediaFrame
-                watermarkVariant="compact"
                 className="relative h-40 w-52 sm:h-56 sm:w-72 overflow-hidden rounded-xl border border-white/20"
               >
                 <Image

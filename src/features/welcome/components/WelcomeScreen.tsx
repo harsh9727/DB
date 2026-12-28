@@ -240,11 +240,7 @@ export function WelcomeScreen({
               <div className="relative inline-flex max-w-full items-center justify-center overflow-hidden bg-burgundy-deep/10 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.09)]">
                 {isPortraitVideo ? (
                   <>
-                    <ProtectedMediaFrame
-                      fit="intrinsic"
-                      watermarkVariant="standard"
-                      clearBottomControls={reducedMotion}
-                    >
+                    <ProtectedMediaFrame fit="intrinsic">
                       <video
                         ref={portraitVideoRef}
                         key={safePortraitVideoUrl}
@@ -284,7 +280,7 @@ export function WelcomeScreen({
                     )}
                   </>
                 ) : !portraitError && safePortraitUrl ? (
-                  <ProtectedMediaFrame fit="intrinsic" watermarkVariant="standard">
+                  <ProtectedMediaFrame fit="intrinsic">
                     <Image
                       src={safePortraitUrl}
                       alt={`${general.recipientName} Birthday Portrait`}

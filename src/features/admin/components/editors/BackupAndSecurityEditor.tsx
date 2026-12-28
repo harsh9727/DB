@@ -72,7 +72,7 @@ export function BackupAndSecurityEditor({
     <div className="space-y-5">
       <SectionCard
         title="Content Protection & Tab Privacy Shield"
-        description="Configure subtle watermarks and automatic tab-switch blurring for personal photos and videos. Browser-level measures deter casual saving and printing, though OS-level capture cannot be guaranteed blocked."
+        description="Configure automatic tab-switch blurring for personal photos and videos. Browser-level measures deter casual saving and printing, though OS-level capture cannot be guaranteed blocked."
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">

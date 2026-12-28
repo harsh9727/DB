@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import Image from 'next/image';
 import { Heart, Sparkles } from 'lucide-react';
-import { MediaWatermark } from '@/components/security/MediaWatermark';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import { GIFT_CONTENT, type GiftStage } from '../constants/giftContent';
@@ -177,19 +176,16 @@ export function GiftEmergingObject({ stage, reducedMotion = false }: GiftEmergin
                 className="protected-media relative h-full w-full overflow-hidden rounded-lg bg-burgundy-950"
               >
                 {!photoError && photoUrl ? (
-                  <>
-                    <Image
-                      src={photoUrl}
-                      alt={gift.media.photoAlt || GIFT_CONTENT.media.photoAlt}
-                      fill
-                      priority
-                      draggable={false}
-                      sizes="180px"
-                      onError={() => setPhotoError(true)}
-                      className="object-cover object-center"
-                    />
-                    <MediaWatermark variant="compact" />
-                  </>
+                  <Image
+                    src={photoUrl}
+                    alt={gift.media.photoAlt || GIFT_CONTENT.media.photoAlt}
+                    fill
+                    priority
+                    draggable={false}
+                    sizes="180px"
+                    onError={() => setPhotoError(true)}
+                    className="object-cover object-center"
+                  />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-burgundy-900 to-rose-950">
                     <Heart className="h-8 w-8 text-rose-400" fill="currentColor" />

@@ -96,7 +96,6 @@ export function PuzzleIntro({ photoUrl, onStartGame }: PuzzleIntroProps) {
 
           {/* Mystery Blurred Photo */}
           <ProtectedMediaFrame
-            watermark={false}
             className="relative h-full w-full overflow-hidden rounded-lg"
           >
             <Image

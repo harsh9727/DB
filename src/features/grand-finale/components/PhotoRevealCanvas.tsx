@@ -85,27 +85,6 @@ export function PhotoRevealCanvas({
     let currentRect: RectBounds = computePhotoRect(width, height, imageAspect);
     let cachedAura: CanvasGradient | null = null;
 
-    // Single pre-rendered diagonal watermark tile cached once per canvas instance
-    const wmTile = document.createElement('canvas');
-    wmTile.width = 210;
-    wmTile.height = 110;
-    const wmCtx = wmTile.getContext('2d');
-    if (wmCtx) {
-      wmCtx.save();
-      wmCtx.translate(105, 55);
-      wmCtx.rotate((-24 * Math.PI) / 180);
-      wmCtx.font = 'italic 11.5px Georgia, serif';
-      wmCtx.textAlign = 'center';
-      wmCtx.textBaseline = 'middle';
-      wmCtx.strokeStyle = 'rgba(27, 3, 7, 0.45)';
-      wmCtx.lineWidth = 2;
-      wmCtx.strokeText('Private Birthday Memories ❤️', 0, 0);
-      wmCtx.fillStyle = 'rgba(255, 248, 240, 0.9)';
-      wmCtx.fillText('Private Birthday Memories ❤️', 0, 0);
-      wmCtx.restore();
-    }
-    const watermarkPattern = ctx.createPattern(wmTile, 'repeat');
-
     const particles: PhotoParticle[] = [];
     const edgeSparks: EdgeSpark[] = [];
 
@@ -380,13 +359,6 @@ export function PhotoRevealCanvas({
 
         ctx.globalAlpha = photoOpacity;
         ctx.drawImage(sourceCanvas, rx, ry, rw, rh);
-
-        // Subtle repeating watermark bounded strictly to revealed photo area
-        if (watermarkPattern) {
-          ctx.globalAlpha = photoOpacity * 0.17;
-          ctx.fillStyle = watermarkPattern;
-          ctx.fillRect(rx, ry, rw, rh);
-        }
         ctx.restore();
 
         // Shimmering golden scan horizon line during upward formation

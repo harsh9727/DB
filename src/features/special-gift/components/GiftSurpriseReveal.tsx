@@ -102,11 +102,7 @@ export function GiftSurpriseReveal() {
               transition={{ duration: 0.35 }}
               className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-cream-100/90 bg-burgundy-950 shadow-[0_14px_34px_rgba(0,0,0,0.45)]"
             >
-              <ProtectedMediaFrame
-                watermarkVariant="standard"
-                clearBottomControls
-                className="h-full w-full"
-              >
+              <ProtectedMediaFrame className="h-full w-full">
                 <ReliableVideoPlayer
                   src={videoUrl}
                   poster={photoUrl || undefined}
@@ -137,8 +133,6 @@ export function GiftSurpriseReveal() {
               </div>
 
               <ProtectedMediaFrame
-                watermark={Boolean(!photoError && photoUrl)}
-                watermarkVariant="standard"
                 className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-burgundy-900/40"
               >
                 {!photoError && photoUrl ? (

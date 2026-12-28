@@ -3,14 +3,9 @@
 import React from 'react';
 import { Shield } from 'lucide-react';
 import { useContentProtection } from './ContentProtectionProvider';
-import { MediaWatermark } from './MediaWatermark';
 
 export interface ProtectedMediaFrameProps {
   children: React.ReactNode;
-  watermark?: boolean;
-  watermarkLabel?: string;
-  watermarkVariant?: 'standard' | 'compact';
-  clearBottomControls?: boolean;
   blurOnHidden?: boolean;
   fit?: 'fill' | 'intrinsic';
   className?: string;
@@ -19,15 +14,10 @@ export interface ProtectedMediaFrameProps {
 /**
  * Reusable media security container:
  * - Blocks accidental drag-saving and right-click context menu saving on media
- * - Embeds subtle, non-intrusive repeating watermark over protected visuals
  * - Optionally obscures media when browser tab becomes hidden (if privacy shield is active)
  */
 export function ProtectedMediaFrame({
   children,
-  watermark = true,
-  watermarkLabel = 'Private Birthday Memories ❤️',
-  watermarkVariant = 'standard',
-  clearBottomControls = false,
   blurOnHidden = true,
   fit = 'fill',
   className = '',
@@ -54,13 +44,6 @@ export function ProtectedMediaFrame({
         }`}
       >
         {children}
-        {watermark && (
-          <MediaWatermark
-            label={watermarkLabel}
-            variant={watermarkVariant}
-            clearBottomControls={clearBottomControls}
-          />
-        )}
       </div>
 
       {isObscured && (

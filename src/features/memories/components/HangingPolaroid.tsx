@@ -71,8 +71,6 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
         } border border-white/95 -mt-2 group`}
       >
         <ProtectedMediaFrame
-          watermark={Boolean(!mediaError && displayPoster)}
-          watermarkVariant="compact"
           className="relative aspect-[4/3] w-full rounded-lg overflow-hidden bg-neutral-900 shadow-inner"
         >
           {mediaError || !displayPoster ? (

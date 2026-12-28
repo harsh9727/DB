@@ -3,7 +3,6 @@
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Heart } from 'lucide-react';
-import { MediaWatermark } from '@/components/security/MediaWatermark';
 import { PuzzlePieceData, PuzzleBoardSlot } from '../types/puzzle.types';
 import { PuzzlePiece } from './PuzzlePiece';
 import { toSafeCssUrl } from '@/lib/media/mediaTypes';
@@ -188,9 +187,8 @@ export const PuzzleBoard = React.forwardRef<HTMLDivElement, PuzzleBoardProps>(
                     backgroundPosition: 'center',
                   }}
                 >
-                  {/* Subtle golden shimmer shine + watermark */}
+                  {/* Subtle golden shimmer shine */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-rose-500/10 via-transparent to-champagne/25" />
-                  <MediaWatermark variant="compact" />
                 </m.div>
               )}
             </AnimatePresence>

@@ -195,9 +195,6 @@ export function MemoryLightbox({
 
             {/* Photo or Video Container */}
             <ProtectedMediaFrame
-              watermark={Boolean(isVideo || (!mediaError && safeImage))}
-              watermarkVariant="standard"
-              clearBottomControls={isVideo}
               className="relative w-full h-[38dvh] min-h-[190px] sm:h-[50dvh] rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-900 shadow-inner flex items-center justify-center flex-shrink-0"
             >
               {isVideo ? (

@@ -87,7 +87,6 @@ export function PuzzleCompletion({ photoUrl, onNext }: PuzzleCompletionProps) {
           </div>
 
           <ProtectedMediaFrame
-            watermarkVariant="compact"
             className="relative h-full w-full overflow-hidden rounded-xl border border-neutral-200"
           >
             <Image
