@@ -120,13 +120,6 @@ export const HangingPolaroid = React.memo(function HangingPolaroid({
             </button>
           </div>
 
-          {isVideo && (
-            <div className="pointer-events-none absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-rose-600/85 px-1.5 py-0.5 text-[9px] font-semibold text-white shadow">
-              <Film className="h-2.5 w-2.5" />
-              <span>Video</span>
-            </div>
-          )}
-
           {hasPhotoMusic && (
             <div className="pointer-events-none absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-amber-600/85 px-1.5 py-0.5 text-[9px] font-semibold text-white shadow">
               <Music className="h-2.5 w-2.5" />

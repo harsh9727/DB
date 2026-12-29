@@ -87,15 +87,12 @@ export function TextRevealCanvas({
         ...FIREWORKS_CONFIG.palette.pink,
       ];
 
-      // Fit typography with explicit letter tracking so every character stays crisp & well-separated
-      const maxTextW = width * (isCompact ? 0.86 : 0.88);
-      let fontSize = isCompact ? 50 : 68;
+      // Fit typography with explicit letter tracking & smart word wrapping so every word stays visible
+      const maxTextW = width * (isCompact ? 0.88 : 0.88);
+      let fontSize = isCompact ? 48 : 68;
       const fontFamily = '"Playfair Display", Georgia, serif';
-
-      const lines = isCompact && celebrationText.includes(' ')
-        ? celebrationText.split(' ')
-        : [celebrationText];
-      const longestLine = lines.reduce((a, b) => (a.length > b.length ? a : b), '');
+      const words = celebrationText.trim().split(/\s+/).filter(Boolean);
+      const normalized = words.join(' ') || 'HAPPY BIRTHDAY';
 
       const measureSpacedLine = (text: string, size: number): number => {
         oCtx.font = `700 ${size}px ${fontFamily}`;
@@ -108,8 +105,54 @@ export function TextRevealCanvas({
         return total;
       };
 
-      while (fontSize > 22) {
-        if (measureSpacedLine(longestLine, fontSize) <= maxTextW) {
+      const wrapTextToLines = (size: number): string[] => {
+        if (!isCompact || words.length <= 1) {
+          return [normalized];
+        }
+        // Prefer the most visually balanced 2-line split when words fit on 2 lines
+        let bestSplit: [string, string] | null = null;
+        let bestMaxW = Infinity;
+        for (let splitAt = 1; splitAt < words.length; splitAt++) {
+          const l1 = words.slice(0, splitAt).join(' ');
+          const l2 = words.slice(splitAt).join(' ');
+          const wMax = Math.max(
+            measureSpacedLine(l1, size),
+            measureSpacedLine(l2, size)
+          );
+          if (wMax < bestMaxW) {
+            bestMaxW = wMax;
+            bestSplit = [l1, l2];
+          }
+        }
+        if (bestSplit && bestMaxW <= maxTextW) {
+          return bestSplit;
+        }
+
+        // Greedy multi-line wrap for longer phrases or very narrow screens
+        const wrapped: string[] = [];
+        let current = '';
+        for (const word of words) {
+          const candidate = current ? `${current} ${word}` : word;
+          if (current && measureSpacedLine(candidate, size) > maxTextW) {
+            wrapped.push(current);
+            current = word;
+          } else {
+            current = candidate;
+          }
+        }
+        if (current) wrapped.push(current);
+        return wrapped.length > 0 ? wrapped : [normalized];
+      };
+
+      let lines = wrapTextToLines(fontSize);
+      while (fontSize > 16) {
+        lines = wrapTextToLines(fontSize);
+        const longestW = lines.reduce(
+          (max, l) => Math.max(max, measureSpacedLine(l, fontSize)),
+          0
+        );
+        const stackHeight = lines.length * (fontSize * 1.15);
+        if (longestW <= maxTextW && stackHeight <= offCanvas.height - 16) {
           break;
         }
         fontSize -= 2;
@@ -131,13 +174,11 @@ export function TextRevealCanvas({
         }
       };
 
-      if (lines.length === 2) {
-        const lineGap = fontSize * 1.15;
-        const centerY = offCanvas.height / 2;
-        drawSpacedLine(lines[0], centerY - lineGap / 2);
-        drawSpacedLine(lines[1], centerY + lineGap / 2);
-      } else {
-        drawSpacedLine(lines[0], offCanvas.height / 2);
+      const lineGap = fontSize * 1.15;
+      const totalBlockH = (lines.length - 1) * lineGap;
+      const startY = offCanvas.height / 2 - totalBlockH / 2;
+      for (let i = 0; i < lines.length; i++) {
+        drawSpacedLine(lines[i], startY + i * lineGap);
       }
 
       const imgData = oCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;

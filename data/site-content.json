@@ -15,49 +15,49 @@
       "title": "Happy Birthday",
       "subtitle": "Welcome to your journey",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798565171754-860d5417-piya-aaye-na-instrumental.mp3"
     },
     {
       "id": "cake",
       "title": "Birthday Cupcake",
       "subtitle": "Make a wish & cut the cupcake",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798565227887-625cbe81-birthday-piano-ringtone-mobilesringtones-com.mp3"
     },
     {
       "id": "fireworks",
       "title": "Midnight Fireworks",
       "subtitle": "A sky full of sparkles just for you",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798565267641-6e66f4a8-diwali-crackers-ringtone-mobilesringtones-com.mp3"
     },
     {
       "id": "puzzle",
       "title": "Memory Puzzle",
       "subtitle": "Piece our memories together",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798565325362-ab36747b-enna-sona-ringtone-mobilesringtones-com.mp3"
     },
     {
       "id": "quiz",
       "title": "How Well Do You Know Us?",
       "subtitle": "A playful little love quiz",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798565387155-d4aff918-la-la-la-diljit-ringtone-mobilesringtones-com.mp3"
     },
     {
       "id": "gift",
       "title": "One Special Gift",
       "subtitle": "Unwrap your romantic surprise",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798565778625-66bf3714-runaway_aurora.mp3"
     },
     {
       "id": "memories",
       "title": "Memories With You",
       "subtitle": "Every picture holds a little piece of my heart",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798566128012-a7e4b4f8-ishq-di-baajiyaan-ringtone-from-soorma-movie-mob.mp3"
     },
     {
       "id": "letter",
@@ -71,7 +71,7 @@
       "title": "Thank You",
       "subtitle": "With lots of love",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798566107703-c192dd52-flute-thank-you-ringtone-mobilesringtones-com.mp3"
     }
   ],
   "general": {
@@ -86,7 +86,7 @@
     "media": {
       "passwordBackground": "/images/birthday-bg.jpg",
       "welcomeBackground": "/images/welcome-bg.jpg",
-      "welcomeMediaType": "video",
+      "welcomeMediaType": "image",
       "welcomePhoto": "/uploads/1798214880358-de3fd59f-img_20261219_215702_531-trimmed.webp",
       "welcomePortraitVideo": "/videos/optimized/1798204154231-de0c8130-vid_20261225_041157_476_bsl-trimmed.mp4",
       "welcomeVideo": "",
