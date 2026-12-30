@@ -173,7 +173,7 @@ export const QUIZ_CONTENT: QuizContentConfig = {
     {
       minScore: 10,
       maxScore: 10,
-      message: 'Perfect! You Know Me Better Than Anyone! ❤️',
+      message: 'Perfect, you still remember every little moment we shared. 💗',
     },
     {
       minScore: 8,
@@ -188,7 +188,7 @@ export const QUIZ_CONTENT: QuizContentConfig = {
     {
       minScore: 4,
       maxScore: 5,
-      message: 'Looks Like We Need More Memory-Making Dates! 😜',
+      message: 'Looks Like There Are Still So Many Beautiful Moments Ahead! 😜❤️',
     },
     {
       minScore: 0,
@@ -206,14 +206,55 @@ export const QUIZ_CONTENT: QuizContentConfig = {
 };
 
 /**
+ * Resolves the celebration message matching a score against configured score brackets,
+ * scaling proportionally whenever totalQuestions differs from the configured bracket scale.
+ */
+export function resolveQuizScoreMessage(
+  score: number,
+  totalQuestions: number,
+  scoreMessages: readonly QuizScoreMessage[] = QUIZ_CONTENT.scoreMessages
+): string {
+  if (scoreMessages.length === 0) {
+    return 'You Know Us So Well! ❤️';
+  }
+
+  const maxConfiguredScore = scoreMessages.reduce(
+    (max, entry) => Math.max(max, entry.maxScore),
+    0
+  );
+
+  const effectiveScore =
+    totalQuestions > 0 && maxConfiguredScore > 0 && totalQuestions !== maxConfiguredScore
+      ? score >= totalQuestions
+        ? maxConfiguredScore
+        : score <= 0
+        ? 0
+        : Math.min(
+            maxConfiguredScore - 1,
+            Math.round((score / totalQuestions) * maxConfiguredScore)
+          )
+      : score;
+
+  const matched = scoreMessages.find(
+    (entry) => effectiveScore >= entry.minScore && effectiveScore <= entry.maxScore
+  );
+  if (matched) {
+    return matched.message;
+  }
+
+  const sorted = [...scoreMessages].sort((a, b) => b.minScore - a.minScore);
+  return (
+    sorted.find((entry) => effectiveScore >= entry.minScore)?.message ??
+    sorted[sorted.length - 1].message
+  );
+}
+
+/**
  * Returns the personalized celebration message matching the final score.
  */
-export function getQuizScoreMessage(score: number): string {
-  const matched = QUIZ_CONTENT.scoreMessages.find(
-    (entry) => score >= entry.minScore && score <= entry.maxScore
-  );
-  return (
-    matched?.message ??
-    QUIZ_CONTENT.scoreMessages[QUIZ_CONTENT.scoreMessages.length - 1].message
-  );
+export function getQuizScoreMessage(
+  score: number,
+  totalQuestions: number = QUIZ_CONTENT.questions.length
+): string {
+  return resolveQuizScoreMessage(score, totalQuestions, QUIZ_CONTENT.scoreMessages);
 }

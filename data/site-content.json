@@ -36,7 +36,7 @@
       "title": "Memory Puzzle",
       "subtitle": "Piece our memories together",
       "enabled": true,
-      "music": "/uploads/1798565325362-ab36747b-enna-sona-ringtone-mobilesringtones-com.mp3"
+      "music": "/uploads/1798612502428-b2451ae2-kinna-sona-bhaag-johnny-128-kbps.mp3"
     },
     {
       "id": "quiz",
@@ -57,21 +57,21 @@
       "title": "Memories With You",
       "subtitle": "Every picture holds a little piece of my heart",
       "enabled": true,
-      "music": "/uploads/1798566128012-a7e4b4f8-ishq-di-baajiyaan-ringtone-from-soorma-movie-mob.mp3"
+      "music": "/uploads/1798612917977-bad89fb4-hawayein-jab-harry-met-sejal-original-motion-pic.mp3"
     },
     {
       "id": "letter",
       "title": "A Letter From My Heart",
       "subtitle": "Words from my soul",
       "enabled": true,
-      "music": ""
+      "music": "/uploads/1798613019513-7d2cc6ef-kaise-mujhe-instrumental-ghajini-320-kbps.mp3"
     },
     {
       "id": "thankyou",
       "title": "Thank You",
       "subtitle": "With lots of love",
       "enabled": true,
-      "music": "/uploads/1798566107703-c192dd52-flute-thank-you-ringtone-mobilesringtones-com.mp3"
+      "music": "/uploads/1798614275256-fbb064c2-channa_mereya_slow.mp3"
     }
   ],
   "general": {
@@ -110,7 +110,7 @@
     "nextButtonLabel": "Continue Our Surprise 💕"
   },
   "puzzle": {
-    "introBadge": "Chapter 4 • Romantic Challenge",
+    "introBadge": "Unlock the Heart ❤️",
     "introHeading": "A Little Memory Puzzle ❤️",
     "introSubtitle": "Every beautiful memory is made of little pieces. Put them together to reveal something special.",
     "introStartLabel": "Start Our Little Game 💗",
@@ -122,7 +122,7 @@
   },
   "quiz": {
     "title": "How Well Do You Know Us? 💕",
-    "introBadge": "Memory Lane • Chapter 5",
+    "introBadge": "A Walk Through Memories",
     "introDescription": "Let's take a little trip through our memories and see how much you remember about us!",
     "startButtonLabel": "Start Our Love Quiz ❤️",
     "correctFeedback": "Awww! You Remember! ❤️",
@@ -164,7 +164,7 @@
           "7-8 Years",
           "10-12 Years"
         ],
-        "correctIndex": 2
+        "correctIndex": 1
       },
       {
         "id": "q4",
@@ -307,7 +307,7 @@
           "Emotional",
           "A mixture of everything"
         ],
-        "correctIndex": 0
+        "correctIndex": 3
       },
       {
         "id": "q-1797354867741",
@@ -336,7 +336,7 @@
       {
         "minScore": 10,
         "maxScore": 10,
-        "message": "Perfect! You Know Me Better Than Anyone! ❤️"
+        "message": "Perfect, you still remember every little moment we shared. 💗"
       },
       {
         "minScore": 8,
@@ -351,7 +351,7 @@
       {
         "minScore": 4,
         "maxScore": 5,
-        "message": "Looks Like We Need More Memory-Making Dates! 😜"
+        "message": "Looks Like There Are Still So Many Beautiful Moments Ahead! 😜❤️"
       },
       {
         "minScore": 0,
@@ -625,8 +625,8 @@
   },
   "fireworks": {
     "photoPath": "/uploads/1798386667346-d77e8999-new-project.jpg",
-    "celebrationText": "HAPPY BIRTHDAY D.",
-    "finalHeading": "You're My Most Beautiful Firework ❤️",
+    "celebrationText": "HAPPY BIRTHDAY DHARA",
+    "finalHeading": "You're My Most Beautiful PATAKHA ❤️",
     "finalSubtitle": "May your life always shine brighter than the stars.",
     "continueButtonLabel": "Continue Our Story 💕",
     "palette": {

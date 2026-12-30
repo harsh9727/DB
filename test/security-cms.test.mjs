@@ -39,6 +39,7 @@ import {
   maskSiteContent,
 } from '../src/lib/cms/cmsServer.ts';
 import { validateRomanticPassword } from '../src/features/secret-password/utils/passwordValidator.ts';
+import { resolveQuizScoreMessage } from '../src/features/love-quiz/constants/quizContent.ts';
 import { STEP_DEFINITIONS } from '../src/lib/constants/steps.ts';
 import { reorderArrayItem } from '../src/lib/utils/arrayUtils.ts';
 import { GET as cmsGet, PUT as cmsPut, POST as cmsPost } from '../src/app/api/cms/route.ts';
@@ -394,6 +395,25 @@ describe('Romantic Birthday Surprise — Security, CMS & Core Logic', () => {
       assert.equal(validateRomanticPassword('wrong').isValid, false);
       assert.equal(validateRomanticPassword('  FoReVeR ').isValid, true);
       assert.equal(validateRomanticPassword('birthday').isValid, true);
+    });
+
+    it('scales quiz score messages accurately for custom question counts (e.g. 18/18)', () => {
+      assert.equal(
+        resolveQuizScoreMessage(18, 18),
+        'Perfect, you still remember every little moment we shared. 💗'
+      );
+      assert.equal(
+        resolveQuizScoreMessage(17, 18),
+        'Awww! You Know Us So Well! 💕'
+      );
+      assert.equal(
+        resolveQuizScoreMessage(0, 18),
+        "Don't Worry! Our Story Is Just Getting Started! ❤️"
+      );
+      assert.equal(
+        resolveQuizScoreMessage(10, 10),
+        'Perfect, you still remember every little moment we shared. 💗'
+      );
     });
 
     it('keeps default step ordering intact and reorders arrays without mutation', () => {

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { m } from 'framer-motion';
 import { Heart, Sparkles, ArrowRight, Trophy } from 'lucide-react';
 import { useSiteContent } from '@/hooks/useSiteContent';
+import { resolveQuizScoreMessage } from '../constants/quizContent';
 import { quizAudio } from '../utils/quizAudio';
 import { RomanticButton } from '@/components/ui/RomanticButton';
 
@@ -30,13 +31,11 @@ export function QuizResultScreen({
   const { quiz } = useSiteContent();
   const [displayScore, setDisplayScore] = useState<number>(reducedMotion ? score : 0);
 
-  const matchedScoreEntry = quiz.scoreMessages.find(
-    (entry) => score >= entry.minScore && score <= entry.maxScore
+  const scoreMessage = resolveQuizScoreMessage(
+    score,
+    totalQuestions,
+    quiz.scoreMessages
   );
-  const scoreMessage =
-    matchedScoreEntry?.message ??
-    quiz.scoreMessages[quiz.scoreMessages.length - 1]?.message ??
-    'You Know Us So Well! ❤️';
   const wrongCount = Math.max(0, totalAnswered - score);
 
   // Trigger celebration chime on mount
