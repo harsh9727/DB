@@ -173,7 +173,7 @@ export const QUIZ_CONTENT: QuizContentConfig = {
     {
       minScore: 10,
       maxScore: 10,
-      message: 'Perfect, you still remember every little moment we shared. 💗',
+      message: 'Perfect, you still remember every little moment we shared.❤️',
     },
     {
       minScore: 8,

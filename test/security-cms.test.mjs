@@ -400,7 +400,7 @@ describe('Romantic Birthday Surprise — Security, CMS & Core Logic', () => {
     it('scales quiz score messages accurately for custom question counts (e.g. 18/18)', () => {
       assert.equal(
         resolveQuizScoreMessage(18, 18),
-        'Perfect, you still remember every little moment we shared. 💗'
+        'Perfect, you still remember every little moment we shared.❤️'
       );
       assert.equal(
         resolveQuizScoreMessage(17, 18),
@@ -412,7 +412,7 @@ describe('Romantic Birthday Surprise — Security, CMS & Core Logic', () => {
       );
       assert.equal(
         resolveQuizScoreMessage(10, 10),
-        'Perfect, you still remember every little moment we shared. 💗'
+        'Perfect, you still remember every little moment we shared.❤️'
       );
     });
 
