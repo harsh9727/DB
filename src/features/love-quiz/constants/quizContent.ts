@@ -188,7 +188,7 @@ export const QUIZ_CONTENT: QuizContentConfig = {
     {
       minScore: 4,
       maxScore: 5,
-      message: 'Looks Like There Are Still So Many Beautiful Moments Ahead! 😜❤️',
+      message: 'Looks Like We Need More Moments Together! 😜❤️',
     },
     {
       minScore: 0,
