@@ -66,28 +66,6 @@ export function derivePosterUrl(videoUrl: string): string {
 }
 
 /**
- * Determines media category from filename extension and/or MIME type.
- */
-export function getMediaKindFromExtOrMime(
-  ext: string,
-  mime = ''
-): MediaPickerKind | null {
-  const lowerExt = ext.toLowerCase();
-  const lowerMime = mime.toLowerCase();
-
-  if (VIDEO_EXTENSIONS.has(lowerExt) || lowerMime.startsWith('video/')) {
-    return 'video';
-  }
-  if (AUDIO_EXTENSIONS.has(lowerExt) || lowerMime.startsWith('audio/')) {
-    return 'audio';
-  }
-  if (IMAGE_EXTENSIONS.has(lowerExt) || lowerMime.startsWith('image/')) {
-    return 'image';
-  }
-  return null;
-}
-
-/**
  * Checks if both extension and MIME type strictly belong to the same media kind
  * (when a non-generic MIME type is provided).
  */

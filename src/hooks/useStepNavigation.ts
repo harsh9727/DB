@@ -1,11 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import {
-  DEFAULT_SITE_CONTENT,
-  mergeSiteContent,
-  type SiteContentConfig,
-} from '@/lib/cms/siteContentSchema';
+import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
 import type { StepDefinition } from '@/types/birthday.types';
 
 const STORAGE_STEP_KEY = 'birthday_step_index';
@@ -101,12 +97,8 @@ function syncBrowserUrl(
  * strict sequential navigation guards, URL deep-link validation, history checks,
  * and session persistence.
  */
-export function useStepNavigation(initialContent?: SiteContentConfig) {
-  const initialMergedContent = useMemo(
-    () => (initialContent ? mergeSiteContent(initialContent) : DEFAULT_SITE_CONTENT),
-    [initialContent]
-  );
-  const [content, setContent] = useState<SiteContentConfig>(initialMergedContent);
+export function useStepNavigation(initialContent: SiteContentConfig) {
+  const [content, setContent] = useState<SiteContentConfig>(initialContent);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [highestUnlockedIndex, setHighestUnlockedIndex] = useState(0);
   const [direction, setDirection] = useState<number>(1);
@@ -117,7 +109,7 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
   const hasRestoredRef = useRef(false);
   const feedbackTimerRef = useRef<number | null>(null);
   const lastSyncAtRef = useRef(0);
-  const lastSnapshotRef = useRef<string>(JSON.stringify(initialMergedContent));
+  const lastSnapshotRef = useRef<string>(JSON.stringify(initialContent));
 
   // Sync live CMS updates when returning to this tab after editing in /admin (throttled & equality-checked)
   useEffect(() => {
@@ -129,13 +121,12 @@ export function useStepNavigation(initialContent?: SiteContentConfig) {
       try {
         const res = await fetch('/api/cms', { cache: 'no-store' });
         if (!res.ok) return;
-        const data = (await res.json()) as { content?: Partial<SiteContentConfig> };
+        const data = (await res.json()) as { content?: SiteContentConfig };
         if (active && data.content) {
-          const merged = mergeSiteContent(data.content);
-          const nextSnapshot = JSON.stringify(merged);
+          const nextSnapshot = JSON.stringify(data.content);
           if (nextSnapshot !== lastSnapshotRef.current) {
             lastSnapshotRef.current = nextSnapshot;
-            setContent(merged);
+            setContent(data.content);
           }
         }
       } catch {

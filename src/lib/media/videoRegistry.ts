@@ -25,18 +25,3 @@ export function registerActiveVideo(video: HTMLVideoElement): void {
 export function unregisterActiveVideo(video: HTMLVideoElement): void {
   activeVideos.delete(video);
 }
-
-/**
- * Pauses all currently playing videos (optionally excluding one).
- */
-export function pauseAllVideos(except?: HTMLVideoElement | null): void {
-  activeVideos.forEach((video) => {
-    if (video !== except && !video.paused) {
-      try {
-        video.pause();
-      } catch {
-        // Ignore
-      }
-    }
-  });
-}

@@ -4,7 +4,13 @@ import React, { useEffect, useRef } from 'react';
 import { FIREWORKS_CONFIG, type FireworksStage } from '../constants/fireworksConfig';
 import { useSiteContent } from '@/hooks/useSiteContent';
 import { useContentProtection } from '@/components/security/ContentProtectionProvider';
-import { computePhotoRect, pickRandom, type RectBounds } from '../utils/fireworksLayout';
+import {
+  computePhotoRect,
+  pickRandom,
+  syncFullscreenCanvasSize,
+  type CanvasViewportState,
+  type RectBounds,
+} from '../utils/fireworksLayout';
 
 interface PhotoRevealCanvasProps {
   stage: FireworksStage;
@@ -72,10 +78,14 @@ export function PhotoRevealCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
-    let isCanvasSized = false;
+    const viewport: CanvasViewportState = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, window.innerWidth < 640 ? 1.5 : 2),
+      isSized: false,
+    };
+    let width = viewport.width;
+    let height = viewport.height;
 
     // Offscreen image source (either loaded birthday-girl.jpg or graceful golden heart fallback)
     const sourceCanvas = document.createElement('canvas');
@@ -217,30 +227,9 @@ export function PhotoRevealCanvas({
     img.src = photoPath;
 
     const resize = () => {
-      const nextW = window.innerWidth;
-      const nextH = window.innerHeight;
-      const isCompact = nextW < 640;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
-      const targetW = Math.floor(nextW * nextDpr);
-      const targetH = Math.floor(nextH * nextDpr);
-      if (
-        isCanvasSized &&
-        nextW === width &&
-        nextH === height &&
-        canvas.width === targetW &&
-        canvas.height === targetH
-      ) {
-        return;
-      }
-      isCanvasSized = true;
-      width = nextW;
-      height = nextH;
-      dpr = nextDpr;
-      canvas.width = targetW;
-      canvas.height = targetH;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!syncFullscreenCanvasSize(canvas, ctx, viewport)) return;
+      width = viewport.width;
+      height = viewport.height;
       samplePhotoParticles();
     };
 

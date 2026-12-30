@@ -19,33 +19,10 @@ export interface CmsGetResponse {
   mediaAssets?: PublicMediaAssets;
 }
 
-export interface CmsVerifyRequest {
-  action: 'verify';
-  passcode: string;
-}
-
-export interface CmsResetRequest {
-  action: 'reset';
-}
-
-export interface CmsLogoutRequest {
-  action: 'logout';
-}
-
-export type CmsPostRequest =
-  | CmsVerifyRequest
-  | CmsResetRequest
-  | CmsLogoutRequest;
-
 export interface CmsAuthVerifyResponse {
   valid: boolean;
   content: SiteContentConfig;
   mediaAssets: PublicMediaAssets;
-}
-
-export interface CmsSaveRequest {
-  content: Partial<SiteContentConfig>;
-  newAdminPasscode?: string;
 }
 
 export interface CmsMutationResponse {

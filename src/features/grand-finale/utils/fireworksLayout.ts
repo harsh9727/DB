@@ -87,3 +87,47 @@ export function computeTextRect(viewportW: number, viewportH: number): RectBound
 export function pickRandom<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
+
+export interface CanvasViewportState {
+  width: number;
+  height: number;
+  dpr: number;
+  isSized: boolean;
+}
+
+/**
+ * Synchronizes a full-viewport 2D canvas buffer with clamped DPR and window dimensions.
+ * Returns `true` only when the pixel dimensions changed so callers can skip redundant rebuilds.
+ */
+export function syncFullscreenCanvasSize(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  state: CanvasViewportState
+): boolean {
+  const nextW = window.innerWidth;
+  const nextH = window.innerHeight;
+  const nextDpr = Math.min(window.devicePixelRatio || 1, nextW < 640 ? 1.5 : 2);
+  const targetW = Math.floor(nextW * nextDpr);
+  const targetH = Math.floor(nextH * nextDpr);
+
+  if (
+    state.isSized &&
+    nextW === state.width &&
+    nextH === state.height &&
+    canvas.width === targetW &&
+    canvas.height === targetH
+  ) {
+    return false;
+  }
+
+  state.isSized = true;
+  state.width = nextW;
+  state.height = nextH;
+  state.dpr = nextDpr;
+  canvas.width = targetW;
+  canvas.height = targetH;
+  canvas.style.width = `${nextW}px`;
+  canvas.style.height = `${nextH}px`;
+  ctx.setTransform(nextDpr, 0, 0, nextDpr, 0, 0);
+  return true;
+}

@@ -13,9 +13,13 @@ import { resolveSafeMediaUrl } from '@/lib/media/mediaTypes';
 import type { StepId } from '@/types/birthday.types';
 import { FloatingHearts } from '@/components/animations/FloatingHearts';
 import { ProgressIndicator } from '@/components/layout/ProgressIndicator';
-import { StepMusicPlayer } from '@/components/layout/StepMusicPlayer';
 import { StepTransition } from '@/components/layout/StepTransition';
 import { PasswordScreen } from '@/features/secret-password';
+
+const StepMusicPlayer = dynamic(
+  () => import('@/components/layout/StepMusicPlayer').then((m) => m.StepMusicPlayer),
+  { ssr: false, loading: () => null }
+);
 
 const loadWelcomeScreen = () =>
   import('@/features/welcome').then((m) => m.WelcomeScreen);
@@ -61,7 +65,7 @@ const NEXT_STEP_PRELOADERS: Partial<Record<StepId, () => Promise<unknown>>> = {
 };
 
 interface BirthdayExperienceProps {
-  initialContent?: SiteContentConfig;
+  initialContent: SiteContentConfig;
 }
 
 /**
@@ -147,11 +151,13 @@ export function BirthdayExperience({ initialContent }: BirthdayExperienceProps) 
           />
         )}
 
-        {/* Per-screen Background Music Controller (active whenever current step has music set in CMS) */}
-        <StepMusicPlayer
-          activeStepId={currentStep?.id}
-          musicUrl={currentStep?.music}
-        />
+        {/* Per-screen Background Music Controller (loaded only when current step has valid music) */}
+        {currentStep && resolveSafeMediaUrl(currentStep.music, '') && (
+          <StepMusicPlayer
+            activeStepId={currentStep.id}
+            musicUrl={currentStep.music}
+          />
+        )}
 
         {/* Horizontal Step Transition Container */}
         {currentStep && (

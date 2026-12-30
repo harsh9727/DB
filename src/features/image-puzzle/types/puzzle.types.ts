@@ -17,10 +17,3 @@ export interface PuzzleBoardSlot {
 }
 
 export type PuzzleGameStatus = 'intro' | 'playing' | 'completed';
-
-export interface PuzzleConfig {
-  photoUrl: string;
-  backgroundUrl: string;
-  audioCompleteUrl: string;
-  gridSize: number;
-}

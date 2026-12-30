@@ -1,12 +1,9 @@
 'use client';
 
 import React, { createContext, useContext } from 'react';
-import {
-  DEFAULT_SITE_CONTENT,
-  type SiteContentConfig,
-} from '@/lib/cms/siteContentSchema';
+import type { SiteContentConfig } from '@/lib/cms/siteContentSchema';
 
-const SiteContentContext = createContext<SiteContentConfig>(DEFAULT_SITE_CONTENT);
+const SiteContentContext = createContext<SiteContentConfig | null>(null);
 
 interface SiteContentProviderProps {
   content: SiteContentConfig;
@@ -25,8 +22,12 @@ export function SiteContentProvider({
 }
 
 /**
- * Accesses live CMS-managed site content (falls back cleanly to DEFAULT_SITE_CONTENT).
+ * Accesses live CMS-managed site content provided by BirthdayExperience.
  */
 export function useSiteContent(): SiteContentConfig {
-  return useContext(SiteContentContext);
+  const ctx = useContext(SiteContentContext);
+  if (!ctx) {
+    throw new Error('useSiteContent must be used inside SiteContentProvider');
+  }
+  return ctx;
 }

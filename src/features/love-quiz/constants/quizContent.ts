@@ -248,13 +248,3 @@ export function resolveQuizScoreMessage(
     sorted[sorted.length - 1].message
   );
 }
-
-/**
- * Returns the personalized celebration message matching the final score.
- */
-export function getQuizScoreMessage(
-  score: number,
-  totalQuestions: number = QUIZ_CONTENT.questions.length
-): string {
-  return resolveQuizScoreMessage(score, totalQuestions, QUIZ_CONTENT.scoreMessages);
-}
