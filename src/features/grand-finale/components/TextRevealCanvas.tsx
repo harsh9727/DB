@@ -64,8 +64,9 @@ export function TextRevealCanvas({
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let isCanvasSized = false;
+    let isDisposed = false;
 
     const particles: TextSparkleParticle[] = [];
 
@@ -73,12 +74,17 @@ export function TextRevealCanvas({
       particles.length = 0;
       const textRect = computeTextRect(width, height);
       const isCompact = width < 600;
+      // Oversample offscreen canvas at 2x CSS pixels so thin Playfair serifs & crossbars remain crisp on mobile
+      const offScale = 2;
+      const offCssW = Math.max(1, width);
+      const offCssH = Math.max(1, textRect.h + 40);
 
       const offCanvas = document.createElement('canvas');
-      offCanvas.width = Math.max(1, width);
-      offCanvas.height = Math.max(1, textRect.h + 40);
+      offCanvas.width = Math.max(1, Math.round(offCssW * offScale));
+      offCanvas.height = Math.max(1, Math.round(offCssH * offScale));
       const oCtx = offCanvas.getContext('2d');
       if (!oCtx) return;
+      oCtx.setTransform(offScale, 0, 0, offScale, 0, 0);
 
       const textColors = [
         ...FIREWORKS_CONFIG.palette.gold,
@@ -87,16 +93,16 @@ export function TextRevealCanvas({
         ...FIREWORKS_CONFIG.palette.pink,
       ];
 
-      // Fit typography with explicit letter tracking & smart word wrapping so every word stays visible
-      const maxTextW = width * (isCompact ? 0.88 : 0.88);
-      let fontSize = isCompact ? 48 : 68;
+      // Fit typography with explicit letter tracking & smart word wrapping so every word stays sharp & legible
+      const maxTextW = width * (isCompact ? 0.90 : 0.88);
+      let fontSize = isCompact ? 50 : 68;
       const fontFamily = '"Playfair Display", Georgia, serif';
       const words = celebrationText.trim().split(/\s+/).filter(Boolean);
       const normalized = words.join(' ') || 'HAPPY BIRTHDAY';
 
       const measureSpacedLine = (text: string, size: number): number => {
         oCtx.font = `700 ${size}px ${fontFamily}`;
-        const tracking = size * 0.12;
+        const tracking = size * (isCompact ? 0.11 : 0.12);
         let total = 0;
         for (let c = 0; c < text.length; c++) {
           total += oCtx.measureText(text[c]).width;
@@ -152,7 +158,7 @@ export function TextRevealCanvas({
           0
         );
         const stackHeight = lines.length * (fontSize * 1.15);
-        if (longestW <= maxTextW && stackHeight <= offCanvas.height - 16) {
+        if (longestW <= maxTextW && stackHeight <= offCssH - 12) {
           break;
         }
         fontSize -= 2;
@@ -162,13 +168,18 @@ export function TextRevealCanvas({
       oCtx.textAlign = 'left';
       oCtx.textBaseline = 'middle';
       oCtx.fillStyle = '#ffffff';
+      oCtx.strokeStyle = '#ffffff';
+      // Reinforce thin Playfair serif horizontal crossbars (e.g., H, A) so every bar samples cleanly
+      oCtx.lineWidth = Math.max(1.4, fontSize * 0.042);
+      oCtx.lineJoin = 'round';
 
       const drawSpacedLine = (text: string, centerY: number) => {
-        const tracking = fontSize * 0.12;
+        const tracking = fontSize * (isCompact ? 0.11 : 0.12);
         const lineW = measureSpacedLine(text, fontSize);
-        let cursorX = (offCanvas.width - lineW) / 2;
+        let cursorX = (offCssW - lineW) / 2;
         for (let c = 0; c < text.length; c++) {
           const ch = text[c];
+          oCtx.strokeText(ch, cursorX, centerY);
           oCtx.fillText(ch, cursorX, centerY);
           cursorX += oCtx.measureText(ch).width + tracking;
         }
@@ -176,35 +187,59 @@ export function TextRevealCanvas({
 
       const lineGap = fontSize * 1.15;
       const totalBlockH = (lines.length - 1) * lineGap;
-      const startY = offCanvas.height / 2 - totalBlockH / 2;
+      const startY = offCssH / 2 - totalBlockH / 2;
       for (let i = 0; i < lines.length; i++) {
         drawSpacedLine(lines[i], startY + i * lineGap);
       }
 
       const imgData = oCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
-      const step = isCompact
-        ? FIREWORKS_CONFIG.particles.mobileTextSampleStep
+      // Sample 2x oversampled cells by scanning subpixels inside each cell so hairline bars never drop out
+      const baseCssStep = isCompact
+        ? Math.min(1.5, FIREWORKS_CONFIG.particles.mobileTextSampleStep)
         : FIREWORKS_CONFIG.particles.desktopTextSampleStep;
+      const offStep = Math.max(2, Math.round(baseCssStep * offScale));
 
       // Track horizontal min/max for exact left-to-right progressive ignition
-      let minX = offCanvas.width;
+      let minX = offCssW;
       let maxX = 0;
       const rawPoints: { x: number; y: number }[] = [];
 
-      for (let py = 0; py < offCanvas.height; py += step) {
-        for (let px = 0; px < offCanvas.width; px += step) {
-          const alpha = imgData[(py * offCanvas.width + px) * 4 + 3];
-          if (alpha > 110) {
-            if (px < minX) minX = px;
-            if (px > maxX) maxX = px;
-            rawPoints.push({ x: px, y: py + textRect.y - 20 });
+      for (let py = 0; py < offCanvas.height; py += offStep) {
+        const yEnd = Math.min(offCanvas.height, py + offStep);
+        for (let px = 0; px < offCanvas.width; px += offStep) {
+          const xEnd = Math.min(offCanvas.width, px + offStep);
+          let bestAlpha = 0;
+          let bestX = px;
+          let bestY = py;
+          for (let sy = py; sy < yEnd; sy++) {
+            const rowOffset = sy * offCanvas.width;
+            for (let sx = px; sx < xEnd; sx++) {
+              const alpha = imgData[(rowOffset + sx) * 4 + 3];
+              if (alpha > bestAlpha) {
+                bestAlpha = alpha;
+                bestX = sx;
+                bestY = sy;
+              }
+            }
+          }
+          if (bestAlpha > 85) {
+            const cssX = bestX / offScale;
+            const cssY = bestY / offScale + textRect.y - 20;
+            if (cssX < minX) minX = cssX;
+            if (cssX > maxX) maxX = cssX;
+            rawPoints.push({ x: cssX, y: cssY });
           }
         }
       }
 
       const spanX = Math.max(1, maxX - minX);
+      const maxParticles = isCompact ? 2600 : 3400;
+      const keepStride =
+        rawPoints.length > maxParticles ? Math.ceil(rawPoints.length / maxParticles) : 1;
+      // Scale sparkle dot radius proportionally to rendered font size so mobile counters stay sharp & unblurred
+      const fontScale = Math.min(1, Math.max(0.56, fontSize / 62));
 
-      for (let i = 0; i < rawPoints.length; i++) {
+      for (let i = 0; i < rawPoints.length; i += keepStride) {
         const pt = rawPoints[i];
         const normX = (pt.x - minX) / spanX;
 
@@ -221,11 +256,11 @@ export function TextRevealCanvas({
           y: pt.y,
           leftToRightProgress: Math.min(1, Math.max(0, normX + (Math.random() - 0.5) * 0.05)),
           color: pickRandom(textColors),
-          size: isCompact ? Math.random() * 0.5 + 0.82 : Math.random() * 0.65 + 0.95,
+          size: (Math.random() * 0.36 + 0.64) * fontScale,
           twinklePhase: Math.random() * Math.PI * 2,
-          twinkleSpeed: Math.random() * 3.8 + 2.2,
+          twinkleSpeed: Math.random() * 3.4 + 2.0,
           arcOffset: (Math.random() - 0.5) * 30,
-          isStarFlare: Math.random() < 0.035,
+          isStarFlare: Math.random() < 0.025,
         });
       }
     };
@@ -233,8 +268,7 @@ export function TextRevealCanvas({
     const setupCanvasSize = () => {
       const nextW = window.innerWidth;
       const nextH = window.innerHeight;
-      const isCompact = nextW < 640;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       const targetW = Math.floor(nextW * nextDpr);
       const targetH = Math.floor(nextH * nextDpr);
       if (
@@ -266,8 +300,17 @@ export function TextRevealCanvas({
     // Setup canvas dimensions immediately, defer expensive getImageData sampling off initial mount frame
     setupCanvasSize();
     const initSampleTimer = window.setTimeout(() => {
-      sampleTextParticles();
+      if (!isDisposed) sampleTextParticles();
     }, 120);
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready
+        .then(() => {
+          if (!isDisposed && !shouldRenderStage()) {
+            sampleTextParticles();
+          }
+        })
+        .catch(() => {});
+    }
     window.addEventListener('resize', resize);
     window.visualViewport?.addEventListener('resize', resize);
 
@@ -304,6 +347,9 @@ export function TextRevealCanvas({
 
       const elapsedSec = now / 1000;
 
+      const isCompactViewport = width < 600;
+      const maxDrift = isCompactViewport ? 0.16 : 0.35;
+
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
@@ -322,28 +368,28 @@ export function TextRevealCanvas({
         } else {
           const arcLift = Math.sin(localP * Math.PI) * p.arcOffset;
           const idleDriftX =
-            localP >= 0.98 ? Math.sin(elapsedSec * 2.2 + p.twinklePhase) * 0.65 : 0;
+            localP >= 0.98 ? Math.sin(elapsedSec * 2.2 + p.twinklePhase) * maxDrift : 0;
           const idleDriftY =
-            localP >= 0.98 ? Math.cos(elapsedSec * 1.9 + p.twinklePhase) * 0.65 : 0;
+            localP >= 0.98 ? Math.cos(elapsedSec * 1.9 + p.twinklePhase) * maxDrift : 0;
 
           p.x = p.startX + (p.targetX - p.startX) * ease + idleDriftX;
           p.y = p.startY + (p.targetY - p.startY) * ease - arcLift + idleDriftY;
 
           const twinkle =
-            0.58 + 0.42 * Math.sin(elapsedSec * p.twinkleSpeed + p.twinklePhase);
-          ctx.globalAlpha = Math.min(1, localP * 1.4) * twinkle;
+            0.80 + 0.20 * Math.sin(elapsedSec * p.twinkleSpeed + p.twinklePhase);
+          ctx.globalAlpha = Math.min(1, localP * 1.45) * twinkle;
         }
 
-        // Soft sparkle halo
+        // Crisp colored sparkle glow without blurring adjacent letter strokes
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 1.25, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 1.05, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp bright star core so letters remain sharp & legible
-        ctx.fillStyle = '#ffffff';
+        // Sharp bright star core so every letterform stays crisp on mobile & desktop
+        ctx.fillStyle = '#fffdf7';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.52, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 0.56, 0, Math.PI * 2);
         ctx.fill();
 
         // Occasional 4-point mini star glints across letters
@@ -390,6 +436,7 @@ export function TextRevealCanvas({
     syncLoop();
 
     return () => {
+      isDisposed = true;
       syncLoopRef.current = null;
       window.clearTimeout(initSampleTimer);
       cancelAnimationFrame(rafId);
