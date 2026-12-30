@@ -8,12 +8,19 @@
     "clsx",
     "lucide",
     "glassmorphism",
-    "confetti"
+    "confetti",
+    "offscreen",
+    "playfair",
+    "dpr",
+    "visibilitychange",
+    "raf",
+    "ctx"
   ],
   "ignorePaths": [
     ".next/**",
     "node_modules/**",
     "pnpm-lock.yaml",
-    "package.json"
+    "package.json",
+    "data/**"
   ]
 }
